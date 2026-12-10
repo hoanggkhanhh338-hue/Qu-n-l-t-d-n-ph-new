@@ -208,7 +208,8 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
                         {member.fullName}
                       </h4>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {member.relationship} · {member.gender}
+                        {member.relationship}
+                        {member.gender ? ` · ${member.gender}` : ''}
                       </p>
                     </div>
                   </div>

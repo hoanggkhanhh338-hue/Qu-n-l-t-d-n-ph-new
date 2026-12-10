@@ -207,7 +207,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
     setMemName(mem.fullName);
     setMemRel(mem.relationship);
     setMemDob(mem.dob);
-    setMemGender(mem.gender);
+    setMemGender(mem.gender || 'Nam');
     setMemCccd(mem.cccd);
     setMemOccupation(mem.occupation);
     setMemPhone(mem.phone ?? '');
@@ -560,10 +560,10 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                           </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                          <span>{mem.gender}</span>
+                          {mem.gender && <span>{mem.gender}</span>}
                           <span className="tabular-nums">NS: {formatDateVN(mem.dob)}</span>
                           <span className="font-mono tabular-nums">CCCD: {mem.cccd}</span>
-                          <span>{mem.occupation}</span>
+                          <span>{mem.occupation || 'Chưa cập nhật'}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">

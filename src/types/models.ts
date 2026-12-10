@@ -26,6 +26,7 @@ export interface Household {
   address: string;
   residencyType: ResidencyType;
   phone: string;
+  members?: Member[];
   createdAt: string;
 }
 
@@ -37,7 +38,7 @@ export interface Member {
   fullName: string;
   relationship: string;
   dob: string;
-  gender: Gender;
+  gender?: Gender;
   cccd: string;
   occupation: string;
   phone?: string;

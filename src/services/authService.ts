@@ -14,15 +14,19 @@ import {
   deleteField,
   doc,
   getDoc,
+  getDocs,
   limit,
   onSnapshot,
   query,
   setDoc,
   Unsubscribe,
   updateDoc,
+  where,
+  writeBatch,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { AccountMatchResult, Household, Member, User } from '@/src/types/models';
+import { generateId } from '@/src/utils/formatters';
 
 export const ADMIN_EMAIL = 'admin@tdp5.vn';
 
@@ -40,6 +44,12 @@ export interface RegisterPayload {
   householdCode: string;
   houseNumber: string;
   password: string;
+}
+
+export interface ApproveUserResult {
+  memberAdded: boolean;
+  householdFound: boolean;
+  householdCode?: string;
 }
 
 function mapAuthErrorToVietnamese(error: unknown): string {
@@ -308,13 +318,105 @@ export const authService = {
     }
   },
 
-  async approveUser(userId: string): Promise<void> {
+  async approveUser(userId: string): Promise<ApproveUserResult> {
     const path = `users/${userId}`;
     try {
-      await updateDoc(doc(db, 'users', userId), {
+      const userRef = doc(db, 'users', userId);
+      const userSnap = await getDoc(userRef);
+      if (!userSnap.exists()) {
+        throw new Error('Không tìm thấy hồ sơ người dùng cần phê duyệt.');
+      }
+
+      const userData = userSnap.data() as User;
+      const normalizedHouseholdCode = (userData.householdCode || '').trim().toUpperCase();
+      const cleanCccd = (userData.cccd || '').trim();
+
+      const batch = writeBatch(db);
+      batch.update(userRef, {
         status: 'active',
         rejectionReason: deleteField(),
       });
+
+      let householdFound = false;
+      let memberAdded = false;
+      let matchedHouseholdCode: string | undefined;
+
+      if (normalizedHouseholdCode) {
+        const hhQuery = query(
+          collection(db, 'households'),
+          where('code', '==', normalizedHouseholdCode),
+          limit(1)
+        );
+        const hhSnap = await getDocs(hhQuery);
+
+        if (!hhSnap.empty) {
+          householdFound = true;
+          const hhDoc = hhSnap.docs[0];
+          const hhData = hhDoc.data() as Household;
+          matchedHouseholdCode = hhData.code;
+
+          const embeddedMembers: Member[] = Array.isArray(hhData.members)
+            ? hhData.members
+            : [];
+          const membersSnap = await getDocs(
+            query(collection(db, 'members'), where('householdId', '==', hhDoc.id))
+          );
+          const collectionMembers: Member[] = membersSnap.docs.map((d) => ({
+            ...(d.data() as Member),
+            id: d.id,
+          }));
+
+          const existingById = new Map<string, Member>();
+          for (const m of collectionMembers) {
+            existingById.set(m.id, m);
+          }
+          for (const m of embeddedMembers) {
+            if (m && m.id && !existingById.has(m.id)) {
+              existingById.set(m.id, m);
+            }
+          }
+          const currentMembers = Array.from(existingById.values());
+
+          const cccdExists =
+            cleanCccd.length > 0 &&
+            (embeddedMembers.some((m) => (m.cccd || '').trim() === cleanCccd) ||
+              collectionMembers.some((m) => (m.cccd || '').trim() === cleanCccd));
+
+          if (!cccdExists) {
+            const newMemberId = generateId('mem');
+            const newMember: Member = {
+              id: newMemberId,
+              householdId: hhDoc.id,
+              fullName: (userData.fullName || '').trim(),
+              relationship: 'Thành viên',
+              dob: '',
+              cccd: cleanCccd,
+              occupation: 'Chưa cập nhật',
+              ...(userData.phone?.trim() ? { phone: userData.phone.trim() } : {}),
+              ...(userData.email?.trim() ? { email: userData.email.trim() } : {}),
+            };
+
+            const sanitizedMembers = [...currentMembers, newMember].map((m) =>
+              Object.fromEntries(
+                Object.entries(m).filter(([, v]) => v !== undefined)
+              )
+            );
+
+            batch.set(doc(db, 'members', newMemberId), newMember);
+            batch.update(hhDoc.ref, {
+              members: sanitizedMembers,
+            });
+            memberAdded = true;
+          }
+        }
+      }
+
+      await batch.commit();
+      return {
+        memberAdded,
+        householdFound,
+        householdCode: matchedHouseholdCode,
+      };
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, path);
     }
@@ -341,7 +443,9 @@ export const authService = {
     const matchedHousehold = households.find(
       (h) => h.code.toLowerCase() === user.householdCode.trim().toLowerCase()
     );
-    const matchedMember = members.find((m) => m.cccd.trim() === user.cccd.trim());
+    const matchedMember =
+      members.find((m) => m.cccd.trim() === user.cccd.trim()) ??
+      matchedHousehold?.members?.find((m) => (m.cccd || '').trim() === user.cccd.trim());
 
     if (matchedHousehold && matchedMember && matchedMember.householdId === matchedHousehold.id) {
       return {

@@ -597,7 +597,10 @@ export async function seedFirestoreIfEmpty(forceCheck = false): Promise<boolean>
     const batch = writeBatch(db);
 
     for (const hh of SEED_HOUSEHOLDS) {
-      batch.set(doc(db, 'households', hh.id), hh);
+      batch.set(doc(db, 'households', hh.id), {
+        ...hh,
+        members: SEED_MEMBERS.filter((m) => m.householdId === hh.id),
+      });
     }
     for (const mem of SEED_MEMBERS) {
       batch.set(doc(db, 'members', mem.id), mem);

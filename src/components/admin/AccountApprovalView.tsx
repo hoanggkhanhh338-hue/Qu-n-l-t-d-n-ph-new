@@ -33,8 +33,20 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
   const handleApprove = async (user: User) => {
     setProcessingId(user.id);
     try {
-      await authService.approveUser(user.id);
-      onToast('success', `Đã phê duyệt tài khoản của cư dân ${user.fullName}.`);
+      const result = await authService.approveUser(user.id);
+      if (result.memberAdded && result.householdCode) {
+        onToast(
+          'success',
+          `Đã phê duyệt tài khoản ${user.fullName} và tự động thêm vào danh sách thành viên hộ ${result.householdCode}.`
+        );
+      } else if (result.householdFound && result.householdCode) {
+        onToast(
+          'success',
+          `Đã phê duyệt tài khoản ${user.fullName} (CCCD đã có trong hộ ${result.householdCode}).`
+        );
+      } else {
+        onToast('success', `Đã phê duyệt tài khoản của cư dân ${user.fullName}.`);
+      }
     } catch {
       onToast('error', 'Không thể phê duyệt tài khoản. Vui lòng thử lại.');
     } finally {

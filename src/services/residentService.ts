@@ -1,7 +1,7 @@
 import {
   collection,
-  deleteDoc,
   doc,
+  getDoc,
   getDocs,
   limit,
   onSnapshot,
@@ -123,6 +123,7 @@ export const residentService = {
     const newHousehold: Household = {
       ...payload,
       code: payload.code.trim().toUpperCase(),
+      members: payload.members ?? [],
       id,
       createdAt: new Date().toISOString(),
     };
@@ -174,14 +175,30 @@ export const residentService = {
       fullName: payload.fullName.trim(),
       relationship: payload.relationship.trim(),
       dob: payload.dob,
-      gender: payload.gender,
+      ...(payload.gender ? { gender: payload.gender } : {}),
       cccd: payload.cccd.trim(),
       occupation: payload.occupation.trim(),
       ...(payload.phone?.trim() ? { phone: payload.phone.trim() } : {}),
       ...(payload.email?.trim() ? { email: payload.email.trim() } : {}),
     };
     try {
-      await setDoc(doc(db, 'members', id), cleanPayload);
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'members', id), cleanPayload);
+
+      const membersSnap = await getDocs(
+        query(collection(db, 'members'), where('householdId', '==', payload.householdId))
+      );
+      const nextMembers = [
+        ...membersSnap.docs.map((d) => ({ ...(d.data() as Member), id: d.id })),
+        cleanPayload,
+      ].map((m) =>
+        Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined))
+      );
+      batch.update(doc(db, 'households', payload.householdId), {
+        members: nextMembers,
+      });
+
+      await batch.commit();
       return cleanPayload;
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, path);
@@ -197,7 +214,37 @@ export const residentService = {
           cleanUpdates[k] = v;
         }
       }
-      await updateDoc(doc(db, 'members', id), cleanUpdates);
+
+      const memberRef = doc(db, 'members', id);
+      const memberSnap = await getDoc(memberRef);
+      if (!memberSnap.exists()) {
+        await updateDoc(memberRef, cleanUpdates);
+        return;
+      }
+
+      const existing = memberSnap.data() as Member;
+      const householdId = (updates.householdId || existing.householdId) as string;
+      const batch = writeBatch(db);
+      batch.update(memberRef, cleanUpdates);
+
+      if (householdId) {
+        const membersSnap = await getDocs(
+          query(collection(db, 'members'), where('householdId', '==', householdId))
+        );
+        const nextMembers = membersSnap.docs
+          .map((d) => {
+            const base = { ...(d.data() as Member), id: d.id };
+            return d.id === id ? { ...base, ...cleanUpdates } : base;
+          })
+          .map((m) =>
+            Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined))
+          );
+        batch.update(doc(db, 'households', householdId), {
+          members: nextMembers,
+        });
+      }
+
+      await batch.commit();
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, path);
     }
@@ -206,7 +253,30 @@ export const residentService = {
   async deleteMember(id: string): Promise<void> {
     const path = `members/${id}`;
     try {
-      await deleteDoc(doc(db, 'members', id));
+      const memberRef = doc(db, 'members', id);
+      const memberSnap = await getDoc(memberRef);
+      const batch = writeBatch(db);
+      batch.delete(memberRef);
+
+      if (memberSnap.exists()) {
+        const householdId = (memberSnap.data() as Member).householdId;
+        if (householdId) {
+          const membersSnap = await getDocs(
+            query(collection(db, 'members'), where('householdId', '==', householdId))
+          );
+          const nextMembers = membersSnap.docs
+            .filter((d) => d.id !== id)
+            .map((d) => ({ ...(d.data() as Member), id: d.id }))
+            .map((m) =>
+              Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined))
+            );
+          batch.update(doc(db, 'households', householdId), {
+            members: nextMembers,
+          });
+        }
+      }
+
+      await batch.commit();
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, path);
     }
