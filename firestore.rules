@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'admin@tdp5.vn' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active')
+      );
+    }
+
+    function isActiveResident() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId && (
+        (request.auth.token.email == 'admin@tdp5.vn' &&
+         request.resource.data.role == 'admin' &&
+         request.resource.data.status == 'active') ||
+        (request.resource.data.role == 'resident' &&
+         request.resource.data.status == 'pending')
+      );
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /households/{householdId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isActiveResident() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone'])
+      );
+    }
+
+    match /members/{memberId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isActiveResident() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'email', 'occupation'])
+      );
+    }
+
+    match /fee_campaigns/{campaignId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow create: if isAdmin() || (
+        isActiveResident() &&
+        request.resource.data.status == 'pending'
+      );
+      allow update: if isAdmin() || (
+        isActiveResident() &&
+        request.resource.data.status == 'pending'
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /feedbacks/{feedbackId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow create: if isAdmin() || (
+        isActiveResident() &&
+        request.resource.data.status == 'pending'
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /metadata/{docId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Cổng Thông Tin & Quản Lý Tổ Dân Phố 5",
+  "description": "Hệ thống thông tin hành chính, quản lý cư dân, thu phí VietQR và tiếp nhận phản ánh kiến nghị trực tuyến Tổ dân phố 5.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
