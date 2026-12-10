@@ -110,7 +110,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
           content,
           attachmentName,
           attachmentUrl,
-          authorName: `${user.fullName} · Tổ trưởng TDP 5`,
+          authorName: `${user.fullName} · Tổ dân phố 5 - Phường Thiên Hương`,
         });
         onToast('success', 'Đã đăng thông báo mới lên bảng tin cư dân.');
       }
@@ -153,7 +153,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
             Quản lý Thông báo
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Soạn thảo, chỉnh sửa và đính kèm văn bản thông báo gửi tới toàn bộ cư dân Tổ dân phố 5.
+            Soạn thảo, chỉnh sửa và đính kèm văn bản thông báo gửi tới toàn bộ cư dân Tổ dân phố 5 - Phường Thiên Hương.
           </p>
         </div>
 
@@ -168,11 +168,22 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
       </div>
 
       {announcements.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center">
-          <Megaphone className="w-9 h-9 text-slate-400 mx-auto mb-2.5" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Chưa có thông báo nào được đăng.
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
+          <Megaphone className="w-10 h-10 text-slate-400 mx-auto" />
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            Chưa có thông báo nào được đăng
+          </h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            Đăng thông báo đầu tiên để gửi lịch họp, thông tin thu phí hoặc chỉ đạo từ Phường Thiên Hương tới các hộ dân.
           </p>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Đăng thông báo đầu tiên
+          </button>
         </div>
       ) : (
         <div className="space-y-4">

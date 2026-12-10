@@ -83,6 +83,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /settings/{docId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow write: if isAdmin();
+    }
+
     match /metadata/{docId} {
       allow read, write: if isAdmin();
     }

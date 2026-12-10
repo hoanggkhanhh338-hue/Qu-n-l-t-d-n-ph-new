@@ -140,14 +140,22 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       </div>
 
       {feedbacks.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center">
-          <MessageSquareText className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
+          <MessageSquareText className="w-10 h-10 text-slate-400 mx-auto" />
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Chưa có phản ánh nào được gửi
           </h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Khi phát hiện sự cố hạ tầng hoặc cần kiến nghị với Tổ dân phố, hãy nhấn “Gửi phản ánh mới”.
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            Khi phát hiện sự cố hạ tầng hoặc cần kiến nghị với Tổ dân phố 5 - Phường Thiên Hương, hãy nhấn “Gửi phản ánh mới”.
           </p>
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+          >
+            <MessageSquarePlus className="w-4 h-4" />
+            Gửi phản ánh đầu tiên
+          </button>
         </div>
       ) : (
         <div className="space-y-4">
@@ -282,7 +290,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Gửi phản ánh & kiến nghị mới"
-        subtitle="Phản ánh sẽ được chuyển trực tiếp tới Tổ trưởng Tổ dân phố 5."
+        subtitle="Phản ánh sẽ được chuyển trực tiếp tới Ban quản lý Tổ dân phố 5 - Phường Thiên Hương."
       >
         <form onSubmit={handleCreateFeedback} className="space-y-4">
           <div>
@@ -311,7 +319,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ví dụ: Đề nghị khơi thông cống rãnh đầu ngõ 68"
+              placeholder="Nhập tiêu đề ngắn gọn phản ánh hoặc kiến nghị"
               className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>

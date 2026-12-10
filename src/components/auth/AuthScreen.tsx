@@ -10,13 +10,13 @@ import {
   Loader2,
   Lock,
   MessageSquareText,
+  Moon,
   Newspaper,
-  ShieldCheck,
-  UserCheck,
+  Sun,
   Users,
   Wallet,
 } from 'lucide-react';
-import { ADMIN_EMAIL, authService } from '@/src/services/authService';
+import { authService } from '@/src/services/authService';
 import { User } from '@/src/types/models';
 
 interface AuthScreenProps {
@@ -95,34 +95,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     }
   };
 
-  const handleQuickAdmin = async () => {
-    setError(null);
-    setSubmitting(true);
-    try {
-      const res = await authService.quickLoginAdmin();
-      if (!res.success) {
-        setEmail(ADMIN_EMAIL);
-        setError(res.error || 'Không thể đăng nhập nhanh tài khoản Quản trị viên.');
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleQuickResident = async () => {
-    setError(null);
-    setSubmitting(true);
-    try {
-      const res = await authService.quickLoginResident();
-      if (!res.success) {
-        setEmail('nguyenvanan@gmail.com');
-        setError(res.error || 'Không thể đăng nhập nhanh tài khoản Cư dân.');
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const handleBackToLogin = async () => {
     const lastEmail = pendingAccount?.email || rejectedAccount?.email || '';
     await onClearAuthSession();
@@ -134,84 +106,96 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
-      {/* Left Informational & Civic Architecture Panel */}
+      {/* Left Civic Architecture & Official Unit Panel */}
       <div className="lg:w-[48%] xl:w-[50%] relative overflow-hidden bg-slate-900 text-white flex flex-col justify-between p-8 sm:p-12 lg:min-h-screen">
         <img
           src="/src/assets/images/auth_civic_architecture_1796923714782.jpg"
-          alt="Trung tâm văn hóa cộng đồng Tổ dân phố 5"
+          alt="Cổng thông tin Tổ dân phố 5 - Phường Thiên Hương"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover opacity-55"
+          className="absolute inset-0 w-full h-full object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-900/60" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-900/65" />
 
         <div className="relative z-10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-sm shrink-0">
               <Building2 className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-base font-semibold tracking-tight text-white">Tổ Dân Phố 5</p>
-              <p className="text-xs text-slate-300">P. Dịch Vọng Hậu · Q. Cầu Giấy</p>
+              <p className="text-base font-bold tracking-tight text-white">
+                Tổ dân phố 5
+              </p>
+              <p className="text-xs text-slate-300">Phường Thiên Hương</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onToggleTheme}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0"
           >
-            {theme === 'light' ? 'Giao diện tối' : 'Giao diện sáng'}
+            {theme === 'light' ? (
+              <>
+                <Moon className="w-3.5 h-3.5" />
+                Giao diện tối
+              </>
+            ) : (
+              <>
+                <Sun className="w-3.5 h-3.5" />
+                Giao diện sáng
+              </>
+            )}
           </button>
         </div>
 
         <div className="relative z-10 my-10 lg:my-0 max-w-xl">
           <p className="text-sm font-medium text-indigo-300 mb-3">
-            Cổng dịch vụ hành chính số cộng đồng
+            Cổng dịch vụ công số · Tổ dân phố 5 - Phường Thiên Hương
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight [text-wrap:balance]">
-            Kết nối Ban quản lý và từng hộ gia đình minh bạch, thuận tiện
+            Hệ thống quản lý dân cư và kết nối hộ gia đình trực tuyến
           </h1>
           <p className="mt-4 text-base text-slate-300 leading-relaxed">
-            Tra cứu thông tin nhân khẩu, thanh toán các khoản đóng góp định kỳ qua VietQR, gửi phản ánh hạ tầng trực tiếp và cập nhật thông báo mới nhất từ Tổ dân phố.
+            Cung cấp kênh giao tiếp chính thống giữa Ban quản lý Tổ dân phố 5 và các hộ dân trong công tác quản lý nhân khẩu, thu phí VietQR minh bạch, tiếp nhận phản ánh và công bố thông báo hành chính.
           </p>
 
           <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10">
               <Users className="w-5 h-5 text-indigo-300 mb-2" />
-              <p className="text-sm font-semibold text-white">Hồ sơ hộ gia đình</p>
+              <p className="text-sm font-semibold text-white">Hồ sơ hộ khẩu & VNeID</p>
               <p className="mt-1 text-xs text-slate-300 leading-relaxed">
-                Quản lý nhân khẩu thường trú, tạm trú và cập nhật thông tin liên hệ nhanh chóng.
+                Theo dõi danh sách nhân khẩu, trạng thái cư trú và mức định danh điện tử.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10">
               <Wallet className="w-5 h-5 text-indigo-300 mb-2" />
               <p className="text-sm font-semibold text-white">Thu phí VietQR</p>
               <p className="mt-1 text-xs text-slate-300 leading-relaxed">
-                Tự động tính định mức theo hộ hoặc nhân khẩu, đối soát biên lai minh bạch.
+                Tính định mức chính xác theo hộ hoặc nhân khẩu, đối soát biên lai điện tử.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10">
               <MessageSquareText className="w-5 h-5 text-indigo-300 mb-2" />
               <p className="text-sm font-semibold text-white">Phản ánh kiến nghị</p>
               <p className="mt-1 text-xs text-slate-300 leading-relaxed">
-                Theo dõi tiến độ xử lý 3 bước kèm phản hồi chính thức từ Tổ trưởng.
+                Tiếp nhận kiến nghị trực tuyến và cập nhật tiến độ giải quyết công khai.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10">
               <Newspaper className="w-5 h-5 text-indigo-300 mb-2" />
-              <p className="text-sm font-semibold text-white">Bảng tin công khai</p>
+              <p className="text-sm font-semibold text-white">Bảng tin Phường & Tổ</p>
               <p className="mt-1 text-xs text-slate-300 leading-relaxed">
-                Tiếp nhận lịch họp, thông báo khẩn cấp và văn bản đính kèm kịp thời.
+                Cập nhật kịp thời lịch họp, văn bản hành chính và thông báo khẩn cấp.
               </p>
             </div>
           </div>
         </div>
 
         <div className="relative z-10 text-xs text-slate-400">
-          Ban quản lý Tổ dân phố 5 · Nhà văn hóa Ngõ 68 Trần Thái Tông
+          Ủy ban Nhân dân Phường Thiên Hương · Ban quản lý Tổ dân phố 5
         </div>
       </div>
 
-      {/* Right Form Panel */}
+      {/* Right Authentication Panel */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-14">
         <div className="w-full max-w-md">
           {pendingAccount ? (
@@ -223,7 +207,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 Tài khoản đang chờ Ban quản lý Tổ dân phố phê duyệt
               </h2>
               <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Thông tin đăng ký của bạn đã được lưu trên hệ thống. Khi Tổ trưởng phê duyệt tài khoản, màn hình này sẽ tự động mở vào Cổng cư dân.
+                Hồ sơ đăng ký của bạn đã được tiếp nhận. Sau khi Ban quản lý Tổ dân phố 5 - Phường Thiên Hương xác minh thông tin hộ khẩu, tài khoản sẽ được kích hoạt tự động.
               </p>
 
               <div className="mt-6 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-sm">
@@ -242,7 +226,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 <div className="flex justify-between gap-4">
                   <span className="text-slate-500 dark:text-slate-400">Mã hộ khẩu</span>
                   <span className="font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums">
-                    {pendingAccount.householdCode}
+                    {pendingAccount.householdCode || '—'}
                   </span>
                 </div>
                 <div className="flex justify-between gap-4">
@@ -278,7 +262,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </h2>
               <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {rejectedAccount.rejectionReason ||
-                  'Thông tin đăng ký chưa trùng khớp với sổ hộ khẩu của Tổ dân phố 5. Vui lòng liên hệ Tổ trưởng để kiểm tra lại.'}
+                  'Thông tin đăng ký chưa trùng khớp với sổ hộ khẩu của Tổ dân phố 5 - Phường Thiên Hương. Vui lòng liên hệ Ban quản lý Tổ dân phố để kiểm tra lại.'}
               </p>
 
               <button
@@ -291,9 +275,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </button>
             </div>
           ) : (
-            <div>
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
               {/* Segmented Switch */}
-              <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 mb-6">
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 mb-6">
                 <button
                   type="button"
                   onClick={() => {
@@ -325,70 +309,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </div>
 
               {mode === 'login' ? (
-                <div className="space-y-6">
+                <div className="space-y-5">
                   <div>
                     <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
                       Đăng nhập hệ thống
                     </h2>
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                      Xác thực qua Firebase Authentication và đồng bộ dữ liệu thời gian thực.
+                      Tổ dân phố 5 - Phường Thiên Hương
                     </p>
-                  </div>
-
-                  {/* Quick 1-Click Role Access */}
-                  <div className="space-y-2.5">
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      Truy cập nhanh theo vai trò
-                    </p>
-                    <button
-                      type="button"
-                      disabled={submitting}
-                      onClick={handleQuickAdmin}
-                      className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 transition-colors text-left disabled:opacity-60"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                          <ShieldCheck className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-                            Vào với tư cách Quản trị viên (Tổ trưởng)
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                            {ADMIN_EMAIL} · Toàn quyền quản trị Tổ 5
-                          </p>
-                        </div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={submitting}
-                      onClick={handleQuickResident}
-                      className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 transition-colors text-left disabled:opacity-60"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                          <UserCheck className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-                            Vào với tư cách Cư dân (Hộ ông Nguyễn Văn An)
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                            nguyenvanan@gmail.com · Mã hộ TDP5-001
-                          </p>
-                        </div>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="relative flex items-center">
-                    <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
-                    <span className="px-3 text-xs text-slate-400 dark:text-slate-500">
-                      Hoặc đăng nhập bằng Email
-                    </span>
-                    <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
                   </div>
 
                   {error && (
@@ -401,17 +329,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <form onSubmit={handleLoginSubmit} className="space-y-4">
                     <div>
                       <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                        Email
+                        Địa chỉ Email
                       </label>
                       <input
                         type="email"
                         required
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="nguyenvanan@gmail.com"
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        placeholder="Nhập email tài khoản"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                       />
                     </div>
+
                     <div>
                       <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                         Mật khẩu
@@ -420,10 +350,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         <input
                           type={showPassword ? 'text' : 'password'}
                           required
+                          autoComplete="current-password"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          placeholder="••••••"
-                          className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                          placeholder="Nhập mật khẩu"
+                          className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                         />
                         <button
                           type="button"
@@ -439,6 +370,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         </button>
                       </div>
                     </div>
+
                     <button
                       type="submit"
                       disabled={submitting}
@@ -452,6 +384,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       {submitting ? 'Đang xác thực...' : 'Đăng nhập'}
                     </button>
                   </form>
+
+                  <p className="text-xs text-slate-500 dark:text-slate-400 text-center pt-1">
+                    Chưa có tài khoản cư dân? Chuyển sang tab{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('register');
+                        setError(null);
+                      }}
+                      className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                    >
+                      Đăng ký cư dân
+                    </button>{' '}
+                    để gửi yêu cầu cấp quyền truy cập.
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-5">
@@ -460,7 +407,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       Đăng ký tài khoản cư dân
                     </h2>
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                      Tài khoản mới mặc định ở trạng thái chờ duyệt cho đến khi Ban quản lý đối chiếu hộ khẩu.
+                      Tài khoản mới mặc định ở trạng thái chờ duyệt cho đến khi Ban quản lý Tổ dân phố 5 - Phường Thiên Hương xác nhận.
                     </p>
                   </div>
 
@@ -481,8 +428,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         required
                         value={regFullName}
                         onChange={(e) => setRegFullName(e.target.value)}
-                        placeholder="Ví dụ: Nguyễn Văn An"
-                        className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="Nhập họ và tên đầy đủ"
+                        className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>
 
@@ -496,8 +443,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           required
                           value={regEmail}
                           onChange={(e) => setRegEmail(e.target.value)}
-                          placeholder="email@gmail.com"
-                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          placeholder="Địa chỉ email"
+                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
                       <div>
@@ -509,8 +456,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           required
                           value={regPhone}
                           onChange={(e) => setRegPhone(e.target.value)}
-                          placeholder="0912 345 678"
-                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          placeholder="Số điện thoại"
+                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
                     </div>
@@ -524,8 +471,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         required
                         value={regCccd}
                         onChange={(e) => setRegCccd(e.target.value)}
-                        placeholder="001072004512"
-                        className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="Nhập 12 chữ số CCCD"
+                        className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>
 
@@ -539,8 +486,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           required
                           value={regHouseholdCode}
                           onChange={(e) => setRegHouseholdCode(e.target.value)}
-                          placeholder="TDP5-001"
-                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          placeholder="Nhập mã hộ khẩu"
+                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
                       <div>
@@ -552,8 +499,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           required
                           value={regHouseNumber}
                           onChange={(e) => setRegHouseNumber(e.target.value)}
-                          placeholder="Số 14, Ngõ 68"
-                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          placeholder="Số nhà, ngõ/tổ"
+                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
                     </div>
@@ -568,7 +515,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         value={regPassword}
                         onChange={(e) => setRegPassword(e.target.value)}
                         placeholder="Tối thiểu 6 ký tự"
-                        className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>
 

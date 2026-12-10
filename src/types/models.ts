@@ -32,6 +32,13 @@ export interface Household {
 
 export type Gender = 'Nam' | 'Nữ';
 
+export type VNeIDStatus =
+  | 'Đã định danh mức 2'
+  | 'Đã định danh mức 1'
+  | 'Chưa định danh';
+
+export type MemberResidencyStatus = 'Thường trú' | 'Tạm trú' | 'Tạm vắng';
+
 export interface Member {
   id: string;
   householdId: string;
@@ -43,6 +50,15 @@ export interface Member {
   occupation: string;
   phone?: string;
   email?: string;
+  vneidStatus?: VNeIDStatus;
+  residencyStatus?: MemberResidencyStatus;
+}
+
+export interface VietQRSettings {
+  bankId: string;
+  accountNo: string;
+  accountName: string;
+  updatedAt?: string;
 }
 
 export type FeeCalculationType = 'per_household' | 'per_person';

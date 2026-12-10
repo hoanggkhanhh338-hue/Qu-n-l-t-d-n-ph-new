@@ -11,10 +11,50 @@ import {
   where,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
-import { FeeCampaign, Household, Transaction } from '@/src/types/models';
+import {
+  FeeCampaign,
+  Household,
+  Transaction,
+  VietQRSettings,
+} from '@/src/types/models';
 import { generateId } from '@/src/utils/formatters';
 
 export const feeService = {
+  subscribeVietQRSettings(
+    onData: (settings: VietQRSettings | null) => void,
+    onError?: (err: Error) => void
+  ): Unsubscribe {
+    const path = 'settings/vietqr';
+    return onSnapshot(
+      doc(db, 'settings', 'vietqr'),
+      (snap) => {
+        if (!snap.exists()) {
+          onData(null);
+          return;
+        }
+        onData(snap.data() as VietQRSettings);
+      },
+      (error) => {
+        if (onError) onError(error);
+        else handleFirestoreError(error, OperationType.GET, path);
+      }
+    );
+  },
+
+  async saveVietQRSettings(settings: VietQRSettings): Promise<void> {
+    const path = 'settings/vietqr';
+    const payload: VietQRSettings = {
+      bankId: settings.bankId.trim().toUpperCase(),
+      accountNo: settings.accountNo.trim(),
+      accountName: settings.accountName.trim().toUpperCase(),
+      updatedAt: new Date().toISOString(),
+    };
+    try {
+      await setDoc(doc(db, 'settings', 'vietqr'), payload);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
   subscribeCampaigns(
     onData: (campaigns: FeeCampaign[]) => void,
     onError?: (err: Error) => void

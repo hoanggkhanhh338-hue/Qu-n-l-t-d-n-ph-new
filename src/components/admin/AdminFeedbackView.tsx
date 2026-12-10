@@ -67,7 +67,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
           Quản lý Phản ánh & Kiến nghị
         </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Tiếp nhận, phân loại và phản hồi chính thức các kiến nghị của hộ gia đình trong Tổ 5.
+          Tiếp nhận, phân loại và phản hồi chính thức các kiến nghị của hộ gia đình tại Tổ dân phố 5 - Phường Thiên Hương.
         </p>
       </div>
 

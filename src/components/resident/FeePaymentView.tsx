@@ -9,7 +9,13 @@ import {
   Upload,
   Wallet,
 } from 'lucide-react';
-import { FeeCampaign, Household, Member, Transaction } from '@/src/types/models';
+import {
+  FeeCampaign,
+  Household,
+  Member,
+  Transaction,
+  VietQRSettings,
+} from '@/src/types/models';
 import { feeService } from '@/src/services/feeService';
 import {
   buildTransferContent,
@@ -27,6 +33,7 @@ interface FeePaymentViewProps {
   members: Member[];
   campaigns: FeeCampaign[];
   transactions: Transaction[];
+  vietqrSettings: VietQRSettings | null;
   onToast: (type: 'success' | 'error', message: string) => void;
 }
 
@@ -35,6 +42,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
   members,
   campaigns,
   transactions,
+  vietqrSettings,
   onToast,
 }) => {
   const [activeTab, setActiveTab] = useState<'due' | 'history'>('due');
@@ -182,8 +190,15 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
     ? buildTransferContent(household.code, payingCampaign.title)
     : '';
 
+  const activeBankId =
+    vietqrSettings?.bankId || payingCampaign?.bankId || '';
+  const activeAccountNo =
+    vietqrSettings?.accountNo || payingCampaign?.accountNo || '';
+  const activeAccountName =
+    vietqrSettings?.accountName || payingCampaign?.accountName || '';
+
   const vietQrUrl = payingCampaign
-    ? buildVietQRUrl(payingCampaign, payingAmount, household.code)
+    ? buildVietQRUrl(payingCampaign, payingAmount, household.code, vietqrSettings)
     : '';
 
   return (
@@ -383,7 +398,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               {/* Left: VietQR Code */}
               <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 flex flex-col items-center text-center">
-                {!qrFailed ? (
+                {vietQrUrl && !qrFailed ? (
                   <img
                     src={vietQrUrl}
                     alt={`Mã VietQR thanh toán ${payingCampaign.title}`}
@@ -395,7 +410,9 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                   <div className="w-56 h-56 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-4">
                     <QrCode className="w-14 h-14 text-indigo-600 dark:text-indigo-400 mb-2" />
                     <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      Chuyển khoản thủ công theo thông tin bên cạnh
+                      {vietQrUrl
+                        ? 'Chuyển khoản thủ công theo thông tin bên cạnh'
+                        : 'Chưa cấu hình tài khoản ngân hàng nhận phí. Vui lòng liên hệ Ban quản lý Tổ dân phố 5.'}
                     </p>
                   </div>
                 )}
@@ -409,7 +426,9 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                   <p className="text-xs text-slate-500 dark:text-slate-400">Ngân hàng thụ hưởng</p>
                   <p className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
-                    {payingCampaign.bankId} Bank · {payingCampaign.accountName}
+                    {activeBankId && activeAccountName
+                      ? `${activeBankId} · ${activeAccountName}`
+                      : 'Chưa cấu hình tài khoản nhận phí'}
                   </p>
                 </div>
 
@@ -417,21 +436,23 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                   <div>
                     <p className="text-xs text-slate-500 dark:text-slate-400">Số tài khoản</p>
                     <p className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                      {payingCampaign.accountNo}
+                      {activeAccountNo || '—'}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy('account', payingCampaign.accountNo)}
-                    className="p-2 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800"
-                    title="Sao chép số tài khoản"
-                  >
-                    {copiedField === 'account' ? (
-                      <Check className="w-4 h-4 text-emerald-600" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </button>
+                  {activeAccountNo && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy('account', activeAccountNo)}
+                      className="p-2 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800"
+                      title="Sao chép số tài khoản"
+                    >
+                      {copiedField === 'account' ? (
+                        <Check className="w-4 h-4 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </button>
+                  )}
                 </div>
 
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">

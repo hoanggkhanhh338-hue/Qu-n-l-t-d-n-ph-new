@@ -1,4 +1,4 @@
-import { FeeCampaign } from '@/src/types/models';
+import { FeeCampaign, VietQRSettings } from '@/src/types/models';
 
 export const MAX_FIRESTORE_ATTACHMENT_BYTES = 290 * 1024; // Strictly under 300KB
 
@@ -37,15 +37,20 @@ export function formatDateTimeVN(isoDate: string): string {
 export function buildVietQRUrl(
   campaign: FeeCampaign,
   amount: number,
-  householdCode: string
+  householdCode: string,
+  settings?: VietQRSettings | null
 ): string {
+  const bankId = (settings?.bankId || campaign.bankId || '').trim();
+  const accountNo = (settings?.accountNo || campaign.accountNo || '').trim();
+  const accountName = (settings?.accountName || campaign.accountName || '').trim();
+  if (!bankId || !accountNo) return '';
   const transferContent = `${householdCode} - ${campaign.title}`;
   const params = new URLSearchParams({
     amount: String(amount),
     addInfo: transferContent,
-    accountName: campaign.accountName,
+    accountName,
   });
-  return `https://img.vietqr.io/image/${campaign.bankId}-${campaign.accountNo}-compact2.png?${params.toString()}`;
+  return `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accountNo)}-compact2.png?${params.toString()}`;
 }
 
 export function buildTransferContent(householdCode: string, campaignTitle: string): string {

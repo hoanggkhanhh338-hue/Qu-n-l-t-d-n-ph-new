@@ -2,8 +2,12 @@ import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Eye,
+  Landmark,
+  Loader2,
   Plus,
   Receipt,
+  Settings,
+  Wallet,
   XCircle,
 } from 'lucide-react';
 import {
@@ -12,6 +16,7 @@ import {
   Household,
   Transaction,
   TransactionStatus,
+  VietQRSettings,
 } from '@/src/types/models';
 import { feeService } from '@/src/services/feeService';
 import { formatDateTimeVN, formatDateVN, formatVND } from '@/src/utils/formatters';
@@ -22,13 +27,34 @@ interface FeeManagementViewProps {
   campaigns: FeeCampaign[];
   transactions: Transaction[];
   households: Household[];
+  vietqrSettings: VietQRSettings | null;
   onToast: (type: 'success' | 'error', message: string) => void;
 }
+
+const POPULAR_BANKS = [
+  { id: 'MB', name: 'MB Bank (Quân đội)' },
+  { id: 'VCB', name: 'Vietcombank' },
+  { id: 'BIDV', name: 'BIDV' },
+  { id: 'ICB', name: 'VietinBank' },
+  { id: 'VBA', name: 'Agribank' },
+  { id: 'TCB', name: 'Techcombank' },
+  { id: 'ACB', name: 'ACB (Á Châu)' },
+  { id: 'VPB', name: 'VPBank' },
+  { id: 'TPB', name: 'TPBank' },
+  { id: 'STB', name: 'Sacombank' },
+  { id: 'HDB', name: 'HDBank' },
+  { id: 'LPB', name: 'LPBank' },
+  { id: 'MSB', name: 'MSB' },
+  { id: 'VIB', name: 'VIB' },
+  { id: 'SHB', name: 'SHB' },
+  { id: 'OCB', name: 'OCB' },
+];
 
 export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
   campaigns,
   transactions,
   households,
+  vietqrSettings,
   onToast,
 }) => {
   const [activeTab, setActiveTab] = useState<'campaigns' | 'reconcile'>('campaigns');
@@ -42,6 +68,14 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
   const [calculationType, setCalculationType] = useState<FeeCalculationType>('per_household');
   const [unitAmount, setUnitAmount] = useState('100000');
   const [creating, setCreating] = useState(false);
+
+  // VietQR settings modal
+  const [configOpen, setConfigOpen] = useState(false);
+  const [bankId, setBankId] = useState('MB');
+  const [customBankId, setCustomBankId] = useState('');
+  const [accountNo, setAccountNo] = useState('');
+  const [accountName, setAccountName] = useState('');
+  const [savingConfig, setSavingConfig] = useState(false);
 
   // Proof zoom lightbox
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -66,6 +100,40 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
     [transactions]
   );
 
+  const openBankConfigModal = () => {
+    const currentBank = vietqrSettings?.bankId || 'MB';
+    const isPopular = POPULAR_BANKS.some((b) => b.id === currentBank);
+    setBankId(isPopular ? currentBank : 'OTHER');
+    setCustomBankId(isPopular ? '' : currentBank);
+    setAccountNo(vietqrSettings?.accountNo || '');
+    setAccountName(vietqrSettings?.accountName || '');
+    setConfigOpen(true);
+  };
+
+  const handleSaveBankConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const resolvedBankId = (bankId === 'OTHER' ? customBankId : bankId).trim().toUpperCase();
+    if (!resolvedBankId || !accountNo.trim() || !accountName.trim()) {
+      onToast('error', 'Vui lòng nhập đầy đủ mã ngân hàng, số tài khoản và tên chủ tài khoản.');
+      return;
+    }
+
+    setSavingConfig(true);
+    try {
+      await feeService.saveVietQRSettings({
+        bankId: resolvedBankId,
+        accountNo: accountNo.trim(),
+        accountName: accountName.trim().toUpperCase(),
+      });
+      setConfigOpen(false);
+      onToast('success', 'Đã lưu cấu hình tài khoản nhận phí VietQR lên hệ thống.');
+    } catch {
+      onToast('error', 'Không thể lưu cấu hình tài khoản nhận phí.');
+    } finally {
+      setSavingConfig(false);
+    }
+  };
+
   const handleCreateCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
     const numericAmount = Number(unitAmount);
@@ -82,9 +150,9 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
         dueDate,
         calculationType,
         unitAmount: numericAmount,
-        bankId: 'MB',
-        accountNo: '09123456789',
-        accountName: 'BAN QUAN LY TO DAN PHO 5',
+        bankId: vietqrSettings?.bankId || '',
+        accountNo: vietqrSettings?.accountNo || '',
+        accountName: vietqrSettings?.accountName || '',
       });
 
       setCreateOpen(false);
@@ -135,17 +203,64 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
             Quản lý Thu phí & Xác nhận thanh toán
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Tạo các đợt thu quỹ công ích và đối soát biên lai chuyển khoản VietQR từ cư dân.
+            Cấu hình tài khoản nhận quỹ, tạo đợt thu phí và đối soát biên lai chuyển khoản VietQR từ cư dân.
           </p>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={openBankConfigModal}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Settings className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            Cấu hình tài khoản nhận phí
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            Tạo khoản thu mới
+          </button>
+        </div>
+      </div>
+
+      {/* Current VietQR Receiving Account Summary */}
+      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <Landmark className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Tài khoản ngân hàng nhận phí VietQR hiện hành
+            </p>
+            {vietqrSettings?.bankId && vietqrSettings?.accountNo ? (
+              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="font-mono text-indigo-600 dark:text-indigo-400">
+                  {vietqrSettings.bankId}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">{vietqrSettings.accountNo}</span>
+                <span aria-hidden="true">·</span>
+                <span>{vietqrSettings.accountName}</span>
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-amber-600 dark:text-amber-400 font-medium">
+                Chưa cấu hình tài khoản ngân hàng nhận phí. Vui lòng thiết lập để cư dân quét mã VietQR.
+              </p>
+            )}
+          </div>
+        </div>
         <button
           type="button"
-          onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors whitespace-nowrap shrink-0"
+          onClick={openBankConfigModal}
+          className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap shrink-0 self-start sm:self-center"
         >
-          <Plus className="w-4 h-4" />
-          Tạo khoản thu mới
+          {vietqrSettings ? 'Thay đổi tài khoản' : 'Thiết lập ngay'}
         </button>
       </div>
 
@@ -177,8 +292,22 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
       {activeTab === 'campaigns' ? (
         <div className="grid grid-cols-1 gap-4">
           {campaigns.length === 0 ? (
-            <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center text-sm text-slate-500">
-              Chưa có khoản thu nào được tạo.
+            <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
+              <Wallet className="w-10 h-10 text-slate-400 mx-auto" />
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Chưa có đợt thu phí nào được phát hành
+              </h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                Cấu hình tài khoản ngân hàng nhận phí và phát hành khoản thu đầu tiên để các hộ gia đình thanh toán qua VietQR.
+              </p>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                Tạo khoản thu đầu tiên
+              </button>
             </div>
           ) : (
             campaigns.map((camp) => {
@@ -188,7 +317,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
                 transactions
               );
               const totalHh = Math.max(households.length, 1);
-              const percent = Math.round((progress.paidCount / totalHh) * 100);
+              const percent = households.length > 0 ? Math.round((progress.paidCount / totalHh) * 100) : 0;
 
               return (
                 <div
@@ -402,6 +531,96 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
         </div>
       )}
 
+      {/* VietQR Bank Configuration Modal */}
+      <Modal
+        open={configOpen}
+        onClose={() => setConfigOpen(false)}
+        title="Cấu hình tài khoản nhận phí VietQR"
+        subtitle="Thông tin này được lưu tại Firestore (settings/vietqr) để tự động tạo mã QR cho cư dân."
+      >
+        <form onSubmit={handleSaveBankConfig} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Ngân hàng thụ hưởng
+            </label>
+            <select
+              value={bankId}
+              onChange={(e) => setBankId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              {POPULAR_BANKS.map((bank) => (
+                <option key={bank.id} value={bank.id}>
+                  {bank.id} - {bank.name}
+                </option>
+              ))}
+              <option value="OTHER">Ngân hàng khác (nhập mã VietQR)</option>
+            </select>
+          </div>
+
+          {bankId === 'OTHER' && (
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Mã ngân hàng VietQR (ví dụ: BAB, NAB, VietCapitalBank...)
+              </label>
+              <input
+                type="text"
+                required
+                value={customBankId}
+                onChange={(e) => setCustomBankId(e.target.value)}
+                placeholder="Nhập mã ngân hàng theo chuẩn VietQR"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Số tài khoản nhận phí
+            </label>
+            <input
+              type="text"
+              required
+              value={accountNo}
+              onChange={(e) => setAccountNo(e.target.value)}
+              placeholder="Nhập số tài khoản ngân hàng"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Tên chủ tài khoản (viết hoa không dấu)
+            </label>
+            <input
+              type="text"
+              required
+              value={accountName}
+              onChange={(e) => setAccountName(e.target.value)}
+              placeholder="BAN QUAN LY TO DAN PHO 5"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setConfigOpen(false)}
+              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={savingConfig}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-60"
+            >
+              {savingConfig && <Loader2 className="w-4 h-4 animate-spin" />}
+              Lưu cấu hình
+            </button>
+          </div>
+        </form>
+      </Modal>
+
       {/* Create Campaign Modal */}
       <Modal
         open={createOpen}
@@ -410,6 +629,12 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
         subtitle="Thiết lập đợt thu phí và tự động sinh mã VietQR cho từng hộ gia đình."
       >
         <form onSubmit={handleCreateCampaign} className="space-y-4">
+          {!vietqrSettings?.accountNo && (
+            <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-200">
+              Lưu ý: Bạn chưa cấu hình tài khoản ngân hàng nhận phí. Hãy thiết lập ở mục “Cấu hình tài khoản nhận phí” để cư dân có thể quét mã VietQR.
+            </div>
+          )}
+
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               Tên khoản thu
@@ -419,7 +644,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ví dụ: Quỹ Phòng chống thiên tai năm 2026"
+              placeholder="Ví dụ: Phí vệ sinh môi trường Quý I"
               className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>

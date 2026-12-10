@@ -84,7 +84,7 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
           Bảng tin Thông báo
         </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Thông báo chính thức, giấy mời họp và thông tin hành chính từ Ban quản lý Tổ dân phố 5.
+          Thông báo chính thức, giấy mời họp và thông tin hành chính từ Ban quản lý Tổ dân phố 5 - Phường Thiên Hương.
         </p>
       </div>
 
@@ -121,10 +121,17 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
 
       {/* Newsfeed List */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center">
-          <FileText className="w-9 h-9 text-slate-400 mx-auto mb-2.5" />
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-2">
+          <FileText className="w-10 h-10 text-slate-400 mx-auto" />
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            {announcements.length === 0
+              ? 'Chưa có thông báo nào được ban hành'
+              : 'Không tìm thấy thông báo phù hợp'}
+          </h3>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Không tìm thấy thông báo nào phù hợp với bộ lọc.
+            {announcements.length === 0
+              ? 'Các thông báo chính thức từ Ban quản lý Tổ dân phố 5 - Phường Thiên Hương sẽ hiển thị tại đây.'
+              : 'Thử thay đổi bộ lọc danh mục hoặc từ khóa tìm kiếm.'}
           </p>
         </div>
       ) : (

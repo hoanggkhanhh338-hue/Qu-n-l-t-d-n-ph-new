@@ -178,6 +178,8 @@ export const residentService = {
       ...(payload.gender ? { gender: payload.gender } : {}),
       cccd: payload.cccd.trim(),
       occupation: payload.occupation.trim(),
+      vneidStatus: payload.vneidStatus ?? 'Chưa định danh',
+      residencyStatus: payload.residencyStatus ?? 'Thường trú',
       ...(payload.phone?.trim() ? { phone: payload.phone.trim() } : {}),
       ...(payload.email?.trim() ? { email: payload.email.trim() } : {}),
     };

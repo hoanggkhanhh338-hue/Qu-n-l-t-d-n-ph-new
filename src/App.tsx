@@ -24,8 +24,8 @@ import {
   Member,
   Transaction,
   User,
+  VietQRSettings,
 } from '@/src/types/models';
-import { seedFirestoreIfEmpty } from '@/src/services/seedData';
 import { ADMIN_EMAIL, authService } from '@/src/services/authService';
 import { residentService } from '@/src/services/residentService';
 import { feeService } from '@/src/services/feeService';
@@ -39,6 +39,7 @@ import { HouseholdProfileView } from '@/src/components/resident/HouseholdProfile
 import { FeePaymentView } from '@/src/components/resident/FeePaymentView';
 import { FeedbackView } from '@/src/components/resident/FeedbackView';
 import { AnnouncementFeedView } from '@/src/components/resident/AnnouncementFeedView';
+import { ResidentAssistantWidget } from '@/src/components/resident/ResidentAssistantWidget';
 import { ResidentManagementView } from '@/src/components/admin/ResidentManagementView';
 import { AccountApprovalView } from '@/src/components/admin/AccountApprovalView';
 import { FeeManagementView } from '@/src/components/admin/FeeManagementView';
@@ -65,6 +66,7 @@ export default function App() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [vietqrSettings, setVietqrSettings] = useState<VietQRSettings | null>(null);
 
   const [residentTab, setResidentTab] = useState<string>('profile');
   const [adminTab, setAdminTab] = useState<string>('residents');
@@ -118,6 +120,7 @@ export default function App() {
         setTransactions([]);
         setFeedbacks([]);
         setAnnouncements([]);
+        setVietqrSettings(null);
       } else {
         setProfileLoading(true);
       }
@@ -164,10 +167,6 @@ export default function App() {
 
   useEffect(() => {
     if (!isActiveAdmin) return;
-
-    void seedFirestoreIfEmpty().catch(() => {
-      // Ignore if rules forbid seeding or already seeded
-    });
 
     const unsubUsers = authService.subscribeAllUsers(setAllUsers, handleListenerError);
     const unsubHouseholds = residentService.subscribeHouseholds(
@@ -229,6 +228,17 @@ export default function App() {
       unsubAnnouncements();
     };
   }, [isActiveResident, residentHouseholdCode, handleListenerError]);
+
+  useEffect(() => {
+    if (!isActiveAdmin && !isActiveResident) return;
+    const unsubVietQR = feeService.subscribeVietQRSettings(
+      setVietqrSettings,
+      handleListenerError
+    );
+    return () => {
+      unsubVietQR();
+    };
+  }, [isActiveAdmin, isActiveResident, handleListenerError]);
 
   const residentHouseholdId = residentHousehold?.id || '';
 
@@ -430,6 +440,7 @@ export default function App() {
               <ResidentManagementView
                 households={households}
                 members={members}
+                feedbacks={feedbacks}
                 onToast={addToast}
               />
             )}
@@ -447,6 +458,7 @@ export default function App() {
                 campaigns={campaigns}
                 transactions={transactions}
                 households={households}
+                vietqrSettings={vietqrSettings}
                 onToast={addToast}
               />
             )}
@@ -477,6 +489,7 @@ export default function App() {
                 members={members}
                 campaigns={campaigns}
                 transactions={transactions}
+                vietqrSettings={vietqrSettings}
                 onToast={addToast}
               />
             )}
@@ -494,6 +507,14 @@ export default function App() {
           </>
         )}
       </AppShell>
+      {!isAdmin && (
+        <ResidentAssistantWidget
+          user={currentUser}
+          household={residentHousehold}
+          unpaidCount={residentUnpaidCount}
+          vietqrSettings={vietqrSettings}
+        />
+      )}
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </>
   );

@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
   Building,
-  Database,
   Edit3,
   Home,
-  Loader2,
   MapPin,
+  MessageSquareWarning,
   Phone,
   Plus,
   Search,
@@ -13,28 +12,52 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-import { Gender, Household, Member, ResidencyType } from '@/src/types/models';
+import {
+  Feedback,
+  Gender,
+  Household,
+  Member,
+  MemberResidencyStatus,
+  ResidencyType,
+  VNeIDStatus,
+} from '@/src/types/models';
 import { residentService } from '@/src/services/residentService';
-import { seedFirestoreIfEmpty } from '@/src/services/seedData';
 import { formatDateVN } from '@/src/utils/formatters';
 import { Drawer } from '@/src/components/ui/Drawer';
 import { Modal } from '@/src/components/ui/Modal';
+import {
+  MemberResidencyBadge,
+  VNeIDStatusBadge,
+} from '@/src/components/ui/StatusIndicator';
 
 interface ResidentManagementViewProps {
   households: Household[];
   members: Member[];
+  feedbacks: Feedback[];
   onToast: (type: 'success' | 'error', message: string) => void;
 }
+
+const VNEID_OPTIONS: VNeIDStatus[] = [
+  'Đã định danh mức 2',
+  'Đã định danh mức 1',
+  'Chưa định danh',
+];
+
+const MEMBER_RESIDENCY_OPTIONS: MemberResidencyStatus[] = [
+  'Thường trú',
+  'Tạm trú',
+  'Tạm vắng',
+];
 
 export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
   households,
   members,
+  feedbacks,
   onToast,
 }) => {
   const [search, setSearch] = useState('');
   const [residencyFilter, setResidencyFilter] = useState<'Tất cả' | ResidencyType>('Tất cả');
   const [selectedHouseholdId, setSelectedHouseholdId] = useState<string | null>(null);
-  const [seeding, setSeeding] = useState(false);
 
   // Add/Edit Household Modal
   const [hhModalOpen, setHhModalOpen] = useState(false);
@@ -60,18 +83,53 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
   const [memCccd, setMemCccd] = useState('');
   const [memOccupation, setMemOccupation] = useState('');
   const [memPhone, setMemPhone] = useState('');
+  const [memVneid, setMemVneid] = useState<VNeIDStatus>('Chưa định danh');
+  const [memResidency, setMemResidency] = useState<MemberResidencyStatus>('Thường trú');
   const [savingMem, setSavingMem] = useState(false);
 
   const stats = useMemo(() => {
-    const permanent = households.filter((h) => h.residencyType === 'Thường trú').length;
-    const temporary = households.filter((h) => h.residencyType === 'Tạm trú').length;
+    const householdMap = new Map(households.map((h) => [h.id, h]));
+    const hhPermanent = households.filter((h) => h.residencyType === 'Thường trú').length;
+    const hhTemporary = households.filter((h) => h.residencyType === 'Tạm trú').length;
+
+    const totalMembers = members.length;
+    const maleCount = members.filter((m) => m.gender === 'Nam').length;
+    const femaleCount = members.filter((m) => m.gender === 'Nữ').length;
+    const genderKnown = maleCount + femaleCount;
+    const malePct = genderKnown > 0 ? Math.round((maleCount / genderKnown) * 100) : 0;
+    const femalePct = genderKnown > 0 ? 100 - malePct : 0;
+
+    let memPermanent = 0;
+    let memTemporary = 0;
+    let memAbsent = 0;
+    for (const m of members) {
+      const hh = householdMap.get(m.householdId);
+      const status: MemberResidencyStatus =
+        m.residencyStatus ?? (hh?.residencyType === 'Tạm trú' ? 'Tạm trú' : 'Thường trú');
+      if (status === 'Tạm trú') memTemporary += 1;
+      else if (status === 'Tạm vắng') memAbsent += 1;
+      else memPermanent += 1;
+    }
+
+    const pendingFeedbackCount = feedbacks.filter((f) => f.status === 'pending').length;
+    const processingFeedbackCount = feedbacks.filter((f) => f.status === 'processing').length;
+
     return {
       totalHouseholds: households.length,
-      totalMembers: members.length,
-      permanent,
-      temporary,
+      hhPermanent,
+      hhTemporary,
+      totalMembers,
+      maleCount,
+      femaleCount,
+      malePct,
+      femalePct,
+      memPermanent,
+      memTemporary,
+      memAbsent,
+      pendingFeedbackCount,
+      processingFeedbackCount,
     };
-  }, [households, members]);
+  }, [households, members, feedbacks]);
 
   const filteredHouseholds = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -104,22 +162,6 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
       selectedHousehold ? members.filter((m) => m.householdId === selectedHousehold.id) : [],
     [members, selectedHousehold]
   );
-
-  const handleSeedInitial = async () => {
-    setSeeding(true);
-    try {
-      const seeded = await seedFirestoreIfEmpty(true);
-      if (seeded) {
-        onToast('success', 'Đã khởi tạo dữ liệu mẫu Tổ dân phố 5 lên Firestore.');
-      } else {
-        onToast('success', 'Firestore đã có sẵn dữ liệu hộ gia đình.');
-      }
-    } catch {
-      onToast('error', 'Không thể khởi tạo dữ liệu mẫu. Vui lòng kiểm tra quyền Firestore.');
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const openCreateHousehold = () => {
     setEditingHousehold(null);
@@ -199,6 +241,10 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
     setMemCccd('');
     setMemOccupation('');
     setMemPhone('');
+    setMemVneid('Chưa định danh');
+    setMemResidency(
+      selectedHousehold?.residencyType === 'Tạm trú' ? 'Tạm trú' : 'Thường trú'
+    );
     setMemberModalOpen(true);
   };
 
@@ -211,6 +257,11 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
     setMemCccd(mem.cccd);
     setMemOccupation(mem.occupation);
     setMemPhone(mem.phone ?? '');
+    setMemVneid(mem.vneidStatus ?? 'Chưa định danh');
+    setMemResidency(
+      mem.residencyStatus ??
+        (selectedHousehold?.residencyType === 'Tạm trú' ? 'Tạm trú' : 'Thường trú')
+    );
     setMemberModalOpen(true);
   };
 
@@ -228,6 +279,8 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
           cccd: memCccd.trim(),
           occupation: memOccupation.trim(),
           phone: memPhone.trim() || undefined,
+          vneidStatus: memVneid,
+          residencyStatus: memResidency,
         });
         onToast('success', `Đã cập nhật nhân khẩu ${memName.trim()}.`);
       } else {
@@ -240,6 +293,8 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
           cccd: memCccd.trim(),
           occupation: memOccupation.trim(),
           phone: memPhone.trim() || undefined,
+          vneidStatus: memVneid,
+          residencyStatus: memResidency,
         });
         onToast('success', `Đã thêm nhân khẩu ${memName.trim()} vào hộ ${selectedHousehold.code}.`);
       }
@@ -268,60 +323,91 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
             Quản lý Cư dân & Hộ gia đình
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Tra cứu sổ hộ khẩu, cập nhật biến động nhân khẩu đồng bộ thời gian thực trên Firestore.
+            Sổ hộ khẩu điện tử, biến động nhân khẩu và định danh VNeID tại Tổ dân phố 5 - Phường Thiên Hương.
           </p>
         </div>
-        <div className="flex items-center gap-2.5 shrink-0">
-          {households.length === 0 && (
-            <button
-              type="button"
-              disabled={seeding}
-              onClick={handleSeedInitial}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0"
-            >
-              {seeding ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Database className="w-4 h-4" />
-              )}
-              Nạp dữ liệu mẫu
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={openCreateHousehold}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            Thêm hộ gia đình
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={openCreateHousehold}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors whitespace-nowrap shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          Thêm hộ gia đình
+        </button>
       </div>
 
-      {/* KPI Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Tổng số hộ gia đình</p>
+      {/* 4 Production KPI Overview Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Tổng số hộ gia đình
+            </p>
+            <Home className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+          </div>
           <p className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
             {stats.totalHouseholds}
           </p>
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            Thường trú: <span className="font-semibold text-slate-700 dark:text-slate-300">{stats.hhPermanent}</span> · Tạm trú:{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{stats.hhTemporary}</span>
+          </p>
         </div>
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Tổng số nhân khẩu</p>
+
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Tổng số nhân khẩu
+            </p>
+            <Users className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+          </div>
           <p className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
             {stats.totalMembers}
           </p>
-        </div>
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Hộ thường trú</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
-            {stats.permanent}
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            Nam: <span className="font-semibold text-slate-700 dark:text-slate-300">{stats.maleCount} ({stats.malePct}%)</span> · Nữ:{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{stats.femaleCount} ({stats.femalePct}%)</span>
           </p>
         </div>
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Hộ tạm trú</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400 tabular-nums">
-            {stats.temporary}
+
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Tình trạng cư trú nhân khẩu
+            </p>
+            <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2.5 font-mono tabular-nums">
+            <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+              {stats.memPermanent}
+            </span>
+            <span className="text-xs text-slate-400">/</span>
+            <span className="text-lg font-bold text-indigo-600 dark:text-indigo-400">
+              {stats.memTemporary}
+            </span>
+            <span className="text-xs text-slate-400">/</span>
+            <span className="text-lg font-bold text-amber-600 dark:text-amber-400">
+              {stats.memAbsent}
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            Thường trú / Tạm trú / Tạm vắng
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Phản ánh chờ xử lý
+            </p>
+            <MessageSquareWarning className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          </div>
+          <p className="mt-2 text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 tabular-nums">
+            {stats.pendingFeedbackCount}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            Đang xử lý: <span className="font-semibold text-slate-700 dark:text-slate-300">{stats.processingFeedbackCount}</span> · Tổng:{' '}
+            <span className="font-semibold text-slate-700 dark:text-slate-300">{feedbacks.length}</span>
           </p>
         </div>
       </div>
@@ -334,7 +420,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên chủ hộ, thành viên, mã hộ, số nhà..."
+            placeholder="Tìm theo tên chủ hộ, thành viên, mã hộ, CCCD..."
             className="w-full pl-9 pr-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
@@ -360,13 +446,28 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
       {/* Household Table */}
       <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
         {filteredHouseholds.length === 0 ? (
-          <div className="p-10 text-center">
-            <Building className="w-9 h-9 text-slate-400 mx-auto mb-2.5" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="p-12 text-center space-y-3">
+            <Building className="w-10 h-10 text-slate-400 mx-auto" />
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {households.length === 0
-                ? 'Chưa có hộ gia đình nào trên Firestore. Nhấn "Thêm hộ gia đình" hoặc "Nạp dữ liệu mẫu".'
-                : 'Không tìm thấy hộ gia đình nào phù hợp với từ khóa tìm kiếm.'}
+                ? 'Chưa có dữ liệu hộ gia đình'
+                : 'Không tìm thấy hộ gia đình phù hợp'}
+            </h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              {households.length === 0
+                ? 'Hệ thống chưa ghi nhận hộ khẩu nào trên Cloud Firestore. Hãy tạo hộ gia đình đầu tiên để bắt đầu quản lý nhân khẩu.'
+                : 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc loại cư trú.'}
             </p>
+            {households.length === 0 && (
+              <button
+                type="button"
+                onClick={openCreateHousehold}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                Thêm hộ gia đình đầu tiên
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -532,7 +633,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                 <button
                   type="button"
                   onClick={openAddMember}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white whitespace-nowrap shrink-0"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   Thêm nhân khẩu
@@ -548,10 +649,10 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                   {selectedMembers.map((mem) => (
                     <div
                       key={mem.id}
-                      className="p-4 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-4 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
+                      <div className="space-y-2 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
                           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                             {mem.fullName}
                           </p>
@@ -564,6 +665,17 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                           <span className="tabular-nums">NS: {formatDateVN(mem.dob)}</span>
                           <span className="font-mono tabular-nums">CCCD: {mem.cccd}</span>
                           <span>{mem.occupation || 'Chưa cập nhật'}</span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                          <MemberResidencyBadge
+                            status={
+                              mem.residencyStatus ??
+                              (selectedHousehold.residencyType === 'Tạm trú'
+                                ? 'Tạm trú'
+                                : 'Thường trú')
+                            }
+                          />
+                          <VNeIDStatusBadge status={mem.vneidStatus} />
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -610,7 +722,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                 required
                 value={hhCode}
                 onChange={(e) => setHhCode(e.target.value)}
-                placeholder="TDP5-007"
+                placeholder="Nhập mã hộ khẩu"
                 className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -639,6 +751,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                 required
                 value={hhHeadName}
                 onChange={(e) => setHhHeadName(e.target.value)}
+                placeholder="Nhập họ tên chủ hộ"
                 className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -651,6 +764,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                 required
                 value={hhPhone}
                 onChange={(e) => setHhPhone(e.target.value)}
+                placeholder="Nhập số điện thoại"
                 className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -665,7 +779,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
               required
               value={hhHouseNumber}
               onChange={(e) => setHhHouseNumber(e.target.value)}
-              placeholder="Số 18, Ngõ 68"
+              placeholder="Ví dụ: Số 12, Ngõ 3"
               className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -679,7 +793,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
               required
               value={hhAddress}
               onChange={(e) => setHhAddress(e.target.value)}
-              placeholder="Số 18, Ngõ 68, Phố Trần Thái Tông, Tổ 5..."
+              placeholder="Số nhà, ngõ/đường, Tổ dân phố 5, Phường Thiên Hương"
               className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -708,6 +822,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
         open={memberModalOpen}
         onClose={() => setMemberModalOpen(false)}
         title={editingMember ? 'Sửa thông tin nhân khẩu' : 'Thêm nhân khẩu mới vào hộ'}
+        maxWidthClass="max-w-xl"
       >
         <form onSubmit={handleSaveMember} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -732,7 +847,7 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                 required
                 value={memRel}
                 onChange={(e) => setMemRel(e.target.value)}
-                placeholder="Vợ / Con trai / Chủ hộ..."
+                placeholder="Chủ hộ / Vợ / Chồng / Con..."
                 className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -789,6 +904,41 @@ export const ResidentManagementView: React.FC<ResidentManagementViewProps> = ({
                 onChange={(e) => setMemPhone(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Trạng thái định danh VNeID
+              </label>
+              <select
+                value={memVneid}
+                onChange={(e) => setMemVneid(e.target.value as VNeIDStatus)}
+                className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                {VNEID_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Trạng thái cư trú
+              </label>
+              <select
+                value={memResidency}
+                onChange={(e) => setMemResidency(e.target.value as MemberResidencyStatus)}
+                className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                {MEMBER_RESIDENCY_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

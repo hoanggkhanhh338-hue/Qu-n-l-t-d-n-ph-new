@@ -15,6 +15,10 @@ import { Household, Member, User } from '@/src/types/models';
 import { formatDateVN } from '@/src/utils/formatters';
 import { residentService } from '@/src/services/residentService';
 import { Drawer } from '@/src/components/ui/Drawer';
+import {
+  MemberResidencyBadge,
+  VNeIDStatusBadge,
+} from '@/src/components/ui/StatusIndicator';
 
 interface HouseholdProfileViewProps {
   user: User;
@@ -110,7 +114,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
             Hồ sơ hộ gia đình
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Thông tin sổ hộ khẩu điện tử và danh sách nhân khẩu đang cư trú tại Tổ dân phố 5.
+            Thông tin sổ hộ khẩu điện tử và danh sách nhân khẩu đang cư trú tại Tổ dân phố 5 - Phường Thiên Hương.
           </p>
         </div>
         <button
@@ -250,6 +254,16 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
                     </div>
                   )}
                 </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                  <MemberResidencyBadge
+                    status={
+                      member.residencyStatus ??
+                      (household.residencyType === 'Tạm trú' ? 'Tạm trú' : 'Thường trú')
+                    }
+                  />
+                  <VNeIDStatusBadge status={member.vneidStatus} />
+                </div>
               </div>
             </div>
           ))}
@@ -290,7 +304,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="0912 345 678"
+              placeholder="Nhập số điện thoại liên hệ"
               className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -303,7 +317,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nguyenvanan@gmail.com"
+              placeholder="Nhập địa chỉ email"
               className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -317,7 +331,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
               required
               value={occupation}
               onChange={(e) => setOccupation(e.target.value)}
-              placeholder="Kỹ sư xây dựng"
+              placeholder="Nhập nghề nghiệp hiện tại"
               className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>

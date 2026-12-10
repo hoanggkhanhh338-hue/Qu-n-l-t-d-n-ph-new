@@ -112,10 +112,10 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
           <div className="min-w-0">
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-              Tổ Dân Phố 5
+              Tổ dân phố 5
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-              P. Dịch Vọng Hậu
+              Phường Thiên Hương
             </p>
           </div>
         </div>
@@ -160,11 +160,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         <div className="p-4 border-t border-slate-200 dark:border-slate-800">
           <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1">
-            <p className="font-medium text-slate-700 dark:text-slate-300">
-              Văn phòng Tổ dân phố 5
+            <p className="font-semibold text-slate-700 dark:text-slate-300">
+              Tổ dân phố 5 - Phường Thiên Hương
             </p>
-            <p>Trực hành chính: 18h30 – 20h30</p>
-            <p className="font-mono tabular-nums">Hotline: 0903 456 789</p>
+            <p>Cổng thông tin điện tử cộng đồng</p>
           </div>
         </div>
       </aside>
@@ -184,9 +183,14 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
                   <Building2 className="w-4 h-4" />
                 </div>
-                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
-                  Tổ Dân Phố 5
-                </span>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">
+                    Tổ dân phố 5
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    Phường Thiên Hương
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -247,8 +251,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-sm">
-                <span className="hidden sm:inline text-slate-400 dark:text-slate-500">
-                  {user.role === 'admin' ? 'Quản trị Tổ dân phố 5' : 'Cổng cư dân Tổ 5'}
+                <span className="hidden sm:inline text-slate-500 dark:text-slate-400 truncate">
+                  Tổ dân phố 5 - Phường Thiên Hương
                 </span>
                 <span className="hidden sm:inline text-slate-300 dark:text-slate-700">/</span>
                 <h1 className="font-semibold text-slate-900 dark:text-slate-100 truncate">

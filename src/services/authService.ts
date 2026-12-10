@@ -117,14 +117,14 @@ async function ensureUserDocument(
       fullName:
         overrides?.fullName ||
         fbUser.displayName ||
-        (isAdmin ? 'Trần Quang Minh' : 'Cư dân Tổ 5'),
+        (isAdmin ? 'Ban Quản Lý Tổ Dân Phố 5' : 'Cư dân Tổ dân phố 5'),
       email: normalizedEmail,
-      phone: overrides?.phone || (isAdmin ? '0903 456 789' : ''),
-      cccd: overrides?.cccd || (isAdmin ? '001068001122' : ''),
-      householdCode:
-        overrides?.householdCode || (isAdmin ? 'TDP5-000' : 'TDP5-001'),
+      phone: overrides?.phone || '',
+      cccd: overrides?.cccd || '',
+      householdCode: overrides?.householdCode || (isAdmin ? 'BQL-TDP5' : ''),
       houseNumber:
-        overrides?.houseNumber || (isAdmin ? 'Nhà văn hóa Tổ 5' : ''),
+        overrides?.houseNumber ||
+        (isAdmin ? 'Nhà văn hóa Tổ dân phố 5 - P. Thiên Hương' : ''),
       role: isAdmin ? 'admin' : 'resident',
       status: isAdmin ? 'active' : 'pending',
       createdAt: new Date().toISOString(),
@@ -199,68 +199,6 @@ export const authService = {
       const profile = await ensureUserDocument(cred.user);
       return { success: true, user: profile };
     } catch (error) {
-      return { success: false, error: mapAuthErrorToVietnamese(error) };
-    }
-  },
-
-  async quickLoginAdmin(defaultPassword: string = '123456'): Promise<LoginResponse> {
-    try {
-      const cred = await signInWithEmailAndPassword(auth, ADMIN_EMAIL, defaultPassword);
-      const profile = await ensureUserDocument(cred.user);
-      return { success: true, user: profile };
-    } catch {
-      // If admin@tdp5.vn doesn't exist in Firebase Auth yet, bootstrap it once
-      try {
-        const created = await createUserWithEmailAndPassword(
-          auth,
-          ADMIN_EMAIL,
-          defaultPassword
-        );
-        await updateProfile(created.user, { displayName: 'Trần Quang Minh' });
-        const profile = await ensureUserDocument(created.user, {
-          fullName: 'Trần Quang Minh',
-          email: ADMIN_EMAIL,
-          phone: '0903 456 789',
-          cccd: '001068001122',
-          householdCode: 'TDP5-000',
-          houseNumber: 'Nhà văn hóa Tổ 5',
-        });
-        return { success: true, user: profile };
-      } catch (createErr) {
-        const code =
-          typeof createErr === 'object' && createErr !== null && 'code' in createErr
-            ? String((createErr as { code?: string }).code)
-            : '';
-        if (code === 'auth/email-already-in-use') {
-          return {
-            success: false,
-            error:
-              'Tài khoản admin@tdp5.vn đã tồn tại với mật khẩu khác. Vui lòng nhập mật khẩu vào ô bên dưới để đăng nhập.',
-          };
-        }
-        return { success: false, error: mapAuthErrorToVietnamese(createErr) };
-      }
-    }
-  },
-
-  async quickLoginResident(defaultPassword: string = '123456'): Promise<LoginResponse> {
-    const residentEmail = 'nguyenvanan@gmail.com';
-    try {
-      const cred = await signInWithEmailAndPassword(auth, residentEmail, defaultPassword);
-      const profile = await ensureUserDocument(cred.user);
-      return { success: true, user: profile };
-    } catch (error) {
-      const code =
-        typeof error === 'object' && error !== null && 'code' in error
-          ? String((error as { code?: string }).code)
-          : '';
-      if (code === 'auth/invalid-credential' || code === 'auth/user-not-found') {
-        return {
-          success: false,
-          error:
-            'Tài khoản cư dân nguyenvanan@gmail.com chưa được đăng ký hoặc chưa được Tổ trưởng duyệt. Bạn có thể đăng ký ở tab "Đăng ký cư dân" rồi dùng tài khoản admin@tdp5.vn để phê duyệt.',
-        };
-      }
       return { success: false, error: mapAuthErrorToVietnamese(error) };
     }
   },
@@ -392,6 +330,8 @@ export const authService = {
               dob: '',
               cccd: cleanCccd,
               occupation: 'Chưa cập nhật',
+              vneidStatus: 'Chưa định danh',
+              residencyStatus: hhData.residencyType === 'Tạm trú' ? 'Tạm trú' : 'Thường trú',
               ...(userData.phone?.trim() ? { phone: userData.phone.trim() } : {}),
               ...(userData.email?.trim() ? { email: userData.email.trim() } : {}),
             };

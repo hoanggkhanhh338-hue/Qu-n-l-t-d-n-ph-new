@@ -261,7 +261,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="Ví dụ: Mã hộ khẩu chưa khớp với sổ quản lý Tổ dân phố 5..."
+              placeholder="Ví dụ: Mã hộ khẩu chưa khớp với sổ quản lý Tổ dân phố 5 - Phường Thiên Hương..."
               className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
