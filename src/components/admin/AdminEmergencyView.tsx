@@ -184,20 +184,20 @@ export const AdminEmergencyView: React.FC<AdminEmergencyViewProps> = ({
       </div>
 
       {/* Sub-navigation Tabs */}
-      <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80">
+      <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80">
         <button
           type="button"
           onClick={() => setSubTab('alerts')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[42px] rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
             subTab === 'alerts'
               ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-slate-100 shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          <Siren className="w-4 h-4 text-[#DC2626]" />
-          Tín hiệu SOS ({alerts.length})
+          <Siren className="w-4 h-4 text-[#DC2626] shrink-0" />
+          <span className="truncate">Tín hiệu SOS ({alerts.length})</span>
           {activeCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#DC2626] text-white">
+            <span className="px-1.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#DC2626] text-white shrink-0">
               {activeCount}
             </span>
           )}
@@ -205,14 +205,14 @@ export const AdminEmergencyView: React.FC<AdminEmergencyViewProps> = ({
         <button
           type="button"
           onClick={() => setSubTab('hotlines')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 min-h-[42px] rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
             subTab === 'hotlines'
               ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-slate-100 shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          <PhoneCall className="w-4 h-4 text-[#2563EB]" />
-          Thiết lập Đường dây nóng ({hotlines.length})
+          <PhoneCall className="w-4 h-4 text-[#2563EB] shrink-0" />
+          <span className="truncate">Đường dây nóng ({hotlines.length})</span>
         </button>
       </div>
 
@@ -298,12 +298,12 @@ export const AdminEmergencyView: React.FC<AdminEmergencyViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2.5 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                         <EmergencyStatusTag status={alert.status} />
                         <button
                           type="button"
                           onClick={() => openAlertModal(alert)}
-                          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#2563EB] hover:bg-blue-700 text-white cursor-pointer"
+                          className="px-3.5 min-h-[40px] rounded-xl text-xs font-semibold bg-[#2563EB] hover:bg-blue-700 text-white cursor-pointer"
                         >
                           Điều phối & Cập nhật
                         </button>
@@ -360,69 +360,130 @@ export const AdminEmergencyView: React.FC<AdminEmergencyViewProps> = ({
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 text-xs font-medium text-slate-500 dark:text-slate-400">
-                    <th className="py-3 px-4">Thứ tự</th>
-                    <th className="py-3 px-4">Đơn vị / Đầu mối</th>
-                    <th className="py-3 px-4">Nhóm</th>
-                    <th className="py-3 px-4">Số điện thoại</th>
-                    <th className="py-3 px-4">Ghi chú</th>
-                    <th className="py-3 px-4 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                  {hotlines.map((hl) => (
-                    <tr
-                      key={hl.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
-                    >
-                      <td className="py-3 px-4 font-mono text-xs text-slate-500 tabular-nums">
-                        #{hl.priority}
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+            <>
+              {/* Mobile Stacked Hotline Cards */}
+              <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                {hotlines.map((hl) => (
+                  <div key={hl.id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[11px] font-semibold text-slate-400 tabular-nums">
+                            #{hl.priority}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            {hl.category}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {hl.name}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           {hl.role}
                         </p>
-                      </td>
-                      <td className="py-3 px-4 text-xs font-medium text-slate-700 dark:text-slate-300">
-                        {hl.category}
-                      </td>
-                      <td className="py-3 px-4 font-mono font-bold text-[#DC2626] dark:text-rose-400 tabular-nums whitespace-nowrap">
+                      </div>
+                      <a
+                        href={`tel:${hl.phone.replace(/\s+/g, '')}`}
+                        className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl bg-rose-50 dark:bg-rose-950/50 text-[#DC2626] dark:text-rose-300 font-mono text-xs font-bold tabular-nums shrink-0"
+                      >
+                        <PhoneCall className="w-3.5 h-3.5" />
                         {hl.phone}
-                      </td>
-                      <td className="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 max-w-xs truncate">
-                        {hl.note || '—'}
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openEditHotline(hl)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#2563EB] hover:bg-blue-50 dark:hover:bg-blue-950/50 cursor-pointer"
-                            title="Sửa"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteHotline(hl)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
-                            title="Xóa"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
+                      </a>
+                    </div>
+
+                    {hl.note && (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {hl.note}
+                      </p>
+                    )}
+
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditHotline(hl)}
+                        className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-blue-50 hover:text-[#2563EB] cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        Sửa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteHotline(hl)}
+                        className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl text-xs font-medium border border-rose-200 dark:border-rose-900/60 text-[#DC2626] dark:text-rose-400 hover:bg-rose-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Xóa
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <th className="py-3 px-4">Thứ tự</th>
+                      <th className="py-3 px-4">Đơn vị / Đầu mối</th>
+                      <th className="py-3 px-4">Nhóm</th>
+                      <th className="py-3 px-4">Số điện thoại</th>
+                      <th className="py-3 px-4">Ghi chú</th>
+                      <th className="py-3 px-4 text-right">Thao tác</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                    {hotlines.map((hl) => (
+                      <tr
+                        key={hl.id}
+                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                      >
+                        <td className="py-3 px-4 font-mono text-xs text-slate-500 tabular-nums">
+                          #{hl.priority}
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100">
+                            {hl.name}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {hl.role}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4 text-xs font-medium text-slate-700 dark:text-slate-300">
+                          {hl.category}
+                        </td>
+                        <td className="py-3 px-4 font-mono font-bold text-[#DC2626] dark:text-rose-400 tabular-nums whitespace-nowrap">
+                          {hl.phone}
+                        </td>
+                        <td className="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 max-w-xs truncate">
+                          {hl.note || '—'}
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditHotline(hl)}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-[#2563EB] hover:bg-blue-50 dark:hover:bg-blue-950/50 cursor-pointer"
+                              title="Sửa"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteHotline(hl)}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
+                              title="Xóa"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}

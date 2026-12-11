@@ -267,11 +267,11 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleExportFeesCsv}
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
             Xuất CSV
@@ -280,16 +280,16 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
           <button
             type="button"
             onClick={openBankConfigModal}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Settings className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-            Cấu hình tài khoản nhận phí
+            Cấu hình VietQR
           </button>
 
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Tạo khoản thu mới
@@ -334,28 +334,28 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
       </div>
 
       {/* Mode Tabs */}
-      <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80">
+      <div className="grid grid-cols-2 sm:inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80 w-full sm:w-auto">
         <button
           type="button"
           onClick={() => setActiveTab('campaigns')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+          className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer truncate ${
             activeTab === 'campaigns'
               ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
               : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
           }`}
         >
-          Quản lý đợt thu phí ({campaigns.length})
+          Đợt thu phí ({campaigns.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('reconcile')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+          className={`min-h-[40px] px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer truncate ${
             activeTab === 'reconcile'
               ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
               : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
           }`}
         >
-          Đối soát & Xác nhận ({pendingCount} chờ duyệt)
+          Đối soát ({pendingCount} chờ)
         </button>
       </div>
 
@@ -468,7 +468,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
       ) : (
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80 w-fit">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80 max-w-full overflow-x-auto scrollbar-thin">
               {(
                 [
                   { id: 'pending', label: 'Chờ xác nhận' },
@@ -484,7 +484,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
                     setTxFilter(opt.id);
                     setTxPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
                     txFilter === opt.id
                       ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
                       : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
@@ -520,7 +520,94 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto">
+                {/* Mobile Stacked Cards (< 768px) */}
+                <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+                  {paginatedTransactions.map((tx) => {
+                    const camp = campaigns.find((c) => c.id === tx.campaignId);
+                    const busy = processingTxId === tx.id;
+                    return (
+                      <div key={tx.id} className="p-4 space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-mono text-xs font-bold text-[#2563EB] dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded-md tabular-nums">
+                                {tx.householdCode}
+                              </span>
+                              <span className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                                {tx.headName}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-xs font-medium text-slate-700 dark:text-zinc-300">
+                              {camp?.title ?? 'Khoản thu Tổ dân phố'}
+                            </p>
+                          </div>
+                          <TransactionStatusTag status={tx.status} />
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="text-slate-500 dark:text-zinc-400 tabular-nums">
+                            {formatDateTimeVN(tx.submittedAt || '')}
+                          </span>
+                          <span className="font-mono text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
+                            {formatVND(tx.amount)}
+                          </span>
+                        </div>
+
+                        {tx.note && (
+                          <p className="text-xs text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-zinc-900/60 px-2.5 py-1.5 rounded-lg">
+                            {tx.note}
+                          </p>
+                        )}
+                        {tx.rejectionReason && (
+                          <p className="text-xs text-rose-600 dark:text-rose-400">
+                            Lý do: {tx.rejectionReason}
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {tx.proofImageUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setLightboxImage(tx.proofImageUrl || null)}
+                              className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300"
+                            >
+                              <Eye className="w-4 h-4" />
+                              Xem biên lai
+                            </button>
+                          )}
+                          {tx.status === 'pending' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                  setRejectingTx(tx);
+                                  setRejectReason('');
+                                }}
+                                className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 disabled:opacity-60"
+                              >
+                                <XCircle className="w-4 h-4" />
+                                Từ chối
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleApproveTx(tx)}
+                                className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white disabled:opacity-60"
+                              >
+                                <CheckCircle2 className="w-4 h-4" />
+                                Duyệt
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table (md+) */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-zinc-950/60 text-xs font-medium text-slate-500 dark:text-zinc-400">

@@ -389,12 +389,12 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleGenerateAiReport}
             disabled={generatingReport}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#2563EB] to-[#0D9488] hover:from-blue-700 hover:to-teal-700 text-white shadow-sm shadow-blue-600/15 transition-all disabled:opacity-60 cursor-pointer whitespace-nowrap"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#2563EB] to-[#0D9488] hover:from-blue-700 hover:to-teal-700 text-white shadow-sm shadow-blue-600/15 transition-all disabled:opacity-60 cursor-pointer whitespace-nowrap"
           >
             {generatingReport ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -406,42 +406,42 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           <button
             type="button"
             onClick={handleExportResidentsCsv}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Download className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
+            <Download className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
             Xuất CSV Nhân khẩu
           </button>
           <button
             type="button"
             onClick={handleExportFeesCsv}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Download className="w-4 h-4 text-[#0D9488] dark:text-teal-400" />
+            <Download className="w-4 h-4 text-[#0D9488] dark:text-teal-400 shrink-0" />
             Xuất CSV Thu phí
           </button>
         </div>
       </div>
 
       {/* 4 Executive KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Tổng số hộ gia đình
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 leading-snug">
+                Tổng hộ gia đình
               </p>
-              <p className="mt-1.5 text-2xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
                 {stats.totalHouseholds}
               </p>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 flex items-center justify-center shrink-0">
-              <Home className="w-4.5 h-4.5" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 flex items-center justify-center shrink-0">
+              <Home className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              <span>Thường trú {stats.hhPermanent} hộ</span>
-              <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
+            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="truncate">Thường trú {stats.hhPermanent}</span>
+              <span className="font-mono font-semibold text-slate-700 dark:text-slate-300 shrink-0">
                 {stats.hhPermPct}%
               </span>
             </div>
@@ -454,26 +454,26 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3">
+        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Nhân khẩu & Định danh VNeID
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 leading-snug">
+                Nhân khẩu & VNeID
               </p>
-              <p className="mt-1.5 text-2xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
                 {stats.totalMembers}
               </p>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4.5 h-4.5" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              <span>
-                VNeID mức 2 ({stats.vneidLv2}/{stats.totalMembers})
+            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="truncate">
+                Mức 2 ({stats.vneidLv2}/{stats.totalMembers})
               </span>
-              <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
                 {stats.vneidRate}%
               </span>
             </div>
@@ -486,26 +486,26 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3">
+        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Tổng thực thu đã xác nhận
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 leading-snug">
+                Thực thu đã xác nhận
               </p>
-              <p className="mt-1.5 text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-base sm:text-2xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums truncate">
                 {formatVND(stats.totalCollectedVnd)}
               </p>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-400 flex items-center justify-center shrink-0">
-              <Wallet className="w-4.5 h-4.5" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-400 flex items-center justify-center shrink-0">
+              <Wallet className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              <span>
-                Hoàn thành ({stats.totalPaidTx}/{stats.totalExpectedTx} lượt)
+            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="truncate">
+                ({stats.totalPaidTx}/{stats.totalExpectedTx} lượt)
               </span>
-              <span className="font-mono font-semibold text-[#0D9488] dark:text-teal-400">
+              <span className="font-mono font-semibold text-[#0D9488] dark:text-teal-400 shrink-0">
                 {stats.feeCompletionRate}%
               </span>
             </div>
@@ -518,24 +518,24 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3">
+        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-3.5 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Việc tồn đọng cần xử lý
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 leading-snug">
+                Việc cần xử lý
               </p>
-              <p className="mt-1.5 text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 tabular-nums">
                 {pendingUsersCount +
                   stats.pendingServiceCount +
                   stats.pendingTxCount +
                   stats.pendingFeedbackCount}
               </p>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <FileBadge2 className="w-4.5 h-4.5" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <FileBadge2 className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums pt-1 border-t border-slate-100 dark:border-slate-800">
+          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 tabular-nums pt-1 border-t border-slate-100 dark:border-slate-800 truncate">
             TK {pendingUsersCount} · HC {stats.pendingServiceCount} · QR{' '}
             {stats.pendingTxCount} · PA {stats.pendingFeedbackCount}
           </p>

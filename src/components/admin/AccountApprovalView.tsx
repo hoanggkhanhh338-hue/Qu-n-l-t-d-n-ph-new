@@ -197,7 +197,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                         setRejectingUser(u);
                         setRejectReason('');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                      className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
                     >
                       <UserX className="w-4 h-4" />
                       Từ chối
@@ -206,7 +206,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                       type="button"
                       disabled={busy}
                       onClick={() => handleApprove(u)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                      className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
                     >
                       <UserCheck className="w-4 h-4" />
                       Phê duyệt
@@ -274,7 +274,46 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              {/* Mobile Stacked Cards (< 768px) */}
+              <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+                {paginatedProcessed.map((u) => (
+                  <div key={u.id} className="p-4 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                          {u.fullName}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                          {u.email}
+                        </p>
+                      </div>
+                      {u.status === 'active' ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60 shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Đã kích hoạt
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60 shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                          Đã từ chối
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-slate-600 dark:text-zinc-400">
+                      <span>Hộ: <strong className="text-slate-800 dark:text-zinc-200">{u.householdCode}</strong></span>
+                      <span>CCCD: {u.cccd}</span>
+                    </div>
+                    {u.status === 'rejected' && u.rejectionReason && (
+                      <p className="text-xs text-rose-600 dark:text-rose-400">
+                        Lý do: {u.rejectionReason}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (md+) */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-zinc-950/60 text-xs font-medium text-slate-500 dark:text-zinc-400">

@@ -189,55 +189,66 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Mở Trợ lý số TDP 5"
-          className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-40 inline-flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#0B1120] hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white shadow-lg shadow-slate-900/20 dark:shadow-indigo-600/25 border border-zinc-800 dark:border-indigo-500/40 transition-all cursor-pointer whitespace-nowrap shrink-0"
+          className="fixed bottom-[calc(4.65rem+env(safe-area-inset-bottom,0px))] right-3 md:bottom-6 md:right-6 z-30 inline-flex items-center gap-2 px-3.5 sm:px-4 min-h-[44px] rounded-full bg-[#0B1120] hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white shadow-lg shadow-slate-900/20 dark:shadow-indigo-600/25 border border-zinc-800 dark:border-indigo-500/40 transition-all cursor-pointer whitespace-nowrap shrink-0 active:scale-95"
         >
           <MessageCircle className="w-4.5 h-4.5 text-indigo-400 dark:text-white shrink-0" />
-          <span className="text-sm font-semibold">Trợ lý số TDP 5</span>
+          <span className="text-xs sm:text-sm font-semibold">
+            <span className="sm:hidden">Trợ lý</span>
+            <span className="hidden sm:inline">Trợ lý số TDP 5</span>
+          </span>
         </button>
       )}
 
       {isOpen && (
-        <section
-          aria-label="Trợ lý số TDP 5"
-          className="animate-modal-in fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-40 w-[calc(100vw-2rem)] sm:w-[400px] h-[530px] max-h-[calc(100vh-7rem)] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/5 overflow-hidden"
-        >
-          {/* Header */}
-          <div className="px-4 py-3 bg-[#0B1120] text-white flex items-center justify-between gap-2 shrink-0 border-b border-zinc-800">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2563EB] to-[#0D9488] flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4 text-white" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-sm font-semibold leading-tight truncate">
-                  Trợ lý số TDP 5
-                </h2>
-                <p className="text-[11px] text-zinc-400 truncate">
-                  Tổ dân phố 5 - Phường Thiên Hương
-                </p>
-              </div>
+        <>
+          <div
+            className="sm:hidden fixed inset-0 z-40 bg-[#0B1120]/55 backdrop-blur-[2px]"
+            onClick={() => setIsOpen(false)}
+          />
+          <section
+            aria-label="Trợ lý số TDP 5"
+            className="animate-sheet-up sm:animate-modal-in fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-full sm:w-[400px] h-[85dvh] sm:h-[530px] sm:max-h-[calc(100vh-7rem)] flex flex-col rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/5 overflow-hidden pb-safe sm:pb-0"
+          >
+            <div className="sm:hidden flex justify-center pt-2 pb-1 bg-[#0B1120] shrink-0">
+              <span className="w-10 h-1 rounded-full bg-slate-600" aria-hidden="true" />
             </div>
-            <div className="flex items-center gap-1 shrink-0">
-              {panelMode === 'chat' && messages.length > 0 && (
+            {/* Header */}
+            <div className="px-4 py-3 bg-[#0B1120] text-white flex items-center justify-between gap-2 shrink-0 border-b border-zinc-800">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2563EB] to-[#0D9488] flex items-center justify-center shrink-0">
+                  <Bot className="w-4 h-4 text-white" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-sm font-semibold leading-tight truncate">
+                    Trợ lý số TDP 5
+                  </h2>
+                  <p className="text-[11px] text-zinc-400 truncate">
+                    Tổ dân phố 5 - Phường Thiên Hương
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                {panelMode === 'chat' && messages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    disabled={loading}
+                    title="Cuộc trò chuyện mới"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={handleReset}
-                  disabled={loading}
-                  title="Cuộc trò chuyện mới"
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-50"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Đóng Trợ lý số"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <X className="w-4.5 h-4.5" />
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Đóng Trợ lý số"
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              </div>
             </div>
-          </div>
 
           {/* Mode Switch: Hỏi đáp AI vs Cẩm nang ngoại tuyến */}
           <div className="px-3 py-2 bg-slate-50 dark:bg-zinc-950 border-b border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-1.5 shrink-0">
@@ -398,20 +409,21 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
                   onChange={(e) => setInput(e.target.value)}
                   disabled={loading}
                   placeholder="Nhập câu hỏi của bạn..."
-                  className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 disabled:opacity-60"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 sm:py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm sm:text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 disabled:opacity-60"
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
                   aria-label="Gửi câu hỏi"
-                  className="p-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
                 >
                   <Send className="w-4 h-4" />
                 </button>
               </form>
             </>
           )}
-        </section>
+          </section>
+        </>
       )}
     </>
   );

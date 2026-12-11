@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="112" y1="96" x2="400" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="28" y="28" width="456" height="456" rx="92" stroke="#334155" stroke-width="6" />
+  <path d="M256 92L392 146V250C392 336 333 402 256 426C179 402 120 336 120 250V146L256 92Z" fill="url(#accentGrad)" />
+  <path d="M256 116L368 160V248C368 320 320 375 256 398C192 375 144 320 144 248V160L256 116Z" fill="#0B1120" fill-opacity="0.22" />
+  <!-- Civic roof & building lines -->
+  <path d="M180 232L256 172L332 232" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M204 224V314H308V224" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="238" y="256" width="36" height="58" rx="8" fill="#FFFFFF" />
+  <circle cx="256" cy="144" r="10" fill="#93C5FD" />
+</svg>

@@ -185,7 +185,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                 setStatusFilter(opt.id);
                 setPage(1);
               }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === opt.id
                   ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-slate-100 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -243,7 +243,58 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Cards */}
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+              {paginated.map((req) => (
+                <div
+                  key={req.id}
+                  onClick={() => openDrawer(req)}
+                  className="p-4 space-y-2.5 active:bg-slate-50 dark:active:bg-slate-800/40 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {req.residentName}
+                      </p>
+                      <p className="text-xs font-mono text-[#2563EB] dark:text-blue-400 tabular-nums mt-0.5">
+                        {req.householdCode} {req.phone ? `· ${req.phone}` : ''}
+                      </p>
+                    </div>
+                    <div className="shrink-0">
+                      <AdminServiceStatusTag status={req.status} />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      {req.serviceType}
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                      {req.reason}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-800/70">
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                      {formatDateTimeVN(req.createdAt)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDrawer(req);
+                      }}
+                      className="px-3.5 min-h-[40px] rounded-xl text-xs font-semibold bg-blue-50 text-[#2563EB] hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 cursor-pointer"
+                    >
+                      Xem & Xử lý
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -307,12 +358,13 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                 <span className="tabular-nums">
                   Trang {safePage} / {totalPages} ({filtered.length} hồ sơ)
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    aria-label="Trang trước"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -320,7 +372,8 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    aria-label="Trang sau"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -455,18 +508,18 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
               </label>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2.5">
+            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setSelectedReq(null)}
-                className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="px-4 min-h-[44px] rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
                 disabled={saving || processingFile}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
+                className="px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
               >
                 {saving ? 'Đang lưu...' : 'Lưu & Gửi kết quả'}
               </button>

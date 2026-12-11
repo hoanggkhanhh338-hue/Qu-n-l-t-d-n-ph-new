@@ -54,7 +54,7 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
         id: camp.id,
         title: camp.title,
         shortTitle:
-          camp.title.length > 16 ? `${camp.title.slice(0, 15).trim()}…` : camp.title,
+          camp.title.length > 12 ? `${camp.title.slice(0, 11).trim()}…` : camp.title,
         collected,
         uncollected,
         expectedAmount,
@@ -192,14 +192,13 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
               </div>
             )}
 
-            <div className="w-full overflow-x-auto">
-              <div className="min-w-[420px]">
-                <svg
-                  viewBox="0 0 560 210"
-                  className="w-full h-52 overflow-visible"
-                  role="img"
-                  aria-label="Biểu đồ tiến độ thu phí theo đợt"
-                >
+            <div className="w-full">
+              <svg
+                viewBox="0 0 560 210"
+                className="w-full h-44 sm:h-52 overflow-visible"
+                role="img"
+                aria-label="Biểu đồ tiến độ thu phí theo đợt"
+              >
                   {/* Horizontal Gridlines */}
                   {[0, 0.25, 0.5, 0.75, 1].map((step) => {
                     const y = 170 - step * 145;
@@ -247,6 +246,9 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                         key={bar.id}
                         onMouseEnter={() => setHoveredBarIdx(idx)}
                         onMouseLeave={() => setHoveredBarIdx(null)}
+                        onClick={() =>
+                          setHoveredBarIdx((prev) => (prev === idx ? null : idx))
+                        }
                         className="cursor-pointer"
                       >
                         {isHovered && (
@@ -296,8 +298,7 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                       </g>
                     );
                   })}
-                </svg>
-              </div>
+              </svg>
             </div>
           </div>
         )}
@@ -365,6 +366,9 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                     className="transition-all duration-200 cursor-pointer"
                     onMouseEnter={() => setHoveredSliceIdx(idx)}
                     onMouseLeave={() => setHoveredSliceIdx(null)}
+                    onClick={() =>
+                      setHoveredSliceIdx((prev) => (prev === idx ? null : idx))
+                    }
                   />
                 ))}
             </svg>
@@ -388,7 +392,10 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                 key={seg.label}
                 onMouseEnter={() => setHoveredSliceIdx(idx)}
                 onMouseLeave={() => setHoveredSliceIdx(null)}
-                className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition-colors cursor-pointer ${
+                onClick={() =>
+                  setHoveredSliceIdx((prev) => (prev === idx ? null : idx))
+                }
+                className={`flex items-center justify-between gap-2 px-3 py-2 min-h-[42px] rounded-xl border transition-colors cursor-pointer ${
                   hoveredSliceIdx === idx
                     ? 'bg-slate-50 dark:bg-zinc-800/70 border-slate-200 dark:border-zinc-700'
                     : 'border-transparent hover:bg-slate-50/70 dark:hover:bg-zinc-800/40'

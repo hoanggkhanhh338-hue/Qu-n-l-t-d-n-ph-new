@@ -107,7 +107,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   return (
     <div className="min-h-screen bg-[#F4F6F9] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
       {/* Left Enterprise Civic Panel */}
-      <div className="lg:w-[48%] xl:w-[50%] relative overflow-hidden bg-[#0B1120] text-white flex flex-col justify-between p-8 sm:p-12 lg:min-h-screen border-b lg:border-b-0 lg:border-r border-slate-800">
+      <div className="lg:w-[48%] xl:w-[50%] relative overflow-hidden bg-[#0B1120] text-white flex flex-col justify-between p-5 sm:p-10 lg:p-12 pt-safe lg:min-h-screen border-b lg:border-b-0 lg:border-r border-slate-800">
         <img
           src="/src/assets/images/auth_civic_architecture_1796923714782.jpg"
           alt="Cổng thông tin Tổ dân phố 5 - Phường Thiên Hương"
@@ -131,7 +131,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           <button
             type="button"
             onClick={onToggleTheme}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {theme === 'light' ? (
               <>
@@ -147,18 +147,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </button>
         </div>
 
-        <div className="relative z-10 my-10 lg:my-0 max-w-xl">
-          <p className="text-xs font-medium text-indigo-300 mb-3">
+        <div className="relative z-10 my-5 lg:my-0 max-w-xl">
+          <p className="text-xs font-medium text-indigo-300 mb-2 sm:mb-3">
             Cổng dịch vụ công số · Tổ dân phố 5 - Phường Thiên Hương
           </p>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight [text-wrap:balance]">
+          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight [text-wrap:balance]">
             Nền tảng quản lý dân cư và điều hành cộng đồng số hóa
           </h1>
-          <p className="mt-4 text-sm sm:text-base text-zinc-300 leading-relaxed">
+          <p className="hidden sm:block mt-4 text-sm sm:text-base text-zinc-300 leading-relaxed">
             Kênh kết nối chính thống giữa Ban điều hành Tổ dân phố 5 và các hộ gia đình trong công tác quản lý nhân khẩu, thu phí VietQR minh bạch, giải quyết phản ánh và công bố thông báo hành chính.
           </p>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="hidden sm:grid mt-8 grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="p-4 rounded-xl bg-white/[0.06] backdrop-blur-sm border border-white/10">
               <Users className="w-4.5 h-4.5 text-indigo-400 mb-2" />
               <p className="text-sm font-semibold text-white">Hồ sơ hộ khẩu & VNeID</p>
@@ -190,13 +190,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
         </div>
 
-        <div className="relative z-10 text-xs text-zinc-500">
+        <div className="relative z-10 hidden lg:block text-xs text-zinc-500">
           Ủy ban Nhân dân Phường Thiên Hương · Ban quản lý Tổ dân phố 5
         </div>
       </div>
 
       {/* Right Authentication Panel */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-14">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-10 lg:p-14 pb-safe">
         <div className="w-full max-w-md animate-view-enter">
           {pendingAccount ? (
             <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-8 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04]">
@@ -284,7 +284,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     setMode('login');
                     setError(null);
                   }}
-                  className={`py-2 px-4 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[42px] px-4 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     mode === 'login'
                       ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-sm'
                       : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
@@ -298,7 +298,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     setMode('register');
                     setError(null);
                   }}
-                  className={`py-2 px-4 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[42px] px-4 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     mode === 'register'
                       ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-sm'
                       : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
@@ -374,7 +374,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white transition-colors disabled:opacity-60 cursor-pointer"
+                      className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white transition-colors disabled:opacity-60 cursor-pointer"
                     >
                       {submitting ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -522,7 +522,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white transition-colors disabled:opacity-60 cursor-pointer"
+                      className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white transition-colors disabled:opacity-60 cursor-pointer"
                     >
                       {submitting ? (
                         <Loader2 className="w-4 h-4 animate-spin" />

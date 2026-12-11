@@ -116,6 +116,10 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#090D16' : '#F4F6F9');
+    }
   }, [theme]);
 
   const toggleTheme = useCallback(() => {

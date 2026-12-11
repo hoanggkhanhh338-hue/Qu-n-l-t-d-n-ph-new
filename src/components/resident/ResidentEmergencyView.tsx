@@ -179,7 +179,7 @@ export const ResidentEmergencyView: React.FC<ResidentEmergencyViewProps> = ({
             </div>
           </div>
 
-          <form onSubmit={handleDispatchSos} className="p-6 space-y-5">
+          <form onSubmit={handleDispatchSos} className="p-4 sm:p-6 space-y-5">
             {/* Auto-populated household location */}
             <div className="rounded-xl bg-rose-50/60 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-900/50 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
@@ -216,7 +216,7 @@ export const ResidentEmergencyView: React.FC<ResidentEmergencyViewProps> = ({
                       key={item.value}
                       type="button"
                       onClick={() => setCategory(item.value)}
-                      className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left text-sm font-medium transition-colors cursor-pointer ${
+                      className={`flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-xl border text-left text-sm font-medium transition-colors cursor-pointer ${
                         active
                           ? 'bg-rose-50 dark:bg-rose-950/60 border-[#DC2626] text-[#DC2626] dark:text-rose-300'
                           : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900'
@@ -269,7 +269,7 @@ export const ResidentEmergencyView: React.FC<ResidentEmergencyViewProps> = ({
             <button
               type="submit"
               disabled={submitting || processingFile}
-              className="w-full py-3 px-5 rounded-xl text-sm font-bold bg-[#DC2626] hover:bg-rose-700 text-white shadow-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[48px] py-3 px-5 rounded-xl text-sm font-bold bg-[#DC2626] hover:bg-rose-700 text-white shadow-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               {submitting ? 'Đang phát tín hiệu SOS...' : 'GỬI BÁO ĐỘNG KHẨN CẤP NGAY'}
@@ -330,7 +330,7 @@ export const ResidentEmergencyView: React.FC<ResidentEmergencyViewProps> = ({
                     <div className="flex flex-col gap-1.5 shrink-0">
                       <a
                         href={`tel:${hotline.phone.replace(/\s+/g, '')}`}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#DC2626] hover:bg-rose-700 text-white transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[40px] rounded-xl text-xs font-semibold bg-[#DC2626] hover:bg-rose-700 text-white transition-colors"
                       >
                         <PhoneCall className="w-3.5 h-3.5" />
                         Gọi ngay
@@ -338,7 +338,7 @@ export const ResidentEmergencyView: React.FC<ResidentEmergencyViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopyPhone(hotline.phone)}
-                        className="inline-flex items-center justify-center gap-1 px-3 py-1 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1 px-3.5 min-h-[36px] rounded-xl text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
                       >
                         <Copy className="w-3 h-3" />
                         Sao chép

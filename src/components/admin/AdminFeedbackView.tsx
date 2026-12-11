@@ -155,7 +155,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                 setStatusFilter(opt.id);
                 setPage(1);
               }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === opt.id
                   ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
@@ -209,7 +209,62 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Cards */}
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+              {paginated.map((fb) => (
+                <div
+                  key={fb.id}
+                  onClick={() => openDetail(fb)}
+                  className="p-4 space-y-2.5 active:bg-slate-50 dark:active:bg-zinc-800/40 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-zinc-100 line-clamp-2">
+                        {fb.title}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-2 mt-1">
+                        {fb.content}
+                      </p>
+                    </div>
+                    <div className="shrink-0">
+                      <FeedbackStatusTag status={fb.status} />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                    <div className="text-slate-600 dark:text-zinc-300">
+                      <span className="font-medium text-slate-900 dark:text-zinc-100">
+                        {fb.residentName}
+                      </span>{' '}
+                      <span className="font-mono text-slate-500 dark:text-zinc-400 tabular-nums">
+                        ({fb.householdCode})
+                      </span>
+                      <span className="mx-1.5 text-slate-300 dark:text-zinc-700">·</span>
+                      <span>{fb.category}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/70">
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 tabular-nums">
+                      {formatDateTimeVN(fb.createdAt)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDetail(fb);
+                      }}
+                      className="px-3.5 min-h-[40px] rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 cursor-pointer"
+                    >
+                      Chi tiết & Phản hồi
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-zinc-950/60 text-xs font-medium text-slate-500 dark:text-zinc-400">
@@ -276,12 +331,13 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                 <span className="tabular-nums">
                   Trang {safePage} / {totalPages} ({filtered.length} phản ánh)
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    aria-label="Trang trước"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -289,7 +345,8 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    aria-label="Trang sau"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -441,18 +498,18 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-4 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setActiveFeedback(null)}
-                className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="px-4 min-h-[44px] rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
+                className="px-4 min-h-[44px] rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
               >
                 {saving ? 'Đang lưu...' : 'Lưu cập nhật & Gửi phản hồi'}
               </button>
