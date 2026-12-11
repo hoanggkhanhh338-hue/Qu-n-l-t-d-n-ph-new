@@ -50,7 +50,8 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (
         isActiveResident() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone'])
+        resource.data.code == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.householdCode &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'headName', 'members'])
       );
     }
 
@@ -59,7 +60,16 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (
         isActiveResident() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'email', 'occupation'])
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName',
+          'phone',
+          'email',
+          'dob',
+          'gender',
+          'occupation',
+          'vneidStatus',
+          'uid'
+        ])
       );
     }
 

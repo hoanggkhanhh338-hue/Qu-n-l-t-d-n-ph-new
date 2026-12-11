@@ -1,6 +1,8 @@
 import {
   collection,
+  deleteField,
   doc,
+  DocumentSnapshot,
   getDoc,
   getDocs,
   limit,
@@ -13,7 +15,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
-import { Household, Member } from '@/src/types/models';
+import { Household, Member, User } from '@/src/types/models';
 import { generateId } from '@/src/utils/formatters';
 
 export const residentService = {
@@ -216,6 +218,9 @@ export const residentService = {
           cleanUpdates[k] = v;
         }
       }
+      if ('phone' in updates && !updates.phone?.trim()) {
+        cleanUpdates.phone = deleteField();
+      }
 
       const memberRef = doc(db, 'members', id);
       const memberSnap = await getDoc(memberRef);
@@ -229,20 +234,117 @@ export const residentService = {
       const batch = writeBatch(db);
       batch.update(memberRef, cleanUpdates);
 
+      let householdCode = '';
       if (householdId) {
+        const hhRef = doc(db, 'households', householdId);
+        const hhSnap = await getDoc(hhRef);
+        const hhData = hhSnap.exists() ? (hhSnap.data() as Household) : null;
+        householdCode = (hhData?.code || '').trim().toUpperCase();
+
+        const embeddedMembers: Member[] = Array.isArray(hhData?.members)
+          ? hhData.members
+          : [];
         const membersSnap = await getDocs(
           query(collection(db, 'members'), where('householdId', '==', householdId))
         );
-        const nextMembers = membersSnap.docs
-          .map((d) => {
-            const base = { ...(d.data() as Member), id: d.id };
-            return d.id === id ? { ...base, ...cleanUpdates } : base;
+        const collectionMembers: Member[] = membersSnap.docs.map((d) => ({
+          ...(d.data() as Member),
+          id: d.id,
+        }));
+
+        const mergedById = new Map<string, Member>();
+        for (const m of embeddedMembers) {
+          if (m && m.id) mergedById.set(m.id, m);
+        }
+        for (const m of collectionMembers) {
+          const prev = mergedById.get(m.id);
+          mergedById.set(m.id, prev ? { ...prev, ...m } : m);
+        }
+
+        const nextMembers = Array.from(mergedById.values())
+          .map((m) => {
+            if (m.id !== id) return m;
+            const updated: Member = { ...m, ...updates };
+            if ('phone' in updates && !updates.phone?.trim()) {
+              delete updated.phone;
+            }
+            return updated;
           })
           .map((m) =>
             Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined))
           );
-        batch.update(doc(db, 'households', householdId), {
-          members: nextMembers,
+
+        if (hhSnap.exists()) {
+          batch.update(hhRef, {
+            members: nextMembers,
+          });
+        }
+      }
+
+      // 2-way sync back to matching users document(s) (matching cccd + householdCode, or uid)
+      const candidateCccds = Array.from(
+        new Set(
+          [existing.cccd, updates.cccd]
+            .map((c) => (c || '').trim())
+            .filter(Boolean)
+        )
+      );
+
+      const matchedUserDocs = new Map<string, DocumentSnapshot>();
+      for (const targetCccd of candidateCccds) {
+        const usersSnap = await getDocs(
+          query(collection(db, 'users'), where('cccd', '==', targetCccd))
+        );
+        usersSnap.docs.forEach((uDoc) => {
+          const uData = uDoc.data() as User;
+          const uCode = (uData.householdCode || '').trim().toUpperCase();
+          if (!householdCode || uCode === householdCode) {
+            matchedUserDocs.set(uDoc.id, uDoc);
+          }
+        });
+      }
+
+      if (existing.uid && !matchedUserDocs.has(existing.uid)) {
+        const uidSnap = await getDoc(doc(db, 'users', existing.uid));
+        if (uidSnap.exists()) {
+          const uData = uidSnap.data() as User;
+          const uCode = (uData.householdCode || '').trim().toUpperCase();
+          if (!householdCode || uCode === householdCode) {
+            matchedUserDocs.set(uidSnap.id, uidSnap);
+          }
+        }
+      }
+
+      if (matchedUserDocs.size > 0) {
+        const syncedUserUpdates: Record<string, unknown> = {
+          fullName: (updates.fullName ?? existing.fullName).trim(),
+          vneidStatus: updates.vneidStatus ?? existing.vneidStatus ?? 'Chưa định danh',
+          residencyStatus:
+            updates.residencyStatus ?? existing.residencyStatus ?? 'Thường trú',
+        };
+        if (updates.phone !== undefined) {
+          syncedUserUpdates.phone = updates.phone.trim();
+        } else if ('phone' in updates) {
+          syncedUserUpdates.phone = '';
+        }
+        if (updates.dob !== undefined) {
+          syncedUserUpdates.dob = updates.dob;
+        }
+        if (updates.gender !== undefined) {
+          syncedUserUpdates.gender = updates.gender;
+        }
+        if (updates.occupation !== undefined) {
+          syncedUserUpdates.occupation = updates.occupation.trim();
+        }
+        if (updates.cccd !== undefined && updates.cccd.trim()) {
+          syncedUserUpdates.cccd = updates.cccd.trim();
+        }
+        if (updates.email !== undefined && updates.email.trim()) {
+          syncedUserUpdates.email = updates.email.trim().toLowerCase();
+        }
+
+        matchedUserDocs.forEach((uDoc) => {
+          batch.update(uDoc.ref, syncedUserUpdates);
         });
       }
 
@@ -291,17 +393,77 @@ export const residentService = {
   ): Promise<void> {
     const path = `members/${member.id}`;
     try {
-      await updateDoc(doc(db, 'members', member.id), {
-        phone: contact.phone.trim(),
-        email: contact.email.trim(),
-        occupation: contact.occupation.trim(),
+      const cleanPhone = contact.phone.trim();
+      const cleanEmail = contact.email.trim().toLowerCase();
+      const cleanOccupation = contact.occupation.trim();
+
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'members', member.id), {
+        phone: cleanPhone,
+        email: cleanEmail,
+        occupation: cleanOccupation,
       });
 
-      if (member.relationship === 'Chủ hộ' && contact.phone.trim()) {
-        await updateDoc(doc(db, 'households', householdId), {
-          phone: contact.phone.trim(),
+      const hhRef = doc(db, 'households', householdId);
+      const hhSnap = await getDoc(hhRef);
+      let householdCode = '';
+      if (hhSnap.exists()) {
+        const hhData = hhSnap.data() as Household;
+        householdCode = (hhData.code || '').trim().toUpperCase();
+        const embeddedMembers: Member[] = Array.isArray(hhData.members)
+          ? hhData.members
+          : [];
+        const membersSnap = await getDocs(
+          query(collection(db, 'members'), where('householdId', '==', householdId))
+        );
+        const mergedById = new Map<string, Member>();
+        for (const m of embeddedMembers) {
+          if (m && m.id) mergedById.set(m.id, m);
+        }
+        for (const d of membersSnap.docs) {
+          const m = { ...(d.data() as Member), id: d.id };
+          const prev = mergedById.get(m.id);
+          mergedById.set(m.id, prev ? { ...prev, ...m } : m);
+        }
+
+        const nextMembers = Array.from(mergedById.values())
+          .map((m) =>
+            m.id === member.id
+              ? { ...m, phone: cleanPhone, email: cleanEmail, occupation: cleanOccupation }
+              : m
+          )
+          .map((m) =>
+            Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined))
+          );
+
+        const hhUpdates: Record<string, unknown> = {
+          members: nextMembers,
+        };
+        if (member.relationship === 'Chủ hộ' && cleanPhone) {
+          hhUpdates.phone = cleanPhone;
+        }
+        batch.update(hhRef, hhUpdates);
+      }
+
+      // Sync to matching user doc if this member has an account
+      const memberCccd = (member.cccd || '').trim();
+      if (memberCccd) {
+        const usersSnap = await getDocs(
+          query(collection(db, 'users'), where('cccd', '==', memberCccd))
+        );
+        usersSnap.docs.forEach((uDoc) => {
+          const uData = uDoc.data() as User;
+          const uCode = (uData.householdCode || '').trim().toUpperCase();
+          if (!householdCode || uCode === householdCode) {
+            batch.update(uDoc.ref, {
+              phone: cleanPhone,
+              occupation: cleanOccupation,
+            });
+          }
         });
       }
+
+      await batch.commit();
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, path);
     }

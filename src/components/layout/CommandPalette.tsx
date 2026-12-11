@@ -200,6 +200,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       });
 
     // 5. Quick Actions
+    if (
+      !isAdmin &&
+      (q.includes('cá nhân') ||
+        q.includes('tài khoản') ||
+        q.includes('vneid') ||
+        q.includes('ảnh'))
+    ) {
+      list.push({
+        id: 'quick_personal_profile',
+        group: 'Tài khoản cá nhân',
+        title: 'Hồ sơ cá nhân',
+        subtitle: 'Cập nhật SĐT, nghề nghiệp, định danh VNeID & ảnh đại diện',
+        icon: UserIcon,
+        action: () => {
+          onSelectTab('personal');
+          onClose();
+        },
+      });
+    }
+
     if (q.includes('hành chính') || q.includes('giấy') || q.includes('tạm trú')) {
       list.push({
         id: 'quick_services',

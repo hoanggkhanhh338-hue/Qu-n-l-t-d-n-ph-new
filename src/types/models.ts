@@ -18,6 +18,7 @@ export interface User {
   gender?: Gender;
   occupation?: string;
   vneidStatus?: VNeIDStatus;
+  residencyStatus?: MemberResidencyStatus;
   createdAt: string;
 }
 
@@ -46,6 +47,7 @@ export type MemberResidencyStatus = 'Thường trú' | 'Tạm trú' | 'Tạm v�
 
 export interface Member {
   id: string;
+  uid?: string;
   householdId: string;
   fullName: string;
   relationship: string;

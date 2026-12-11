@@ -268,6 +268,8 @@ export const authService = {
     updates: {
       fullName: string;
       phone: string;
+      email?: string;
+      householdCode?: string;
       dob?: string;
       gender?: Gender;
       occupation?: string;
@@ -278,10 +280,36 @@ export const authService = {
   ): Promise<void> {
     const path = `users/${userId}`;
     try {
+      const userRef = doc(db, 'users', userId);
+      const userSnap = await getDoc(userRef);
+      if (!userSnap.exists()) {
+        throw new Error('Không tìm thấy hồ sơ tài khoản để cập nhật.');
+      }
+
+      const existingUser = userSnap.data() as User;
+      const cleanFullName = updates.fullName.trim();
+      const cleanPhone = updates.phone.trim();
+      const cleanEmail = (
+        updates.email !== undefined ? updates.email : existingUser.email || ''
+      )
+        .trim()
+        .toLowerCase();
+      const cleanCccd = (existingUser.cccd || '').trim();
+      const normalizedHouseholdCode = (
+        updates.householdCode ||
+        existingUser.householdCode ||
+        ''
+      )
+        .trim()
+        .toUpperCase();
+
       const cleanUpdates: Record<string, unknown> = {
-        fullName: updates.fullName.trim(),
-        phone: updates.phone.trim(),
+        fullName: cleanFullName,
+        phone: cleanPhone,
       };
+      if (updates.email !== undefined && cleanEmail) {
+        cleanUpdates.email = cleanEmail;
+      }
       if (updates.dob !== undefined) cleanUpdates.dob = updates.dob;
       if (updates.gender !== undefined) cleanUpdates.gender = updates.gender;
       if (updates.occupation !== undefined) {
@@ -295,19 +323,150 @@ export const authService = {
       }
 
       const batch = writeBatch(db);
-      batch.update(doc(db, 'users', userId), cleanUpdates);
+      batch.update(userRef, cleanUpdates);
 
-      if (linkedMember) {
+      // Locate matching household document by householdCode (with linkedMember.householdId fallback)
+      let hhDocSnap = null;
+      if (normalizedHouseholdCode) {
+        const hhSnap = await getDocs(
+          query(
+            collection(db, 'households'),
+            where('code', '==', normalizedHouseholdCode),
+            limit(1)
+          )
+        );
+        if (!hhSnap.empty) {
+          hhDocSnap = hhSnap.docs[0];
+        }
+      }
+      if (!hhDocSnap && linkedMember?.householdId) {
+        const fallbackSnap = await getDoc(doc(db, 'households', linkedMember.householdId));
+        if (fallbackSnap.exists()) {
+          hhDocSnap = fallbackSnap;
+        }
+      }
+
+      const isSameMember = (m: Member): boolean => {
+        const memberCccd = (m.cccd || '').trim();
+        const memberEmail = (m.email || '').trim().toLowerCase();
+        if (cleanCccd && memberCccd && memberCccd === cleanCccd) return true;
+        if (m.uid === userId || m.id === userId) return true;
+        if (linkedMember && m.id === linkedMember.id) return true;
+        if (cleanEmail && memberEmail && memberEmail === cleanEmail) return true;
+        return false;
+      };
+
+      if (hhDocSnap) {
+        const hhData = hhDocSnap.data() as Household;
+        const embeddedMembers: Member[] = Array.isArray(hhData.members)
+          ? hhData.members
+          : [];
+
+        const membersSnap = await getDocs(
+          query(collection(db, 'members'), where('householdId', '==', hhDocSnap.id))
+        );
+        const collectionMembers: Member[] = membersSnap.docs.map((d) => ({
+          ...(d.data() as Member),
+          id: d.id,
+        }));
+
+        const mergedById = new Map<string, Member>();
+        for (const m of embeddedMembers) {
+          if (m && m.id) mergedById.set(m.id, m);
+        }
+        for (const m of collectionMembers) {
+          const prev = mergedById.get(m.id);
+          mergedById.set(m.id, prev ? { ...prev, ...m } : m);
+        }
+
+        const mergedMembers = Array.from(mergedById.values());
+        let matchedTarget: Member | undefined = mergedMembers.find(isSameMember);
+
+        // Fallback if embedded array had an item without an id
+        if (!matchedTarget) {
+          matchedTarget = embeddedMembers.find(isSameMember);
+        }
+
+        if (matchedTarget) {
+          const syncedFields: Record<string, unknown> = {
+            uid: userId,
+            fullName: cleanFullName,
+            phone: cleanPhone,
+          };
+          if (cleanEmail) syncedFields.email = cleanEmail;
+          if (updates.dob !== undefined) syncedFields.dob = updates.dob;
+          if (updates.gender !== undefined) syncedFields.gender = updates.gender;
+          if (updates.occupation !== undefined) {
+            syncedFields.occupation = updates.occupation.trim();
+          }
+          if (updates.vneidStatus !== undefined) {
+            syncedFields.vneidStatus = updates.vneidStatus;
+          }
+
+          const updatedMemberObj: Member = {
+            ...matchedTarget,
+            ...(syncedFields as Partial<Member>),
+          };
+
+          const baseList =
+            mergedMembers.length > 0 ? mergedMembers : embeddedMembers;
+          const nextMembers = baseList
+            .map((m) =>
+              m.id === matchedTarget?.id || isSameMember(m)
+                ? { ...m, ...updatedMemberObj }
+                : m
+            )
+            .map((m) =>
+              Object.fromEntries(
+                Object.entries(m).filter(([, v]) => v !== undefined)
+              )
+            );
+
+          const hhUpdates: Record<string, unknown> = {
+            members: nextMembers,
+          };
+          if (matchedTarget.relationship === 'Chủ hộ') {
+            hhUpdates.headName = cleanFullName;
+            if (cleanPhone) {
+              hhUpdates.phone = cleanPhone;
+            }
+          }
+          batch.update(hhDocSnap.ref, hhUpdates);
+
+          const existsInCollection = collectionMembers.some(
+            (cm) => cm.id === matchedTarget?.id
+          );
+          if (existsInCollection && matchedTarget.id) {
+            batch.update(doc(db, 'members', matchedTarget.id), syncedFields);
+          }
+        }
+      } else if (linkedMember) {
         const memberUpdates: Record<string, unknown> = {
-          phone: updates.phone.trim(),
+          uid: userId,
+          fullName: cleanFullName,
+          phone: cleanPhone,
         };
-        if (updates.occupation !== undefined && updates.occupation.trim()) {
+        if (cleanEmail) memberUpdates.email = cleanEmail;
+        if (updates.dob !== undefined) memberUpdates.dob = updates.dob;
+        if (updates.gender !== undefined) memberUpdates.gender = updates.gender;
+        if (updates.occupation !== undefined) {
           memberUpdates.occupation = updates.occupation.trim();
+        }
+        if (updates.vneidStatus !== undefined) {
+          memberUpdates.vneidStatus = updates.vneidStatus;
         }
         batch.update(doc(db, 'members', linkedMember.id), memberUpdates);
       }
 
       await batch.commit();
+
+      if (auth.currentUser && auth.currentUser.uid === userId && cleanFullName) {
+        try {
+          await updateProfile(auth.currentUser, { displayName: cleanFullName });
+        } catch {
+          // Non-blocking Auth displayName update
+        }
+      }
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, path);
     }
@@ -381,13 +540,15 @@ export const authService = {
             const newMemberId = generateId('mem');
             const newMember: Member = {
               id: newMemberId,
+              uid: userId,
               householdId: hhDoc.id,
               fullName: (userData.fullName || '').trim(),
               relationship: 'Thành viên',
-              dob: '',
+              dob: userData.dob || '',
+              ...(userData.gender ? { gender: userData.gender } : {}),
               cccd: cleanCccd,
-              occupation: 'Chưa cập nhật',
-              vneidStatus: 'Chưa định danh',
+              occupation: userData.occupation?.trim() || 'Chưa cập nhật',
+              vneidStatus: userData.vneidStatus || 'Chưa định danh',
               residencyStatus: hhData.residencyType === 'Tạm trú' ? 'Tạm trú' : 'Thường trú',
               ...(userData.phone?.trim() ? { phone: userData.phone.trim() } : {}),
               ...(userData.email?.trim() ? { email: userData.email.trim() } : {}),

@@ -17,7 +17,6 @@ import {
   Newspaper,
   Siren,
   UserCheck,
-  UserCircle2,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -166,6 +165,9 @@ export default function App() {
         setHandbooks([]);
         setEmergencies([]);
         setHotlines([]);
+        setResidentTab('profile');
+        setAdminTab('overview');
+        setQuickSelectedHouseholdId(null);
       } else {
         setProfileLoading(true);
       }
@@ -390,10 +392,20 @@ export default function App() {
   // Linked member record for Resident Personal Profile
   const linkedMember = useMemo(() => {
     if (!currentUser || isActiveAdmin) return undefined;
-    const cleanCccd = currentUser.cccd.trim();
-    if (!cleanCccd) return undefined;
-    return members.find((m) => m.cccd.trim() === cleanCccd);
-  }, [currentUser, isActiveAdmin, members]);
+    const cleanCccd = (currentUser.cccd || '').trim();
+    const cleanEmail = (currentUser.email || '').trim().toLowerCase();
+    const pool =
+      members.length > 0
+        ? members
+        : residentHousehold?.members ?? [];
+    return pool.find(
+      (m) =>
+        (cleanCccd && (m.cccd || '').trim() === cleanCccd) ||
+        m.uid === currentUser.id ||
+        m.id === currentUser.id ||
+        (cleanEmail && (m.email || '').trim().toLowerCase() === cleanEmail)
+    );
+  }, [currentUser, isActiveAdmin, members, residentHousehold]);
 
   // Resident derived counts
   const residentUnpaidCount = useMemo(() => {
@@ -416,12 +428,6 @@ export default function App() {
 
   const residentNavItems: NavItem[] = useMemo(
     () => [
-      {
-        id: 'personal',
-        label: 'Hồ sơ cá nhân',
-        shortLabel: 'Cá nhân',
-        icon: UserCircle2,
-      },
       {
         id: 'profile',
         label: 'Hồ sơ hộ gia đình',

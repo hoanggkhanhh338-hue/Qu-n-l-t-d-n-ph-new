@@ -13,10 +13,13 @@ import {
   Trash2,
   User as UserIcon,
 } from 'lucide-react';
-import { Gender, Member, User, VNeIDStatus } from '@/src/types/models';
+import { Gender, Member, MemberResidencyStatus, User, VNeIDStatus } from '@/src/types/models';
 import { authService } from '@/src/services/authService';
 import { prepareAttachmentForFirestore } from '@/src/utils/formatters';
-import { VNeIDStatusBadge } from '@/src/components/ui/StatusIndicator';
+import {
+  MemberResidencyBadge,
+  VNeIDStatusBadge,
+} from '@/src/components/ui/StatusIndicator';
 
 interface PersonalProfileViewProps {
   user: User;
@@ -39,6 +42,7 @@ export const PersonalProfileView: React.FC<PersonalProfileViewProps> = ({
 
   const [fullName, setFullName] = useState(user.fullName || '');
   const [phone, setPhone] = useState(user.phone || linkedMember?.phone || '');
+  const [email, setEmail] = useState(user.email || linkedMember?.email || '');
   const [dob, setDob] = useState(user.dob || linkedMember?.dob || '');
   const [gender, setGender] = useState<Gender>(user.gender || linkedMember?.gender || 'Nam');
   const [occupation, setOccupation] = useState(
@@ -51,6 +55,9 @@ export const PersonalProfileView: React.FC<PersonalProfileViewProps> = ({
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
 
+  const residencyStatus: MemberResidencyStatus =
+    user.residencyStatus || linkedMember?.residencyStatus || 'Thường trú';
+
   // Change password state
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
@@ -61,6 +68,7 @@ export const PersonalProfileView: React.FC<PersonalProfileViewProps> = ({
   useEffect(() => {
     setFullName(user.fullName || '');
     setPhone(user.phone || linkedMember?.phone || '');
+    setEmail(user.email || linkedMember?.email || '');
     setDob(user.dob || linkedMember?.dob || '');
     setGender(user.gender || linkedMember?.gender || 'Nam');
     setOccupation(user.occupation || linkedMember?.occupation || '');
@@ -112,6 +120,8 @@ export const PersonalProfileView: React.FC<PersonalProfileViewProps> = ({
         {
           fullName,
           phone,
+          email,
+          householdCode: user.householdCode,
           dob,
           gender,
           occupation,
@@ -120,7 +130,10 @@ export const PersonalProfileView: React.FC<PersonalProfileViewProps> = ({
         },
         linkedMember
       );
-      onToast('success', 'Đã lưu thông tin hồ sơ cá nhân lên Cloud Firestore.');
+      onToast(
+        'success',
+        'Đã lưu hồ sơ cá nhân và đồng bộ sang sổ hộ khẩu Tổ dân phố 5.'
+      );
     } catch {
       onToast('error', 'Không thể cập nhật hồ sơ cá nhân. Vui lòng thử lại.');
     } finally {
@@ -211,6 +224,7 @@ export const PersonalProfileView: React.FC<PersonalProfileViewProps> = ({
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Tài khoản đã xác thực
                 </span>
+                <MemberResidencyBadge status={residencyStatus} />
                 <VNeIDStatusBadge status={vneidStatus} />
               </div>
 
@@ -419,6 +433,23 @@ export const PersonalProfileView: React.FC<PersonalProfileViewProps> = ({
                     <option value="Nam">Nam</option>
                     <option value="Nữ">Nữ</option>
                   </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  Email liên hệ
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Nhập địa chỉ email liên hệ"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
                 </div>
               </div>
 

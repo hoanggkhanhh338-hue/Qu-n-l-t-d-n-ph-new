@@ -134,6 +134,8 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const currentNav = navItems.find((item) => item.id === activeTab) ?? navItems[0];
   const isAdmin = user.role === 'admin';
+  const currentPageLabel =
+    !isAdmin && activeTab === 'personal' ? 'Hồ sơ cá nhân' : currentNav?.label;
 
   const primaryIds = isAdmin
     ? ['overview', 'residents', 'fees', 'emergency']
@@ -476,7 +478,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     Tổ dân phố 5
                   </p>
                   <h1 className="text-sm md:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate leading-tight">
-                    {currentNav?.label}
+                    {currentPageLabel}
                   </h1>
                 </div>
               </nav>
@@ -901,7 +903,39 @@ export const AppShell: React.FC<AppShellProps> = ({
                   onDone={() => setMobileMoreOpen(false)}
                 />
 
-                <div className="grid grid-cols-2 gap-2">
+                {!isAdmin && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        onSelectTab('personal');
+                      }}
+                      className={`min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                        activeTab === 'personal'
+                          ? 'bg-blue-50 dark:bg-blue-950/45 border-blue-300 dark:border-blue-700 text-[#2563EB] dark:text-blue-300'
+                          : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      <UserIcon className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
+                      <span>Hồ sơ cá nhân</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        setPasswordModalOpen(true);
+                      }}
+                      className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    >
+                      <KeyRound className="w-4 h-4 text-slate-500" />
+                      <span>Đổi mật khẩu</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className={isAdmin ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'}>
                   <button
                     type="button"
                     onClick={onToggleTheme}
@@ -920,17 +954,19 @@ export const AppShell: React.FC<AppShellProps> = ({
                     )}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMoreOpen(false);
-                      setPasswordModalOpen(true);
-                    }}
-                    className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
-                  >
-                    <KeyRound className="w-4 h-4 text-slate-500" />
-                    <span>Đổi mật khẩu</span>
-                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        setPasswordModalOpen(true);
+                      }}
+                      className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    >
+                      <KeyRound className="w-4 h-4 text-slate-500" />
+                      <span>Đổi mật khẩu</span>
+                    </button>
+                  )}
                 </div>
 
                 <button
