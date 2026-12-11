@@ -365,16 +365,261 @@ async function startServer() {
     }
   });
 
+  // Resident AI 1: Feedback & Petition Drafting (Structured JSON)
+  app.post('/api/resident-ai/draft-feedback', async (req: Request, res: Response) => {
+    try {
+      const ai = getServerGeminiClient();
+      if (!ai) {
+        res.status(503).json({ error: 'API_KEY_NOT_CONFIGURED' });
+        return;
+      }
+
+      const body = req.body as {
+        category?: string;
+        topicHint?: string;
+        keywords?: string;
+        residentName?: string;
+        householdCode?: string;
+        address?: string;
+      };
+
+      const category =
+        typeof body?.category === 'string' && body.category.trim()
+          ? body.category.trim().slice(0, 120)
+          : 'Khác';
+      const topicHint =
+        typeof body?.topicHint === 'string' ? body.topicHint.trim().slice(0, 150) : '';
+      const keywords =
+        typeof body?.keywords === 'string' ? body.keywords.trim().slice(0, 800) : '';
+      const residentName =
+        typeof body?.residentName === 'string' ? body.residentName.trim().slice(0, 120) : '';
+      const householdCode =
+        typeof body?.householdCode === 'string' ? body.householdCode.trim().slice(0, 60) : '';
+      const address =
+        typeof body?.address === 'string' ? body.address.trim().slice(0, 200) : '';
+
+      const prompt = [
+        'Hãy đóng vai một cư dân lịch sự, xây dựng thuộc Tổ dân phố 5 - Phường Thiên Hương đang viết phản ánh/kiến nghị gửi Ban điều hành Tổ dân phố.',
+        `- Danh mục vấn đề: ${category}`,
+        topicHint ? `- Chủ đề cụ thể: ${topicHint}` : '',
+        keywords
+          ? `- Từ khóa / ý chính người dân cung cấp: ${keywords}`
+          : '- Người dân chưa nhập từ khóa chi tiết; hãy tạo mẫu phản ánh thực tế, rõ ràng theo đúng danh mục/chủ đề đã chọn với chỗ trống ngắn [vị trí/thời gian cụ thể] nếu cần.',
+        residentName ? `- Họ tên người gửi: ${residentName}` : '',
+        householdCode ? `- Mã hộ khẩu: ${householdCode}` : '',
+        address ? `- Địa chỉ hộ gia đình: ${address}` : '',
+        '',
+        'Yêu cầu đầu ra:',
+        '- title: Tiêu đề ngắn gọn, súc tích (khoảng 6–14 từ), nêu đúng vấn đề phản ánh.',
+        '- content: Nội dung trình bày lịch sự, rõ ràng (Kính gửi Ban điều hành Tổ dân phố 5 - Phường Thiên Hương, nêu thực trạng/vị trí, kiến nghị giải pháp khắc phục, kèm thông tin hộ khẩu/địa chỉ ở cuối nếu có). Độ dài 80–160 từ.',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          systemInstruction:
+            'Bạn là Trợ lý soạn thảo văn bản dành cho cư dân Tổ dân phố 5 - Phường Thiên Hương. Luôn viết tiếng Việt lịch sự, rõ ràng, đúng trọng tâm.',
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: {
+                type: Type.STRING,
+                description: 'Tiêu đề phản ánh ngắn gọn, rõ ràng.',
+              },
+              content: {
+                type: Type.STRING,
+                description: 'Nội dung phản ánh/kiến nghị lịch sự, đầy đủ.',
+              },
+            },
+            required: ['title', 'content'],
+          },
+        },
+      });
+
+      const raw = (response.text ?? '{}').trim();
+      const parsed = JSON.parse(raw) as { title?: string; content?: string };
+      if (!parsed.title || !parsed.content) {
+        res.status(502).json({ error: 'AI trả về định dạng không đầy đủ.' });
+        return;
+      }
+
+      res.json({
+        title: parsed.title.trim(),
+        content: parsed.content.trim(),
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Lỗi máy chủ AI';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Resident AI 2: Formal Administrative Service Request Drafting
+  app.post('/api/resident-ai/draft-service', async (req: Request, res: Response) => {
+    try {
+      const ai = getServerGeminiClient();
+      if (!ai) {
+        res.status(503).json({ error: 'API_KEY_NOT_CONFIGURED' });
+        return;
+      }
+
+      const body = req.body as {
+        serviceType?: string;
+        notes?: string;
+        residentName?: string;
+        cccd?: string;
+        householdCode?: string;
+        address?: string;
+      };
+
+      const serviceType =
+        typeof body?.serviceType === 'string' && body.serviceType.trim()
+          ? body.serviceType.trim().slice(0, 150)
+          : 'Xác nhận thông tin cư trú';
+      const notes = typeof body?.notes === 'string' ? body.notes.trim().slice(0, 800) : '';
+      const residentName =
+        typeof body?.residentName === 'string' ? body.residentName.trim().slice(0, 120) : '';
+      const cccd = typeof body?.cccd === 'string' ? body.cccd.trim().slice(0, 30) : '';
+      const householdCode =
+        typeof body?.householdCode === 'string' ? body.householdCode.trim().slice(0, 60) : '';
+      const address =
+        typeof body?.address === 'string' ? body.address.trim().slice(0, 200) : '';
+
+      const prompt = [
+        'Hãy soạn thảo phần nội dung trình bày lý do đề nghị giải quyết thủ tục hành chính gửi Ban điều hành Tổ dân phố 5 - Phường Thiên Hương theo đúng chuẩn văn phong đơn từ hành chính Việt Nam.',
+        `- Loại thủ tục hành chính: ${serviceType}`,
+        `- Họ và tên công dân đề nghị: ${residentName || '[Họ và tên]'}`,
+        `- Số CCCD: ${cccd || '[Số CCCD]'}`,
+        `- Mã hộ khẩu: ${householdCode || '[Mã hộ khẩu]'}`,
+        `- Địa chỉ cư trú: ${address || 'Tổ dân phố 5 - Phường Thiên Hương'}`,
+        notes
+          ? `- Ý chính / mục đích bổ sung của công dân: ${notes}`
+          : '- Công dân chưa ghi chú thêm; hãy trình bày mục đích phù hợp và phổ biến nhất với loại thủ tục trên.',
+        '',
+        'Yêu cầu bắt buộc:',
+        '- Trình bày rõ kính gửi Ban điều hành Tổ dân phố 5 - Phường Thiên Hương.',
+        '- Ghi đầy đủ thông tin công dân (Họ tên, CCCD, Mã hộ khẩu, Địa chỉ) đã cung cấp ở trên.',
+        '- Nêu rõ lý do đề nghị theo loại thủ tục đã chọn một cách trang trọng, súc tích.',
+        '- Kết thúc bằng lời cam đoan chuẩn mực: "Tôi xin cam đoan những thông tin kê khai trên là hoàn toàn đúng sự thật và xin chịu trách nhiệm trước pháp luật."',
+        '- Chỉ xuất phần nội dung đơn (không cần markdown ** hay tiêu đề thừa).',
+      ].join('\n');
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          systemInstruction:
+            'Bạn là Trợ lý soạn thảo văn bản hành chính công cho cư dân Tổ dân phố 5 - Phường Thiên Hương. Văn phong trang trọng, chuẩn mực đơn từ Việt Nam.',
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+
+      const reason = response.text?.trim();
+      if (!reason) {
+        res.status(502).json({ error: 'Không nhận được nội dung từ AI.' });
+        return;
+      }
+      res.json({ reason });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Lỗi máy chủ AI';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Resident AI 3: Concise SOS Emergency Alert Drafting
+  app.post('/api/resident-ai/draft-emergency', async (req: Request, res: Response) => {
+    try {
+      const ai = getServerGeminiClient();
+      if (!ai) {
+        res.status(503).json({ error: 'API_KEY_NOT_CONFIGURED' });
+        return;
+      }
+
+      const body = req.body as {
+        category?: string;
+        notes?: string;
+        residentName?: string;
+        phone?: string;
+        householdCode?: string;
+        address?: string;
+      };
+
+      const category =
+        typeof body?.category === 'string' && body.category.trim()
+          ? body.category.trim().slice(0, 120)
+          : 'Cháy nổ / PCCC';
+      const notes = typeof body?.notes === 'string' ? body.notes.trim().slice(0, 600) : '';
+      const residentName =
+        typeof body?.residentName === 'string' ? body.residentName.trim().slice(0, 120) : '';
+      const phone = typeof body?.phone === 'string' ? body.phone.trim().slice(0, 30) : '';
+      const householdCode =
+        typeof body?.householdCode === 'string' ? body.householdCode.trim().slice(0, 60) : '';
+      const address =
+        typeof body?.address === 'string' ? body.address.trim().slice(0, 200) : '';
+
+      const prompt = [
+        'Hãy tổng hợp thông tin sau thành một TIN BÁO ĐỘNG KHẨN CẤP (SOS) cực kỳ súc tích, rõ ràng, dễ đọc trong 3 giây để gửi ngay cho Ban điều hành Tổ dân phố 5 - Phường Thiên Hương.',
+        `- Loại sự cố khẩn cấp: ${category}`,
+        `- Người báo tin: ${residentName || 'Cư dân TDP 5'}`,
+        `- Số điện thoại liên hệ: ${phone || 'Chưa cập nhật'}`,
+        `- Mã hộ khẩu: ${householdCode || 'TDP5'}`,
+        `- Vị trí / Địa chỉ: ${address || 'Tổ dân phố 5 - Phường Thiên Hương'}`,
+        notes ? `- Mô tả bổ sung từ người dân: ${notes}` : '',
+        '',
+        'Yêu cầu:',
+        '- Độ dài tối đa 3–5 dòng ngắn gọn, ưu tiên thông tin: SỰ CỐ GÌ -> ĐỊA CHỈ CHÍNH XÁC Ở ĐÂU -> AI BÁO & SĐT -> YÊU CẦU CHI VIỆN GẤP.',
+        '- Không viết rườm rà, không dùng markdown phức tạp.',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          systemInstruction:
+            'Bạn là Trợ lý điều phối khẩn cấp SOS của Tổ dân phố 5 - Phường Thiên Hương. Luôn viết tin báo khẩn cấp súc tích, chính xác, truyền đạt ngay điểm nóng và thông tin liên hệ.',
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+
+      const message = response.text?.trim();
+      if (!message) {
+        res.status(502).json({ error: 'Không nhận được tin báo khẩn từ AI.' });
+        return;
+      }
+      res.json({ message });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Lỗi máy chủ AI';
+      res.status(500).json({ error: message });
+    }
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr:
-          process.env.DISABLE_HMR === 'true'
-            ? false
-            : { server: httpServer },
+        hmr: false,
+        ws: false,
       },
+      plugins: [
+        {
+          name: 'disable-vite-client-ws',
+          transform(code, id) {
+            if (id.replace(/\\/g, '/').endsWith('/vite/dist/client/client.mjs')) {
+              return code.replace(
+                /let wsTransport = createWebSocketModuleRunnerTransport\(\{[\s\S]*?\}\);/,
+                'let wsTransport = { async connect() {}, async disconnect() {}, send() {} };'
+              );
+            }
+          },
+        },
+      ],
       appType: 'spa',
     });
     app.use(vite.middlewares);

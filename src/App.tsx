@@ -117,7 +117,7 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#090D16' : '#F4F6F9');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#121010' : '#F8F7F4');
     }
   }, [theme]);
 
@@ -712,24 +712,24 @@ export default function App() {
 
         {/* Global Real-Time Admin SOS Alert Banner */}
         {isAdmin && activeEmergencyAlerts.length > 0 && newestSos && (
-          <div className="mb-6 rounded-[14px] bg-gradient-to-r from-[#DC2626] to-rose-700 text-white p-4 sm:px-5 shadow-lg shadow-red-600/20 border border-red-400/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="mb-6 rounded-[14px] bg-gradient-to-r from-[#B91C1C] to-[#991B1B] text-white p-4 sm:px-5 shadow-lg shadow-red-900/20 border border-[#F59E0B]/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 animate-pulse">
-                <Siren className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0 animate-pulse">
+                <Siren className="w-5 h-5 text-amber-200" />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-md bg-white text-[#DC2626] text-[11px] font-bold uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-md bg-[#FEF9C3] text-[#991B1B] text-[11px] font-bold uppercase tracking-wider">
                     SOS Khẩn cấp ({activeEmergencyAlerts.length})
                   </span>
-                  <span className="text-xs text-rose-100 font-medium tabular-nums">
+                  <span className="text-xs text-red-100 font-medium tabular-nums">
                     {formatDateTimeVN(newestSos.createdAt)}
                   </span>
                 </div>
                 <p className="mt-1 text-sm sm:text-base font-semibold truncate">
                   {newestSos.category} · {newestSos.residentName} (Hộ {newestSos.householdCode})
                 </p>
-                <p className="text-xs text-rose-100 truncate">
+                <p className="text-xs text-red-100 truncate">
                   Địa chỉ: {newestSos.address} · SĐT: {newestSos.phone}
                 </p>
               </div>
@@ -738,7 +738,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setAdminTab('emergency')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#DC2626] hover:bg-rose-50 font-semibold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start md:self-center"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#991B1B] hover:bg-[#FEF9C3] font-semibold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start md:self-center"
             >
               Xử lý ngay
               <ArrowRight className="w-4 h-4" />

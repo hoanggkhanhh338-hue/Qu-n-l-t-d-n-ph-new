@@ -33,7 +33,7 @@ export const TransactionStatusTag: React.FC<{ status: TransactionStatus }> = ({ 
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/90 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 whitespace-nowrap shrink-0">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-stone-100 text-stone-700 border border-stone-200/90 dark:bg-[#141211] dark:text-stone-300 dark:border-[#2E2826] whitespace-nowrap shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0" aria-hidden="true" />
           Chưa thanh toán
         </span>
@@ -147,8 +147,8 @@ export const VNeIDStatusBadge: React.FC<{ status?: VNeIDStatus }> = ({ status })
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 whitespace-nowrap">
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-600 border border-stone-200/80 dark:bg-[#141211] dark:text-stone-300 dark:border-[#2E2826] whitespace-nowrap">
+          <span className="w-1.5 h-1.5 rounded-full bg-stone-400 shrink-0" aria-hidden="true" />
           Chưa định danh
         </span>
       );

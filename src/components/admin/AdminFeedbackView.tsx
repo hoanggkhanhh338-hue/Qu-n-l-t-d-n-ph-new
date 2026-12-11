@@ -129,17 +129,17 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
           Quản lý Phản ánh & Kiến nghị
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
           Tiếp nhận, phân loại và phản hồi chính thức các kiến nghị của hộ gia đình tại Tổ dân phố 5 - Phường Thiên Hương.
         </p>
       </div>
 
       {/* Filters & Search */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80 overflow-x-auto w-fit max-w-full">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-[#141211] overflow-x-auto w-fit max-w-full">
           {(
             [
               { id: 'all', label: 'Tất cả' },
@@ -157,8 +157,8 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
               }}
               className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === opt.id
-                  ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                  ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
               }`}
             >
               {opt.label}
@@ -168,7 +168,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
 
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -177,7 +177,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                 setPage(1);
               }}
               placeholder="Tìm tiêu đề, cư dân, mã hộ..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
 
@@ -187,7 +187,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
               setCategoryFilter(e.target.value as 'all' | FeedbackCategory);
               setPage(1);
             }}
-            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] w-full sm:w-56"
+            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C] w-full sm:w-56"
           >
             <option value="all">Tất cả danh mục</option>
             <option value="Vệ sinh môi trường">Vệ sinh môi trường</option>
@@ -199,30 +199,30 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
       </div>
 
       {/* Feedback Enterprise Table */}
-      <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04] overflow-hidden">
+      <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-10 text-center">
-            <MessageSquareText className="w-9 h-9 text-slate-400 mx-auto mb-2.5" />
-            <p className="text-sm text-slate-500 dark:text-zinc-400">
+            <MessageSquareText className="w-9 h-9 text-stone-400 mx-auto mb-2.5" />
+            <p className="text-sm text-stone-500 dark:text-stone-400">
               Không có phản ánh nào trong bộ lọc đã chọn.
             </p>
           </div>
         ) : (
           <>
             {/* Mobile Stacked Cards */}
-            <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+            <div className="md:hidden divide-y divide-stone-100 dark:divide-[#2E2826]">
               {paginated.map((fb) => (
                 <div
                   key={fb.id}
                   onClick={() => openDetail(fb)}
-                  className="p-4 space-y-2.5 active:bg-slate-50 dark:active:bg-zinc-800/40 transition-colors cursor-pointer"
+                  className="p-4 space-y-2.5 active:bg-[#F8F7F4] dark:active:bg-[#141211]/60 transition-colors cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-zinc-100 line-clamp-2">
+                      <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 line-clamp-2">
                         {fb.title}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-2 mt-1">
+                      <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2 mt-1">
                         {fb.content}
                       </p>
                     </div>
@@ -232,20 +232,20 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                    <div className="text-slate-600 dark:text-zinc-300">
-                      <span className="font-medium text-slate-900 dark:text-zinc-100">
+                    <div className="text-stone-600 dark:text-stone-300">
+                      <span className="font-medium text-stone-900 dark:text-stone-100">
                         {fb.residentName}
                       </span>{' '}
-                      <span className="font-mono text-slate-500 dark:text-zinc-400 tabular-nums">
+                      <span className="font-mono text-[#B91C1C] dark:text-amber-400 tabular-nums">
                         ({fb.householdCode})
                       </span>
-                      <span className="mx-1.5 text-slate-300 dark:text-zinc-700">·</span>
+                      <span className="mx-1.5 text-stone-300 dark:text-stone-700">·</span>
                       <span>{fb.category}</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/70">
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 tabular-nums">
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-stone-100 dark:border-[#2E2826]/70">
+                    <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400 tabular-nums">
                       {formatDateTimeVN(fb.createdAt)}
                     </span>
                     <button
@@ -254,7 +254,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                         e.stopPropagation();
                         openDetail(fb);
                       }}
-                      className="px-3.5 min-h-[40px] rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 cursor-pointer"
+                      className="px-3.5 min-h-[40px] rounded-xl text-xs font-semibold bg-red-50 text-[#B91C1C] hover:bg-red-100 dark:bg-red-950/60 dark:text-amber-300 dark:hover:bg-red-900/60 cursor-pointer"
                     >
                       Chi tiết & Phản hồi
                     </button>
@@ -267,7 +267,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-zinc-950/60 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                  <tr className="border-b border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-xs font-medium text-stone-500 dark:text-stone-400">
                     <th className="py-3 px-4">Nội dung phản ánh</th>
                     <th className="py-3 px-4">Cư dân / Hộ</th>
                     <th className="py-3 px-4">Danh mục</th>
@@ -276,33 +276,33 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                     <th className="py-3 px-4 text-right">Xử lý</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 text-sm">
+                <tbody className="divide-y divide-stone-100 dark:divide-[#2E2826] text-sm">
                   {paginated.map((fb) => (
                     <tr
                       key={fb.id}
                       onClick={() => openDetail(fb)}
-                      className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
+                      className="hover:bg-[#F8F7F4] dark:hover:bg-[#141211]/60 transition-colors cursor-pointer"
                     >
                       <td className="py-3 px-4 max-w-md">
-                        <p className="font-semibold text-slate-900 dark:text-zinc-100 line-clamp-1">
+                        <p className="font-semibold text-stone-900 dark:text-stone-100 line-clamp-1">
                           {fb.title}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1 mt-0.5">
+                        <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-1 mt-0.5">
                           {fb.content}
                         </p>
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <p className="font-medium text-slate-900 dark:text-zinc-100">
+                        <p className="font-medium text-stone-900 dark:text-stone-100">
                           {fb.residentName}
                         </p>
-                        <p className="text-xs font-mono text-slate-500 dark:text-zinc-400 tabular-nums">
+                        <p className="text-xs font-mono text-[#B91C1C] dark:text-amber-400 tabular-nums">
                           {fb.householdCode}
                         </p>
                       </td>
-                      <td className="py-3 px-4 text-slate-600 dark:text-zinc-300 whitespace-nowrap">
+                      <td className="py-3 px-4 text-stone-600 dark:text-stone-300 whitespace-nowrap">
                         {fb.category}
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs text-stone-500 dark:text-stone-400 tabular-nums whitespace-nowrap">
                         {formatDateTimeVN(fb.createdAt)}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -315,7 +315,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                             e.stopPropagation();
                             openDetail(fb);
                           }}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-[#B91C1C] hover:bg-red-100 dark:bg-red-950/60 dark:text-amber-300 dark:hover:bg-red-900/60 cursor-pointer"
                         >
                           Chi tiết & Phản hồi
                         </button>
@@ -327,7 +327,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
             </div>
 
             {totalPages > 1 && (
-              <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-zinc-950/40 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
+              <div className="px-4 py-3 border-t border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
                 <span className="tabular-nums">
                   Trang {safePage} / {totalPages} ({filtered.length} phản ánh)
                 </span>
@@ -336,7 +336,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] disabled:opacity-40 cursor-pointer"
                     aria-label="Trang trước"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -345,7 +345,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] disabled:opacity-40 cursor-pointer"
                     aria-label="Trang sau"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -372,7 +372,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
         {activeFeedback && (
           <form onSubmit={handleSaveReply} className="space-y-6">
             {/* Stepper Progress */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-slate-800">
+            <div className="p-4 rounded-xl bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826]">
               <div className="grid grid-cols-3 gap-2">
                 {STEPS.map((step, index) => {
                   const completed = index <= activeStepIdx;
@@ -383,8 +383,8 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                           completed
                             ? editStatus === 'resolved'
                               ? 'bg-emerald-500'
-                              : 'bg-indigo-600 dark:bg-indigo-500'
-                            : 'bg-slate-200 dark:bg-zinc-800'
+                              : 'bg-[#B91C1C] dark:bg-red-500'
+                            : 'bg-stone-200 dark:bg-[#2E2826]'
                         }`}
                       />
                       <div className="flex items-center gap-1 text-xs">
@@ -393,15 +393,15 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                             className={`w-3.5 h-3.5 shrink-0 ${
                               editStatus === 'resolved'
                                 ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-indigo-600 dark:text-indigo-400'
+                                : 'text-[#B91C1C] dark:text-amber-400'
                             }`}
                           />
                         )}
                         <span
                           className={
                             completed
-                              ? 'font-medium text-slate-900 dark:text-zinc-100'
-                              : 'text-slate-400 dark:text-zinc-500'
+                              ? 'font-medium text-stone-900 dark:text-stone-100'
+                              : 'text-stone-400 dark:text-stone-500'
                           }
                         >
                           {step.label}
@@ -413,11 +413,11 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-slate-800 space-y-3">
-              <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+            <div className="p-4 rounded-xl bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] space-y-3">
+              <p className="text-xs font-semibold text-stone-500 dark:text-stone-400">
                 Nội dung kiến nghị từ cư dân
               </p>
-              <p className="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed whitespace-pre-line">
                 {activeFeedback.content}
               </p>
 
@@ -428,7 +428,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setLightboxUrl(activeFeedback.attachmentUrl || null)}
-                      className="inline-flex items-center gap-3 p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:border-indigo-400 cursor-pointer"
+                      className="inline-flex items-center gap-3 p-2 rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] hover:border-[#B91C1C] cursor-pointer"
                     >
                       <img
                         src={activeFeedback.attachmentUrl}
@@ -436,8 +436,8 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                         referrerPolicy="no-referrer"
                         className="w-16 h-12 object-cover rounded"
                       />
-                      <span className="text-xs font-medium text-slate-700 dark:text-zinc-300 flex items-center gap-1.5 pr-2">
-                        <ImageIcon className="w-3.5 h-3.5 text-indigo-500" />
+                      <span className="text-xs font-medium text-stone-700 dark:text-stone-300 flex items-center gap-1.5 pr-2">
+                        <ImageIcon className="w-3.5 h-3.5 text-[#B91C1C] dark:text-amber-400" />
                         Nhấn để xem ảnh rõ nét
                       </span>
                     </button>
@@ -445,7 +445,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                     <a
                       href={activeFeedback.attachmentUrl}
                       download={activeFeedback.attachmentName || 'tep_dinh_kem'}
-                      className="inline-flex items-center gap-2 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                      className="inline-flex items-center gap-2 text-xs font-medium text-[#B91C1C] dark:text-amber-400 hover:underline"
                     >
                       <Paperclip className="w-3.5 h-3.5" />
                       {activeFeedback.attachmentName || 'Tải tệp đính kèm'}
@@ -456,13 +456,13 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
                 Cập nhật trạng thái xử lý
               </label>
               <select
                 value={editStatus}
                 onChange={(e) => setEditStatus(e.target.value as FeedbackStatus)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
               >
                 <option value="pending">Chờ xử lý</option>
                 <option value="processing">Đang xử lý</option>
@@ -472,14 +472,14 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
 
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300">
+                <label className="block text-sm font-medium text-stone-700 dark:text-stone-300">
                   Nội dung phản hồi chính thức gửi lại cư dân
                 </label>
                 <button
                   type="button"
                   disabled={suggestingAi}
                   onClick={handleAiSuggestReply}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200/80 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:text-blue-300 dark:border-blue-800/60 transition-colors disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-[#B45309] border border-amber-200/80 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800/60 transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   {suggestingAi ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -494,22 +494,22 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Nhập thông báo kết quả xử lý hoặc kế hoạch khắc phục của Ban quản lý..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
               />
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-4 border-t border-[#E7E5E4] dark:border-[#2E2826]">
               <button
                 type="button"
                 onClick={() => setActiveFeedback(null)}
-                className="px-4 min-h-[44px] rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="px-4 min-h-[44px] rounded-xl text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 min-h-[44px] rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
+                className="px-4 min-h-[44px] rounded-xl text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
               >
                 {saving ? 'Đang lưu...' : 'Lưu cập nhật & Gửi phản hồi'}
               </button>

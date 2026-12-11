@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface DrawerProps {
@@ -29,33 +30,33 @@ export const Drawer: React.FC<DrawerProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end bg-[#0B1120]/60 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end bg-[#1C1917]/60 backdrop-blur-[2px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`animate-sheet-up md:animate-slide-right w-full ${widthClass} max-h-[92dvh] md:max-h-full md:h-full rounded-t-2xl md:rounded-none bg-white dark:bg-[#111827] border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden`}
+        className={`animate-sheet-up md:animate-slide-right w-full ${widthClass} max-h-[90vh] md:max-h-full md:h-full rounded-t-2xl md:rounded-none bg-white dark:bg-[#1C1917] border-t md:border-t-0 md:border-l border-[#E7E5E4] dark:border-[#2E2826] shadow-2xl flex flex-col overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="md:hidden flex justify-center pt-2.5 pb-1 bg-slate-50/70 dark:bg-slate-900/80 shrink-0">
+        <div className="md:hidden flex justify-center pt-2.5 pb-1 bg-[#F8F7F4] dark:bg-[#161312] shrink-0">
           <span
-            className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"
+            className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700"
             aria-hidden="true"
           />
         </div>
-        <div className="px-4 sm:px-6 py-3.5 md:py-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 space-y-3 shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 md:py-5 border-b border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4]/80 dark:bg-[#161312]/90 space-y-3 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100 truncate">
                 {title}
               </h3>
               {subtitle && (
-                <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+                <p className="mt-0.5 text-xs sm:text-sm text-stone-500 dark:text-stone-400 truncate">
                   {subtitle}
                 </p>
               )}
@@ -63,7 +64,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 -my-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 -my-1.5 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 dark:hover:text-stone-200 dark:hover:bg-stone-800 transition-colors cursor-pointer shrink-0"
               aria-label="Đóng bảng chi tiết"
             >
               <X className="w-5 h-5" />
@@ -71,10 +72,11 @@ export const Drawer: React.FC<DrawerProps> = ({
           </div>
           {headerExtra}
         </div>
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:pb-6 scrollbar-thin">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:pb-6 scrollbar-thin">
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

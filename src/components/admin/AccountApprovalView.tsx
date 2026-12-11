@@ -103,10 +103,10 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
           Duyệt tài khoản cư dân
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
           Đối chiếu thông tin đăng ký với sổ hộ khẩu và nhân khẩu điện tử trước khi cấp quyền truy cập.
         </p>
       </div>
@@ -114,18 +114,18 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
       {/* Pending Queue */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+          <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
             Yêu cầu đang chờ phê duyệt ({pendingUsers.length})
           </h3>
         </div>
 
         {pendingUsers.length === 0 ? (
-          <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-10 text-center shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04]">
+          <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-10 text-center shadow-sm">
             <UserCheck className="w-10 h-10 text-emerald-500 mx-auto mb-3" />
-            <h4 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+            <h4 className="text-base font-semibold text-stone-900 dark:text-stone-100">
               Không còn tài khoản nào đang chờ duyệt
             </h4>
-            <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
               Tất cả yêu cầu đăng ký mới từ cư dân đã được xử lý xong.
             </p>
           </div>
@@ -137,11 +137,11 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
               return (
                 <div
                   key={u.id}
-                  className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04] flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                  className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5"
                 >
                   <div className="space-y-3 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h4 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-zinc-100">
+                      <h4 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100">
                         {u.fullName}
                       </h4>
                       {match.matched ? (
@@ -159,37 +159,37 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-sm">
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-zinc-400">Mã hộ khai báo</p>
-                        <p className="font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
+                        <p className="text-xs text-stone-500 dark:text-stone-400">Mã hộ khai báo</p>
+                        <p className="font-mono font-semibold text-[#B91C1C] dark:text-amber-400 tabular-nums">
                           {u.householdCode}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-zinc-400">Số CCCD</p>
-                        <p className="font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
+                        <p className="text-xs text-stone-500 dark:text-stone-400">Số CCCD</p>
+                        <p className="font-mono font-semibold text-stone-900 dark:text-stone-100 tabular-nums">
                           {u.cccd}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-zinc-400">Email / SĐT</p>
-                        <p className="text-slate-700 dark:text-zinc-300 truncate">
+                        <p className="text-xs text-stone-500 dark:text-stone-400">Email / SĐT</p>
+                        <p className="text-stone-700 dark:text-stone-300 truncate">
                           {u.email} · {u.phone}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-zinc-400">Số nhà & Ngày gửi</p>
-                        <p className="text-slate-700 dark:text-zinc-300 truncate tabular-nums">
+                        <p className="text-xs text-stone-500 dark:text-stone-400">Số nhà & Ngày gửi</p>
+                        <p className="text-stone-700 dark:text-stone-300 truncate tabular-nums">
                           {u.houseNumber} · {formatDateTimeVN(u.createdAt)}
                         </p>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-600 dark:text-zinc-400 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5">
+                    <p className="text-xs text-stone-600 dark:text-stone-400 bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] rounded-xl px-3.5 py-2.5">
                       Kết quả đối chiếu tự động: {match.summary}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2.5 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2.5 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-stone-100 dark:border-[#2E2826]">
                     <button
                       type="button"
                       disabled={busy}
@@ -206,7 +206,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                       type="button"
                       disabled={busy}
                       onClick={() => handleApprove(u)}
-                      className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                      className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] text-white transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
                     >
                       <UserCheck className="w-4 h-4" />
                       Phê duyệt
@@ -222,12 +222,12 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
       {/* Processed Accounts Audit Enterprise Table */}
       <div className="space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+          <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
             Lịch sử xét duyệt tài khoản ({processedUsers.length})
           </h3>
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={historySearch}
@@ -236,10 +236,10 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                   setPage(1);
                 }}
                 placeholder="Tìm tên, mã hộ, CCCD..."
-                className="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-xs focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
               />
             </div>
-            <div className="inline-flex p-0.5 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80">
+            <div className="inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-[#141211]">
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
@@ -256,8 +256,8 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                   }}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     historyFilter === opt.id
-                      ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                      ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
+                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
                   }`}
                 >
                   {opt.label}
@@ -267,23 +267,23 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04] overflow-hidden">
+        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm overflow-hidden">
           {filteredProcessed.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500 dark:text-zinc-400">
+            <div className="p-8 text-center text-sm text-stone-500 dark:text-stone-400">
               Chưa có tài khoản cư dân nào phù hợp trong lịch sử xét duyệt.
             </div>
           ) : (
             <>
               {/* Mobile Stacked Cards (< 768px) */}
-              <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+              <div className="md:hidden divide-y divide-stone-100 dark:divide-[#2E2826]">
                 {paginatedProcessed.map((u) => (
                   <div key={u.id} className="p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                        <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">
                           {u.fullName}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                        <p className="text-xs text-stone-500 dark:text-stone-400 truncate mt-0.5">
                           {u.email}
                         </p>
                       </div>
@@ -299,8 +299,8 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-slate-600 dark:text-zinc-400">
-                      <span>Hộ: <strong className="text-slate-800 dark:text-zinc-200">{u.householdCode}</strong></span>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-stone-600 dark:text-stone-400">
+                      <span>Hộ: <strong className="text-stone-800 dark:text-stone-200">{u.householdCode}</strong></span>
                       <span>CCCD: {u.cccd}</span>
                     </div>
                     {u.status === 'rejected' && u.rejectionReason && (
@@ -316,7 +316,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-zinc-950/60 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                    <tr className="border-b border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-xs font-medium text-stone-500 dark:text-stone-400">
                       <th className="py-3 px-4">Họ tên</th>
                       <th className="py-3 px-4">Mã hộ</th>
                       <th className="py-3 px-4">Số CCCD</th>
@@ -324,22 +324,22 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                       <th className="py-3 px-4">Trạng thái</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 text-sm">
+                  <tbody className="divide-y divide-stone-100 dark:divide-[#2E2826] text-sm">
                     {paginatedProcessed.map((u) => (
                       <tr
                         key={u.id}
-                        className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/40 transition-colors"
+                        className="hover:bg-[#F8F7F4] dark:hover:bg-[#141211]/60 transition-colors"
                       >
-                        <td className="py-3 px-4 font-medium text-slate-900 dark:text-zinc-100">
+                        <td className="py-3 px-4 font-medium text-stone-900 dark:text-stone-100">
                           {u.fullName}
                         </td>
-                        <td className="py-3 px-4 font-mono tabular-nums text-slate-700 dark:text-zinc-300">
+                        <td className="py-3 px-4 font-mono tabular-nums text-[#B91C1C] dark:text-amber-400 font-semibold">
                           {u.householdCode}
                         </td>
-                        <td className="py-3 px-4 font-mono tabular-nums text-slate-600 dark:text-zinc-400">
+                        <td className="py-3 px-4 font-mono tabular-nums text-stone-600 dark:text-stone-400">
                           {u.cccd}
                         </td>
-                        <td className="py-3 px-4 text-slate-600 dark:text-zinc-400">{u.email}</td>
+                        <td className="py-3 px-4 text-stone-600 dark:text-stone-400">{u.email}</td>
                         <td className="py-3 px-4">
                           {u.status === 'active' ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60">
@@ -359,7 +359,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                 </table>
               </div>
               {totalPages > 1 && (
-                <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-zinc-950/40 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
+                <div className="px-4 py-3 border-t border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
                   <span className="tabular-nums">
                     Trang {safePage} / {totalPages} ({filteredProcessed.length} tài khoản)
                   </span>
@@ -368,7 +368,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                       type="button"
                       disabled={safePage <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] disabled:opacity-40 cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -376,7 +376,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
                       type="button"
                       disabled={safePage >= totalPages}
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] disabled:opacity-40 cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -397,7 +397,7 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
       >
         <form onSubmit={handleRejectSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Lý do từ chối
             </label>
             <textarea
@@ -406,21 +406,21 @@ export const AccountApprovalView: React.FC<AccountApprovalViewProps> = ({
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Ví dụ: Mã hộ khẩu chưa khớp với sổ quản lý Tổ dân phố 5 - Phường Thiên Hương..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
           <div className="flex justify-end gap-3">
             <button
               type="button"
               onClick={() => setRejectingUser(null)}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={processingId === rejectingUser?.id}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-60 cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
             >
               Xác nhận từ chối
             </button>

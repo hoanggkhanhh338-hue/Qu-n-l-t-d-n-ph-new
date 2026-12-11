@@ -120,10 +120,10 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
             Quản lý Sổ tay cư dân
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
             Biên tập quy ước khu dân cư, hướng dẫn thủ tục hành chính, lịch vệ sinh và khuyến cáo an toàn PCCC.
           </p>
         </div>
@@ -131,7 +131,7 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Thêm bài viết sổ tay
@@ -148,8 +148,8 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
               onClick={() => setFilterCat(cat)}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 filterCat === cat
-                  ? 'bg-[#2563EB] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-[#B91C1C] text-white shadow-xs'
+                  : 'bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-stone-600 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-[#141211]'
               }`}
             >
               {cat}
@@ -158,34 +158,34 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
         </div>
 
         <div className="relative w-full lg:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm bài viết sổ tay..."
-            className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
           />
         </div>
       </div>
 
       {/* List */}
       {filtered.length === 0 ? (
-        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm p-12 text-center space-y-3">
-          <BookOpen className="w-10 h-10 text-slate-400 mx-auto" />
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm p-12 text-center space-y-3">
+          <BookOpen className="w-10 h-10 text-stone-400 mx-auto" />
+          <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
             {articles.length === 0
               ? 'Chưa có bài viết Sổ tay cư dân nào'
               : 'Không tìm thấy bài viết phù hợp'}
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          <p className="text-sm text-stone-500 dark:text-stone-400 max-w-md mx-auto">
             Hãy thêm hướng dẫn thủ tục, lịch vệ sinh hoặc quy định an toàn PCCC để cư dân tra cứu dễ dàng.
           </p>
           {articles.length === 0 && (
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Thêm bài viết đầu tiên
@@ -197,23 +197,23 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
           {filtered.map((article) => (
             <article
               key={article.id}
-              className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-3"
+              className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm p-5 sm:p-6 space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="px-2.5 py-0.5 rounded-full font-medium bg-blue-50 text-[#2563EB] border border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60">
+                    <span className="px-2.5 py-0.5 rounded-full font-medium bg-amber-50 text-[#B45309] border border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60">
                       {article.category}
                     </span>
-                    <span className="font-mono text-slate-400 tabular-nums">
+                    <span className="font-mono text-stone-400 tabular-nums">
                       {formatDateTimeVN(article.updatedAt || article.createdAt)}
                     </span>
-                    <span className="text-slate-400">·</span>
-                    <span className="text-slate-500 dark:text-slate-400">
+                    <span className="text-stone-400">·</span>
+                    <span className="text-stone-500 dark:text-stone-400">
                       {article.authorName}
                     </span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100">
                     {article.title}
                   </h3>
                 </div>
@@ -222,7 +222,7 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
                   <button
                     type="button"
                     onClick={() => openEdit(article)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E7E5E4] dark:border-[#2E2826] text-stone-700 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-[#141211] cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Sửa
@@ -239,7 +239,7 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-500 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
                       >
                         Hủy
                       </button>
@@ -258,11 +258,11 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
               </div>
 
               {article.summary && (
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <p className="text-sm font-medium text-stone-700 dark:text-stone-300">
                   {article.summary}
                 </p>
               )}
-              <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 whitespace-pre-line">
+              <p className="text-sm text-stone-600 dark:text-stone-400 line-clamp-3 whitespace-pre-line">
                 {article.content}
               </p>
             </article>
@@ -280,7 +280,7 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Tiêu đề bài viết
             </label>
             <input
@@ -289,18 +289,18 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ví dụ: Hướng dẫn kiểm tra an toàn bình chữa cháy gia đình..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Chuyên mục
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as HandbookCategory)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -311,7 +311,7 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Tóm tắt ngắn
             </label>
             <input
@@ -320,12 +320,12 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Tóm tắt ngắn gọn 1–2 câu nội dung chính..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Nội dung chi tiết
             </label>
             <textarea
@@ -334,7 +334,7 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Nhập hướng dẫn từng bước, thời gian, địa điểm hoặc quy định chi tiết..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
 
@@ -342,14 +342,14 @@ export const AdminHandbookView: React.FC<AdminHandbookViewProps> = ({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Đang lưu...' : editing ? 'Lưu thay đổi' : 'Đăng bài viết'}
             </button>

@@ -13,7 +13,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
         },
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
@@ -24,8 +24,8 @@ export default defineConfig(() => {
           description:
             'Cổng dịch vụ công số, quản lý cư dân, thu phí VietQR và tiếp nhận phản ánh kiến nghị Tổ dân phố 5 - Phường Thiên Hương.',
           lang: 'vi',
-          theme_color: '#0B1120',
-          background_color: '#F4F6F9',
+          theme_color: '#991B1B',
+          background_color: '#F8F7F4',
           display: 'standalone',
           orientation: 'portrait-primary',
           scope: '/',

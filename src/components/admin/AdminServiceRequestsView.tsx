@@ -158,17 +158,17 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
           Quản lý Dịch vụ Hành chính
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
           Tiếp nhận hồ sơ xin xác nhận cư trú, khai báo tạm trú/tạm vắng và trả kết quả điện tử cho cư dân.
         </p>
       </div>
 
       {/* Filters */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 overflow-x-auto w-fit max-w-full">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-[#141211] overflow-x-auto w-fit max-w-full">
           {(
             [
               { id: 'all', label: `Tất cả (${requests.length})` },
@@ -187,8 +187,8 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
               }}
               className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === opt.id
-                  ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
               }`}
             >
               {opt.label}
@@ -198,7 +198,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
 
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -207,7 +207,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                 setPage(1);
               }}
               placeholder="Tìm cư dân, mã hộ, nội dung..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
 
@@ -217,7 +217,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
               setTypeFilter(e.target.value as 'all' | AdminServiceType);
               setPage(1);
             }}
-            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] w-full sm:w-60"
+            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C] w-full sm:w-60"
           >
             <option value="all">Tất cả loại thủ tục</option>
             {SERVICE_TYPES.map((t) => (
@@ -230,33 +230,33 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
       </div>
 
       {/* Table */}
-      <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-12 text-center space-y-2">
-            <FileBadge2 className="w-10 h-10 text-slate-400 mx-auto" />
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <FileBadge2 className="w-10 h-10 text-stone-400 mx-auto" />
+            <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
               Chưa có hồ sơ dịch vụ hành chính phù hợp
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-stone-500 dark:text-stone-400">
               Các yêu cầu xác nhận cư trú hoặc tạm trú do cư dân gửi sẽ hiển thị trực tiếp tại đây.
             </p>
           </div>
         ) : (
           <>
             {/* Mobile Stacked Cards */}
-            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="md:hidden divide-y divide-stone-100 dark:divide-[#2E2826]">
               {paginated.map((req) => (
                 <div
                   key={req.id}
                   onClick={() => openDrawer(req)}
-                  className="p-4 space-y-2.5 active:bg-slate-50 dark:active:bg-slate-800/40 transition-colors cursor-pointer"
+                  className="p-4 space-y-2.5 active:bg-[#F8F7F4] dark:active:bg-[#141211]/60 transition-colors cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
                         {req.residentName}
                       </p>
-                      <p className="text-xs font-mono text-[#2563EB] dark:text-blue-400 tabular-nums mt-0.5">
+                      <p className="text-xs font-mono text-[#B91C1C] dark:text-amber-400 tabular-nums mt-0.5">
                         {req.householdCode} {req.phone ? `· ${req.phone}` : ''}
                       </p>
                     </div>
@@ -266,16 +266,16 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                   </div>
 
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <p className="text-xs font-semibold text-stone-700 dark:text-stone-300">
                       {req.serviceType}
                     </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                    <p className="text-xs text-stone-600 dark:text-stone-400 line-clamp-2">
                       {req.reason}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-800/70">
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-stone-100 dark:border-[#2E2826]/70">
+                    <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400 tabular-nums">
                       {formatDateTimeVN(req.createdAt)}
                     </span>
                     <button
@@ -284,7 +284,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                         e.stopPropagation();
                         openDrawer(req);
                       }}
-                      className="px-3.5 min-h-[40px] rounded-xl text-xs font-semibold bg-blue-50 text-[#2563EB] hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 cursor-pointer"
+                      className="px-3.5 min-h-[40px] rounded-xl text-xs font-semibold bg-red-50 text-[#B91C1C] hover:bg-red-100 dark:bg-red-950/60 dark:text-amber-300 dark:hover:bg-red-900/60 cursor-pointer"
                     >
                       Xem & Xử lý
                     </button>
@@ -297,7 +297,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <tr className="border-b border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-xs font-medium text-stone-500 dark:text-stone-400">
                     <th className="py-3 px-4">Cư dân / Mã hộ</th>
                     <th className="py-3 px-4">Loại thủ tục</th>
                     <th className="py-3 px-4">Nội dung đề nghị</th>
@@ -306,30 +306,30 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                     <th className="py-3 px-4 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                <tbody className="divide-y divide-stone-100 dark:divide-[#2E2826] text-sm">
                   {paginated.map((req) => (
                     <tr
                       key={req.id}
                       onClick={() => openDrawer(req)}
-                      className="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                      className="hover:bg-[#F8F7F4] dark:hover:bg-[#141211]/60 transition-colors cursor-pointer"
                     >
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="font-semibold text-stone-900 dark:text-stone-100">
                           {req.residentName}
                         </p>
-                        <p className="text-xs font-mono text-[#2563EB] dark:text-blue-400 tabular-nums">
+                        <p className="text-xs font-mono text-[#B91C1C] dark:text-amber-400 tabular-nums">
                           {req.householdCode} {req.phone ? `· ${req.phone}` : ''}
                         </p>
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap text-slate-700 dark:text-slate-300 font-medium">
+                      <td className="py-3 px-4 whitespace-nowrap text-stone-700 dark:text-stone-300 font-medium">
                         {req.serviceType}
                       </td>
                       <td className="py-3 px-4 max-w-xs">
-                        <p className="text-slate-600 dark:text-slate-300 line-clamp-1">
+                        <p className="text-stone-600 dark:text-stone-300 line-clamp-1">
                           {req.reason}
                         </p>
                       </td>
-                      <td className="py-3 px-4 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs font-mono text-stone-500 dark:text-stone-400 tabular-nums whitespace-nowrap">
                         {formatDateTimeVN(req.createdAt)}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -342,7 +342,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                             e.stopPropagation();
                             openDrawer(req);
                           }}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-[#2563EB] hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-[#B91C1C] hover:bg-red-100 dark:bg-red-950/60 dark:text-amber-300 dark:hover:bg-red-900/60 cursor-pointer"
                         >
                           Xem & Xử lý
                         </button>
@@ -354,7 +354,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
             </div>
 
             {totalPages > 1 && (
-              <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <div className="px-4 py-3 border-t border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
                 <span className="tabular-nums">
                   Trang {safePage} / {totalPages} ({filtered.length} hồ sơ)
                 </span>
@@ -363,7 +363,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] disabled:opacity-40 cursor-pointer"
                     aria-label="Trang trước"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -372,7 +372,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] disabled:opacity-40 cursor-pointer"
                     aria-label="Trang sau"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -400,11 +400,11 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
       >
         {selectedReq && (
           <form onSubmit={handleSave} className="space-y-5">
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <div className="rounded-xl bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] p-4 space-y-3">
+              <p className="text-xs font-semibold text-stone-500 dark:text-stone-400">
                 Nội dung đề nghị của cư dân
               </p>
-              <p className="text-sm text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+              <p className="text-sm text-stone-800 dark:text-stone-200 whitespace-pre-line leading-relaxed">
                 {selectedReq.reason}
               </p>
 
@@ -414,7 +414,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                     <button
                       type="button"
                       onClick={() => setLightboxImage(selectedReq.attachmentUrl!)}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-xs font-medium text-[#2563EB] dark:text-blue-400 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-xs font-medium text-[#B91C1C] dark:text-amber-400 cursor-pointer"
                     >
                       <Paperclip className="w-3.5 h-3.5" />
                       Xem ảnh giấy tờ đính kèm
@@ -428,7 +428,7 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                           selectedReq.attachmentName || 'ho_so_dinh_kem'
                         )
                       }
-                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-xs font-medium text-[#2563EB] dark:text-blue-400 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-xs font-medium text-[#B91C1C] dark:text-amber-400 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Tải tệp đính kèm ({selectedReq.attachmentName || 'Tài liệu'})
@@ -439,13 +439,13 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
                 Cập nhật trạng thái xử lý
               </label>
               <select
                 value={editStatus}
                 onChange={(e) => setEditStatus(e.target.value as AdminServiceStatus)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
               >
                 <option value="pending">Chờ tiếp nhận</option>
                 <option value="processing">Đang xử lý</option>
@@ -456,14 +456,14 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
 
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-sm font-medium text-stone-700 dark:text-stone-300">
                   Ghi chú & Hướng dẫn trả kết quả cho cư dân
                 </label>
                 <button
                   type="button"
                   disabled={suggestingAi}
                   onClick={handleAiSuggestReply}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200/80 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:text-blue-300 dark:border-blue-800/60 transition-colors disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-[#B45309] border border-amber-200/80 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800/60 transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   {suggestingAi ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -478,19 +478,19 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
                 value={adminNote}
                 onChange={(e) => setAdminNote(e.target.value)}
                 placeholder="Ghi chú lịch hẹn nhận bản cứng tại Nhà văn hóa TDP 5, hoặc lý do cần bổ sung giấy tờ..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
                 Đính kèm tệp / ảnh kết quả trả về cho cư dân (&lt; 300KB)
               </label>
-              <label className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-[#0D9488] cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+              <label className="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border-2 border-dashed border-stone-300 dark:border-[#2E2826] hover:border-[#D97706] cursor-pointer text-sm text-stone-600 dark:text-stone-300">
                 {processingFile ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#0D9488]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#D97706]" />
                 ) : (
-                  <Upload className="w-4 h-4 text-[#0D9488]" />
+                  <Upload className="w-4 h-4 text-[#D97706]" />
                 )}
                 <span>
                   {processingFile
@@ -508,18 +508,18 @@ export const AdminServiceRequestsView: React.FC<AdminServiceRequestsViewProps> =
               </label>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+            <div className="pt-4 border-t border-[#E7E5E4] dark:border-[#2E2826] flex flex-col-reverse sm:flex-row justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setSelectedReq(null)}
-                className="px-4 min-h-[44px] rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="px-4 min-h-[44px] rounded-xl text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
                 disabled={saving || processingFile}
-                className="px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
+                className="px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
               >
                 {saving ? 'Đang lưu...' : 'Lưu & Gửi kết quả'}
               </button>

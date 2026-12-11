@@ -112,15 +112,15 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
 
   if (!household) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 ring-1 ring-slate-900/[0.03] dark:ring-white/[0.03] p-10 text-center">
-        <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-400 mx-auto mb-3 flex items-center justify-center">
+      <div className="rounded-2xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-10 text-center shadow-sm">
+        <div className="w-12 h-12 rounded-xl bg-[#F8F7F4] dark:bg-[#141211] text-stone-400 mx-auto mb-3 flex items-center justify-center">
           <Home className="w-6 h-6" />
         </div>
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
           Chưa liên kết dữ liệu hộ gia đình
         </h2>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          Mã hộ khẩu <span className="font-mono font-semibold text-[#2563EB] dark:text-blue-400">{user.householdCode}</span> hiện chưa có trong sổ hộ khẩu điện tử. Vui lòng liên hệ Ban điều hành Tổ dân phố 5 để bổ sung.
+        <p className="mt-1.5 text-sm text-stone-500 dark:text-stone-400 max-w-md mx-auto">
+          Mã hộ khẩu <span className="font-mono font-semibold text-[#B91C1C] dark:text-amber-400">{user.householdCode}</span> hiện chưa có trong sổ hộ khẩu điện tử. Vui lòng liên hệ Ban điều hành Tổ dân phố 5 để bổ sung.
         </p>
       </div>
     );
@@ -128,13 +128,26 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Civic Service Welcome Banner */}
+      <div className="rounded-[14px] bg-gradient-to-r from-[#FEF9C3] via-[#FFFBEB] to-[#FEF3C7] dark:from-[#292011] dark:via-[#211A0E] dark:to-[#292011] border border-[#FDE68A] dark:border-amber-800/60 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#B91C1C] text-white shadow-xs shrink-0">
+            Cổng Dịch vụ công số · TDP 5
+          </span>
+          <p className="text-xs sm:text-sm font-medium text-amber-950 dark:text-amber-100">
+            Kính chào công dân <span className="font-bold">{user.fullName}</span> · Hộ khẩu{' '}
+            <span className="font-mono font-bold text-[#991B1B] dark:text-amber-300">{household.code}</span> tại Tổ dân phố 5 - Phường Thiên Hương.
+          </p>
+        </div>
+      </div>
+
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
             Hồ sơ hộ gia đình
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
             Thẻ hộ gia đình số và danh sách nhân khẩu đang cư trú tại Tổ dân phố 5 - Phường Thiên Hương.
           </p>
         </div>
@@ -142,7 +155,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
           <button
             type="button"
             onClick={() => openDrawer()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Edit3 className="w-4 h-4" />
             Cập nhật thông tin cá nhân
@@ -153,7 +166,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
       {/* Digital Household Card */}
       <section
         aria-label="Thẻ hộ gia đình số"
-        className="relative overflow-hidden rounded-[14px] bg-gradient-to-br from-[#0B1120] via-[#102042] to-[#0F334A] text-white border border-blue-500/25 shadow-lg p-6 sm:p-7"
+        className="relative overflow-hidden rounded-[14px] bg-gradient-to-br from-[#7F1D1D] via-[#991B1B] to-[#7C2D12] text-white border border-amber-400/30 shadow-lg p-6 sm:p-7"
       >
         {/* Subtle geometric mesh accent */}
         <svg
@@ -173,51 +186,51 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-5 flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-100">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-amber-300/25 text-xs font-medium text-amber-100">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#F59E0B]" />
                 Sổ hộ khẩu điện tử · TDP 5
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-xs font-medium text-indigo-200">
+              <span className="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-xs font-medium text-amber-200">
                 {household.residencyType}
               </span>
-              <span className="font-mono text-xs font-semibold text-zinc-300 tabular-nums">
+              <span className="font-mono text-xs font-semibold text-amber-100/90 tabular-nums">
                 Mã hộ: {household.code}
               </span>
             </div>
 
             <div>
-              <p className="text-xs text-zinc-400">Chủ hộ đại diện</p>
+              <p className="text-xs text-red-100/80">Chủ hộ đại diện</p>
               <h3 className="mt-0.5 text-2xl sm:text-3xl font-bold tracking-tight text-white">
                 {household.headName}
               </h3>
-              <p className="mt-2 text-sm text-zinc-300 flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-indigo-300 shrink-0 mt-0.5" />
+              <p className="mt-2 text-sm text-red-50/90 flex items-start gap-2">
+                <MapPin className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
                 <span>{household.address}</span>
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-white/10">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-white/15">
               <div>
-                <p className="text-[11px] text-zinc-400">Số nhà</p>
+                <p className="text-[11px] text-red-100/75">Số nhà</p>
                 <p className="mt-0.5 text-sm font-semibold text-white">
                   {household.houseNumber || '—'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-zinc-400">Điện thoại hộ</p>
+                <p className="text-[11px] text-red-100/75">Điện thoại hộ</p>
                 <p className="mt-0.5 text-sm font-mono font-semibold text-white tabular-nums">
                   {household.phone || '—'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-zinc-400">Nhân khẩu</p>
+                <p className="text-[11px] text-red-100/75">Nhân khẩu</p>
                 <p className="mt-0.5 text-sm font-mono font-semibold text-white tabular-nums">
                   {members.length} thành viên
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-zinc-400">VNeID mức 2</p>
-                <p className="mt-0.5 text-sm font-mono font-semibold text-emerald-300 tabular-nums">
+                <p className="text-[11px] text-red-100/75">VNeID mức 2</p>
+                <p className="mt-0.5 text-sm font-mono font-semibold text-amber-300 tabular-nums">
                   {vneidLevel2Count}/{members.length} ({vneidPercent}%)
                 </p>
               </div>
@@ -225,16 +238,16 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
           </div>
 
           {/* QR Verification Block */}
-          <div className="flex lg:flex-col items-center gap-4 lg:gap-2.5 bg-white/[0.06] border border-white/10 rounded-2xl p-4 shrink-0 self-start lg:self-center">
+          <div className="flex lg:flex-col items-center gap-4 lg:gap-2.5 bg-black/20 border border-amber-300/25 rounded-2xl p-4 shrink-0 self-start lg:self-center">
             <div className="p-1.5 rounded-xl bg-white shadow-sm">
               <QrSvg value={`TDP5:${household.code}:${household.id}`} size={86} />
             </div>
             <div className="lg:text-center">
               <p className="text-xs font-semibold text-white">Mã định danh hộ</p>
-              <p className="text-[11px] font-mono text-indigo-200 tabular-nums mt-0.5">
+              <p className="text-[11px] font-mono text-amber-300 tabular-nums mt-0.5">
                 {household.code}
               </p>
-              <p className="text-[10px] text-zinc-400 mt-1 max-w-[130px]">
+              <p className="text-[10px] text-red-100/75 mt-1 max-w-[130px]">
                 Dùng khi đối chiếu hồ sơ tại Tổ dân phố 5
               </p>
             </div>
@@ -244,16 +257,16 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
 
       {/* VNeID Readiness Strip */}
       {members.length > 0 && (
-        <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 ring-1 ring-slate-900/[0.03] dark:ring-white/[0.03] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
                 Tiến độ định danh điện tử VNeID mức 2 của hộ
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-stone-500 dark:text-stone-400">
                 <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   {vneidLevel2Count} / {members.length}
                 </span>{' '}
@@ -262,7 +275,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
             </div>
           </div>
           <div className="w-full sm:w-52 space-y-1">
-            <div className="h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+            <div className="h-2 rounded-full bg-stone-100 dark:bg-[#141211] overflow-hidden">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all duration-500"
                 style={{ width: `${vneidPercent}%` }}
@@ -276,15 +289,15 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <Users className="w-4 h-4 text-[#B91C1C] dark:text-amber-400" />
+            <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
               Danh sách thành viên trong hộ ({members.length})
             </h3>
           </div>
         </div>
 
         {sortedMembers.length === 0 ? (
-          <div className="rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-8 text-center text-sm text-stone-500 dark:text-stone-400">
             Chưa có dữ liệu nhân khẩu trong hộ gia đình này.
           </div>
         ) : (
@@ -295,10 +308,10 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
               return (
                 <article
                   key={member.id}
-                  className={`rounded-2xl bg-white dark:bg-[#111827] border p-5 flex flex-col justify-between gap-4 transition-colors ${
+                  className={`rounded-2xl bg-white dark:bg-[#1C1917] border p-5 flex flex-col justify-between gap-4 transition-colors shadow-sm ${
                     isHead
-                      ? 'border-indigo-200 dark:border-indigo-900/70 ring-1 ring-indigo-500/10'
-                      : 'border-slate-200 dark:border-slate-800 ring-1 ring-slate-900/[0.03] dark:ring-white/[0.03]'
+                      ? 'border-amber-300/90 dark:border-amber-800/70 ring-1 ring-amber-500/15'
+                      : 'border-[#E7E5E4] dark:border-[#2E2826]'
                   }`}
                 >
                   <div>
@@ -307,8 +320,8 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
                         <div
                           className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
                             isHead
-                              ? 'bg-indigo-600 text-white shadow-xs'
-                              : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300'
+                              ? 'bg-gradient-to-br from-[#B91C1C] to-[#D97706] text-white shadow-xs'
+                              : 'bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] text-stone-600 dark:text-stone-300'
                           }`}
                         >
                           {isHead ? (
@@ -319,11 +332,11 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+                            <h4 className="text-base font-semibold text-stone-900 dark:text-stone-100 truncate">
                               {member.fullName}
                             </h4>
                             {isHead && (
-                              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/60">
+                              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-[#B45309] border border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60">
                                 Chủ hộ
                               </span>
                             )}
@@ -333,7 +346,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
                             {member.relationship}
                             {member.gender ? ` · ${member.gender}` : ''}
                           </p>
@@ -343,7 +356,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openDrawer(member)}
-                        className="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:text-indigo-400 dark:hover:bg-indigo-950/50 transition-colors shrink-0 cursor-pointer"
+                        className="p-2 rounded-lg text-stone-400 hover:text-[#B91C1C] hover:bg-red-50 dark:hover:text-amber-300 dark:hover:bg-red-950/50 transition-colors shrink-0 cursor-pointer"
                         title="Cập nhật liên hệ thành viên"
                         aria-label={`Chỉnh sửa thông tin ${member.fullName}`}
                       >
@@ -351,39 +364,39 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
                       </button>
                     </div>
 
-                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
-                      <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <div className="mt-4 pt-4 border-t border-stone-100 dark:border-[#2E2826] grid grid-cols-2 gap-y-3 gap-x-4 text-sm">
+                      <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
+                        <Calendar className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                         <span className="tabular-nums">{formatDateVN(member.dob)}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                        <CreditCard className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
+                        <CreditCard className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                         <span className="font-mono text-xs tabular-nums">
                           {member.cccd || '—'}
                         </span>
                       </div>
-                      <div className="col-span-2 flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                        <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <div className="col-span-2 flex items-center gap-2 text-stone-600 dark:text-stone-300">
+                        <Briefcase className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                         <span>{member.occupation || 'Chưa cập nhật nghề nghiệp'}</span>
                       </div>
                       {member.phone && (
-                        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
+                          <Phone className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                           <span className="font-mono text-xs tabular-nums">
                             {member.phone}
                           </span>
                         </div>
                       )}
                       {member.email && (
-                        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 min-w-0">
-                          <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300 min-w-0">
+                          <Mail className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                           <span className="text-xs truncate">{member.email}</span>
                         </div>
                       )}
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                  <div className="pt-3 border-t border-stone-100 dark:border-[#2E2826] flex flex-wrap items-center gap-2">
                     <MemberResidencyBadge
                       status={
                         member.residencyStatus ??
@@ -408,13 +421,13 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
       >
         <form onSubmit={handleSave} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Chọn thành viên cần cập nhật
             </label>
             <select
               value={selectedMemberId}
               onChange={(e) => handleSelectMemberChange(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             >
               {sortedMembers.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -425,7 +438,7 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Số điện thoại liên hệ
             </label>
             <input
@@ -434,12 +447,12 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Nhập số điện thoại liên hệ"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Email cá nhân
             </label>
             <input
@@ -447,12 +460,12 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Nhập địa chỉ email"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
               Nghề nghiệp / Nơi công tác
             </label>
             <input
@@ -461,22 +474,22 @@ export const HouseholdProfileView: React.FC<HouseholdProfileViewProps> = ({
               value={occupation}
               onChange={(e) => setOccupation(e.target.value)}
               placeholder="Nhập nghề nghiệp hiện tại"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
             />
           </div>
 
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-[#E7E5E4] dark:border-[#2E2826] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
             </button>
