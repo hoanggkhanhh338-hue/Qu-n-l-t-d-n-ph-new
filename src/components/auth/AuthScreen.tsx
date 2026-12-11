@@ -27,6 +27,64 @@ interface AuthScreenProps {
   onToggleTheme: () => void;
 }
 
+type RegisterField =
+  | 'fullName'
+  | 'email'
+  | 'phone'
+  | 'cccd'
+  | 'householdCode'
+  | 'houseNumber'
+  | 'password';
+
+type RegisterFieldErrors = Partial<Record<RegisterField, string>>;
+
+function validateRegisterField(
+  field: RegisterField,
+  value: string
+): string | undefined {
+  const trimmed = value.trim();
+  switch (field) {
+    case 'fullName':
+      if (!trimmed) return 'Vui lòng nhập họ và tên đầy đủ.';
+      return undefined;
+    case 'email':
+      if (!trimmed) return 'Vui lòng nhập email đăng nhập.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+        return 'Email đăng nhập không đúng định dạng.';
+      }
+      return undefined;
+    case 'phone':
+      if (!trimmed) return 'Vui lòng nhập số điện thoại.';
+      if (!/^0\d{9}$/.test(trimmed)) {
+        return 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.';
+      }
+      return undefined;
+    case 'cccd':
+      if (!trimmed) return 'Vui lòng nhập số CCCD.';
+      if (!/^\d{12}$/.test(trimmed)) {
+        return `Số CCCD phải gồm đúng 12 chữ số (hiện có ${trimmed.length} số).`;
+      }
+      return undefined;
+    case 'householdCode': {
+      const normalized = trimmed.toUpperCase();
+      if (!normalized) return 'Vui lòng nhập mã hộ khẩu.';
+      if (!/^TDP5-\d{3}$/.test(normalized)) {
+        return 'Mã hộ khẩu phải đúng định dạng TDP5-XXX (ví dụ: TDP5-001, TDP5-015).';
+      }
+      return undefined;
+    }
+    case 'houseNumber':
+      if (!trimmed) return 'Vui lòng nhập địa chỉ / số nhà.';
+      return undefined;
+    case 'password':
+      if (!value) return 'Vui lòng nhập mật khẩu.';
+      if (value.length < 6) return 'Mật khẩu phải có tối thiểu 6 ký tự.';
+      return undefined;
+    default:
+      return undefined;
+  }
+}
+
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   pendingAccount,
   rejectedAccount,
@@ -37,6 +95,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [showRegPassword, setShowRegPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   // Login form state
@@ -51,6 +110,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [regHouseholdCode, setRegHouseholdCode] = useState('');
   const [regHouseNumber, setRegHouseNumber] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [regErrors, setRegErrors] = useState<RegisterFieldErrors>({});
+
+  const updateRegField = (field: RegisterField, nextValue: string) => {
+    if (regErrors[field]) {
+      const nextError = validateRegisterField(field, nextValue);
+      setRegErrors((prev) => {
+        const updated = { ...prev };
+        if (nextError) updated[field] = nextError;
+        else delete updated[field];
+        return updated;
+      });
+    }
+  };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,20 +142,39 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     e.preventDefault();
     setError(null);
 
-    if (regPassword.length < 6) {
-      setError('Mật khẩu phải có tối thiểu 6 ký tự.');
+    const normalizedHouseholdCode = regHouseholdCode.trim().toUpperCase();
+    const validationValues: Record<RegisterField, string> = {
+      fullName: regFullName,
+      email: regEmail,
+      phone: regPhone,
+      cccd: regCccd,
+      householdCode: normalizedHouseholdCode,
+      houseNumber: regHouseNumber,
+      password: regPassword,
+    };
+
+    const nextErrors: RegisterFieldErrors = {};
+    (Object.keys(validationValues) as RegisterField[]).forEach((field) => {
+      const msg = validateRegisterField(field, validationValues[field]);
+      if (msg) nextErrors[field] = msg;
+    });
+
+    if (Object.keys(nextErrors).length > 0) {
+      setRegErrors(nextErrors);
+      setError('Vui lòng kiểm tra và hoàn thiện đầy đủ các trường thông tin bắt buộc bên dưới.');
       return;
     }
 
+    setRegErrors({});
     setSubmitting(true);
     try {
       const res = await authService.registerResident({
-        fullName: regFullName,
-        email: regEmail,
-        phone: regPhone,
-        cccd: regCccd,
-        householdCode: regHouseholdCode,
-        houseNumber: regHouseNumber,
+        fullName: regFullName.trim(),
+        email: regEmail.trim(),
+        phone: regPhone.trim(),
+        cccd: regCccd.trim(),
+        householdCode: normalizedHouseholdCode,
+        houseNumber: regHouseNumber.trim(),
         password: regPassword,
       });
 
@@ -102,6 +193,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     if (lastEmail) setEmail(lastEmail);
     setPassword('');
     setError(null);
+    setRegErrors({});
   };
 
   return (
@@ -283,6 +375,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   onClick={() => {
                     setMode('login');
                     setError(null);
+                    setRegErrors({});
                   }}
                   className={`min-h-[42px] px-4 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     mode === 'login'
@@ -297,6 +390,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   onClick={() => {
                     setMode('register');
                     setError(null);
+                    setRegErrors({});
                   }}
                   className={`min-h-[42px] px-4 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     mode === 'register'
@@ -418,105 +512,214 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     </div>
                   )}
 
-                  <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
+                  <form onSubmit={handleRegisterSubmit} noValidate className="space-y-3.5">
                     <div>
                       <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                        Họ và tên
+                        Họ và tên đầy đủ <span className="text-[#DC2626] dark:text-rose-400">*</span>
                       </label>
                       <input
                         type="text"
-                        required
                         value={regFullName}
-                        onChange={(e) => setRegFullName(e.target.value)}
+                        onChange={(e) => {
+                          setRegFullName(e.target.value);
+                          updateRegField('fullName', e.target.value);
+                        }}
                         placeholder="Nhập họ và tên đầy đủ"
-                        className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                        aria-invalid={Boolean(regErrors.fullName)}
+                        className={`w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 ${
+                          regErrors.fullName
+                            ? 'border-[#DC2626] dark:border-rose-500 focus:ring-[#DC2626]'
+                            : 'border-stone-300 dark:border-[#2E2826] focus:ring-[#B91C1C]'
+                        }`}
                       />
+                      {regErrors.fullName && (
+                        <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-rose-400">
+                          {regErrors.fullName}
+                        </p>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                          Email
+                          Email đăng nhập <span className="text-[#DC2626] dark:text-rose-400">*</span>
                         </label>
                         <input
                           type="email"
-                          required
+                          autoComplete="email"
                           value={regEmail}
-                          onChange={(e) => setRegEmail(e.target.value)}
+                          onChange={(e) => {
+                            setRegEmail(e.target.value);
+                            updateRegField('email', e.target.value);
+                          }}
                           placeholder="Địa chỉ email"
-                          className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                          aria-invalid={Boolean(regErrors.email)}
+                          className={`w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 ${
+                            regErrors.email
+                              ? 'border-[#DC2626] dark:border-rose-500 focus:ring-[#DC2626]'
+                              : 'border-stone-300 dark:border-[#2E2826] focus:ring-[#B91C1C]'
+                          }`}
                         />
+                        {regErrors.email && (
+                          <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-rose-400">
+                            {regErrors.email}
+                          </p>
+                        )}
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                          Số điện thoại
+                          Số điện thoại <span className="text-[#DC2626] dark:text-rose-400">*</span>
                         </label>
                         <input
                           type="tel"
-                          required
+                          inputMode="numeric"
                           value={regPhone}
-                          onChange={(e) => setRegPhone(e.target.value)}
-                          placeholder="Số điện thoại"
-                          className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                          onChange={(e) => {
+                            const digitsOnly = e.target.value.replace(/\D/g, '');
+                            setRegPhone(digitsOnly);
+                            updateRegField('phone', digitsOnly);
+                          }}
+                          placeholder="Ví dụ: 0912345678"
+                          aria-invalid={Boolean(regErrors.phone)}
+                          className={`w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 ${
+                            regErrors.phone
+                              ? 'border-[#DC2626] dark:border-rose-500 focus:ring-[#DC2626]'
+                              : 'border-stone-300 dark:border-[#2E2826] focus:ring-[#B91C1C]'
+                          }`}
                         />
+                        {regErrors.phone && (
+                          <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-rose-400">
+                            {regErrors.phone}
+                          </p>
+                        )}
                       </div>
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                        Số CCCD (12 chữ số)
+                        Số CCCD (12 chữ số) <span className="text-[#DC2626] dark:text-rose-400">*</span>
                       </label>
                       <input
                         type="text"
-                        required
+                        inputMode="numeric"
                         value={regCccd}
-                        onChange={(e) => setRegCccd(e.target.value)}
-                        placeholder="Nhập 12 chữ số CCCD"
-                        className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                        onChange={(e) => {
+                          const digitsOnly = e.target.value.replace(/\D/g, '');
+                          setRegCccd(digitsOnly);
+                          updateRegField('cccd', digitsOnly);
+                        }}
+                        placeholder="Nhập đúng 12 chữ số CCCD"
+                        aria-invalid={Boolean(regErrors.cccd)}
+                        className={`w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border text-sm font-mono tabular-nums text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 ${
+                          regErrors.cccd
+                            ? 'border-[#DC2626] dark:border-rose-500 focus:ring-[#DC2626]'
+                            : 'border-stone-300 dark:border-[#2E2826] focus:ring-[#B91C1C]'
+                        }`}
                       />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      <div>
-                        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                          Mã hộ khẩu
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={regHouseholdCode}
-                          onChange={(e) => setRegHouseholdCode(e.target.value)}
-                          placeholder="Nhập mã hộ khẩu"
-                          className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                          Số nhà / Địa chỉ
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={regHouseNumber}
-                          onChange={(e) => setRegHouseNumber(e.target.value)}
-                          placeholder="Số nhà, ngõ/tổ"
-                          className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
-                        />
-                      </div>
+                      {regErrors.cccd && (
+                        <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-rose-400">
+                          {regErrors.cccd}
+                        </p>
+                      )}
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                        Mật khẩu
+                        Mã hộ khẩu <span className="text-[#DC2626] dark:text-rose-400">*</span>
                       </label>
                       <input
-                        type="password"
-                        required
-                        value={regPassword}
-                        onChange={(e) => setRegPassword(e.target.value)}
-                        placeholder="Tối thiểu 6 ký tự"
-                        className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                        type="text"
+                        value={regHouseholdCode}
+                        onChange={(e) => {
+                          const upper = e.target.value.toUpperCase();
+                          setRegHouseholdCode(upper);
+                          updateRegField('householdCode', upper);
+                        }}
+                        placeholder="Ví dụ: TDP5-001"
+                        aria-invalid={Boolean(regErrors.householdCode)}
+                        className={`w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border text-sm font-mono uppercase text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 ${
+                          regErrors.householdCode
+                            ? 'border-[#DC2626] dark:border-rose-500 focus:ring-[#DC2626]'
+                            : 'border-stone-300 dark:border-[#2E2826] focus:ring-[#B91C1C]'
+                        }`}
                       />
+                      {regErrors.householdCode && (
+                        <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-rose-400">
+                          {regErrors.householdCode}
+                        </p>
+                      )}
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#92400E] dark:text-amber-300/85 bg-[#FFFBEB] dark:bg-amber-950/30 border border-[#F59E0B]/30 dark:border-amber-800/40 rounded-lg px-2.5 py-1.5">
+                        Nhập đúng mã hộ gia đình được Tổ dân phố cấp theo định dạng{' '}
+                        <span className="font-mono font-semibold">TDP5-XXX</span> (Ví dụ:{' '}
+                        <span className="font-mono font-semibold">TDP5-001</span>). Nếu chưa biết mã hộ, vui lòng liên hệ Tổ trưởng để được cấp.
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
+                        Địa chỉ / Số nhà <span className="text-[#DC2626] dark:text-rose-400">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={regHouseNumber}
+                        onChange={(e) => {
+                          setRegHouseNumber(e.target.value);
+                          updateRegField('houseNumber', e.target.value);
+                        }}
+                        placeholder="Ví dụ: Số 14, Ngõ 68..."
+                        aria-invalid={Boolean(regErrors.houseNumber)}
+                        className={`w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 ${
+                          regErrors.houseNumber
+                            ? 'border-[#DC2626] dark:border-rose-500 focus:ring-[#DC2626]'
+                            : 'border-stone-300 dark:border-[#2E2826] focus:ring-[#B91C1C]'
+                        }`}
+                      />
+                      {regErrors.houseNumber && (
+                        <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-rose-400">
+                          {regErrors.houseNumber}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
+                        Mật khẩu <span className="text-[#DC2626] dark:text-rose-400">*</span>
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showRegPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          value={regPassword}
+                          onChange={(e) => {
+                            setRegPassword(e.target.value);
+                            updateRegField('password', e.target.value);
+                          }}
+                          placeholder="Tối thiểu 6 ký tự"
+                          aria-invalid={Boolean(regErrors.password)}
+                          className={`w-full px-3.5 py-2 pr-10 rounded-xl bg-white dark:bg-[#141211] border text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 ${
+                            regErrors.password
+                              ? 'border-[#DC2626] dark:border-rose-500 focus:ring-[#DC2626]'
+                              : 'border-stone-300 dark:border-[#2E2826] focus:ring-[#B91C1C]'
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowRegPassword((prev) => !prev)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 cursor-pointer"
+                          aria-label={showRegPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                        >
+                          {showRegPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                      {regErrors.password && (
+                        <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-rose-400">
+                          {regErrors.password}
+                        </p>
+                      )}
                     </div>
 
                     <button
