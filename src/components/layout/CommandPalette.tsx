@@ -322,17 +322,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-[#1C1917]/65 backdrop-blur-[3px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-[#1C1917]/65 dark:bg-[#05080F]/75 backdrop-blur-[3px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Tìm kiếm nhanh và điều hướng"
     >
       <div
-        className="animate-modal-in w-full max-w-xl max-h-[90vh] flex flex-col my-auto rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-2xl ring-1 ring-stone-900/5 dark:ring-white/10 overflow-hidden"
+        className="animate-modal-in w-full max-w-xl max-h-[90vh] flex flex-col my-auto rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 shadow-2xl dark:shadow-black/60 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ring-1 ring-stone-900/5 dark:ring-white/10 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E7E5E4] dark:border-[#2E2826] shrink-0">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E7E5E4] dark:border-slate-800/80 shrink-0">
           <Search className="w-4 h-4 text-[#B91C1C] dark:text-amber-400 shrink-0" />
           <input
             ref={inputRef}
@@ -344,12 +344,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 ? 'Tìm nhanh phân hệ, mã hộ, tên chủ hộ, số CCCD, sổ tay...'
                 : 'Nhảy nhanh tới phân hệ, sổ tay, dịch vụ hành chính, SOS...'
             }
-            className="flex-1 bg-transparent text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-stone-900 dark:text-[#F8FAFC] placeholder:text-stone-400 dark:placeholder:text-[#64748B] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 cursor-pointer"
+            className="p-1 rounded-md text-stone-400 dark:text-[#94A3B8] hover:text-stone-600 dark:hover:text-[#F8FAFC] cursor-pointer"
             aria-label="Đóng tìm kiếm nhanh"
           >
             <X className="w-4 h-4" />
@@ -358,7 +358,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <div className="flex-1 min-h-0 max-h-[360px] overflow-y-auto p-2 scrollbar-thin">
           {results.length === 0 ? (
-            <div className="py-10 text-center text-sm text-stone-500 dark:text-stone-400">
+            <div className="py-10 text-center text-sm text-stone-500 dark:text-[#94A3B8]">
               Không tìm thấy kết quả phù hợp với “{query}”.
             </div>
           ) : (
@@ -374,16 +374,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     onClick={item.action}
                     className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#FEF9C3]/75 text-[#7F1D1D] dark:bg-amber-950/45 dark:text-stone-100'
-                        : 'text-stone-700 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-stone-800/70'
+                        ? 'bg-[#FEF9C3]/75 text-[#7F1D1D] dark:bg-amber-500/15 dark:text-[#F8FAFC]'
+                        : 'text-stone-700 dark:text-slate-300 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/50'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                           isSelected
-                            ? 'bg-[#B91C1C] text-white'
-                            : 'bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
+                            ? 'bg-[#B91C1C] dark:bg-[#DC2626] text-white'
+                            : 'bg-stone-100 dark:bg-[#0D121C] text-stone-500 dark:text-[#94A3B8]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -391,11 +391,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-medium truncate">{item.title}</p>
-                          <span className="text-[11px] text-stone-400 dark:text-stone-500 whitespace-nowrap">
+                          <span className="text-[11px] text-stone-400 dark:text-[#64748B] whitespace-nowrap">
                             {item.group}
                           </span>
                         </div>
-                        <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
+                        <p className="text-xs text-stone-500 dark:text-[#94A3B8] truncate">
                           {item.subtitle}
                         </p>
                       </div>
@@ -403,7 +403,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                     <div className="flex items-center gap-2 shrink-0">
                       {item.badge && (
-                        <span className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-amber-100 text-[#B45309] dark:bg-amber-950/80 dark:text-amber-300 tabular-nums">
+                        <span className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-amber-100 text-[#B45309] dark:bg-amber-500/15 dark:text-amber-400 tabular-nums">
                           {item.badge}
                         </span>
                       )}
@@ -422,16 +422,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           )}
         </div>
 
-        <div className="px-4 py-2.5 border-t border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 shrink-0">
+        <div className="px-4 py-2.5 border-t border-[#E7E5E4] dark:border-slate-800/80 bg-[#F8F7F4] dark:bg-[#0D121C] flex items-center justify-between text-[11px] text-stone-500 dark:text-[#94A3B8] shrink-0">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-stone-800 border border-[#E7E5E4] dark:border-[#2E2826] font-mono text-[10px]">
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-700/80 font-mono text-[10px]">
                 ↑↓
               </kbd>
               Di chuyển
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-stone-800 border border-[#E7E5E4] dark:border-[#2E2826] font-mono text-[10px]">
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-700/80 font-mono text-[10px]">
                 Enter
               </kbd>
               Mở nhanh

@@ -225,28 +225,28 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
     switch (cat) {
       case 'Khẩn cấp':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-red-500/15 dark:text-red-400 dark:border-red-500/30">
             <AlertTriangle className="w-3 h-3" />
             Khẩn cấp
           </span>
         );
       case 'Lịch họp':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-[#B45309] border border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-[#B45309] border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30">
             <Calendar className="w-3 h-3" />
             Lịch họp
           </span>
         );
       case 'Thu phí':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30">
             <Wallet className="w-3 h-3" />
             Thu phí
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700 border border-[#E7E5E4] dark:bg-[#2E2826] dark:text-stone-300 dark:border-[#3E3532]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700 border border-[#E7E5E4] dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700/80">
             <Megaphone className="w-3 h-3" />
             Thông tin chung
           </span>
@@ -258,10 +258,10 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-[#F8FAFC] tracking-tight">
             Quản lý Thông báo
           </h2>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#94A3B8]">
             Soạn thảo, chỉnh sửa và đính kèm văn bản thông báo gửi tới toàn bộ cư dân Tổ dân phố 5 - Phường Thiên Hương.
           </p>
         </div>
@@ -269,7 +269,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] dark:shadow-lg dark:shadow-red-950/50 text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Đăng thông báo mới
@@ -279,7 +279,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
       {/* Filter & Search Bar */}
       {announcements.length > 0 && (
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-[#141211] overflow-x-auto w-fit max-w-full">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-[#0D121C] border border-transparent dark:border-slate-800/80 overflow-x-auto w-fit max-w-full">
             {(['Tất cả', ...CATEGORIES] as const).map((cat) => (
               <button
                 key={cat}
@@ -287,8 +287,8 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                 onClick={() => setFilterCategory(cat)}
                 className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   filterCategory === cat
-                    ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                    ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs'
+                    : 'text-stone-600 dark:text-[#94A3B8] hover:text-stone-900 dark:hover:text-[#F8FAFC]'
                 }`}
               >
                 {cat}
@@ -297,27 +297,27 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
           </div>
 
           <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-stone-400 dark:text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm tiêu đề, nội dung thông báo..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
         </div>
       )}
 
       {filtered.length === 0 ? (
-        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-12 text-center space-y-3 shadow-sm">
-          <Megaphone className="w-10 h-10 text-stone-400 mx-auto" />
-          <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+        <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 p-12 text-center space-y-3 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40">
+          <Megaphone className="w-10 h-10 text-stone-400 dark:text-[#64748B] mx-auto" />
+          <h3 className="text-base font-semibold text-stone-900 dark:text-[#F8FAFC]">
             {announcements.length === 0
               ? 'Chưa có thông báo nào được đăng'
               : 'Không tìm thấy thông báo phù hợp'}
           </h3>
-          <p className="text-sm text-stone-500 dark:text-stone-400 max-w-md mx-auto">
+          <p className="text-sm text-stone-500 dark:text-[#94A3B8] max-w-md mx-auto">
             {announcements.length === 0
               ? 'Đăng thông báo đầu tiên để gửi lịch họp, thông tin thu phí hoặc chỉ đạo từ Phường Thiên Hương tới các hộ dân.'
               : 'Thử thay đổi bộ lọc danh mục hoặc từ khóa tìm kiếm.'}
@@ -326,7 +326,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] dark:shadow-lg dark:shadow-red-950/50 text-white transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Đăng thông báo đầu tiên
@@ -338,17 +338,17 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-5 sm:p-6 shadow-sm space-y-3"
+              className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 p-5 sm:p-6 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40 space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-[#94A3B8]">
                     {renderCategoryBadge(item.category)}
-                    <span className="tabular-nums">{formatDateTimeVN(item.createdAt)}</span>
+                    <span className="tabular-nums dark:text-[#64748B]">{formatDateTimeVN(item.createdAt)}</span>
                     <span aria-hidden="true">·</span>
                     <span>{item.authorName}</span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100">
+                  <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-[#F8FAFC]">
                     {item.title}
                   </h3>
                 </div>
@@ -357,7 +357,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                   <button
                     type="button"
                     onClick={() => openEdit(item)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E7E5E4] dark:border-[#2E2826] text-stone-700 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-[#141211] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E7E5E4] dark:border-slate-700/80 text-stone-700 dark:text-slate-300 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Chỉnh sửa
@@ -375,7 +375,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-500 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-500 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 cursor-pointer"
                       >
                         Hủy
                       </button>
@@ -384,7 +384,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(item.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 dark:border-red-500/30 text-rose-600 dark:text-red-400 hover:bg-rose-50 dark:hover:bg-red-500/15 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Xóa
@@ -393,7 +393,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                 </div>
               </div>
 
-              <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-stone-600 dark:text-[#94A3B8] leading-relaxed whitespace-pre-line">
                 {item.content}
               </p>
 
@@ -418,13 +418,13 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
       >
         <form onSubmit={handleSave} className="space-y-4">
           {/* AI Quick Draft Toolbar */}
-          <div className="rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-gradient-to-br from-[#FEF9C3]/70 via-white to-[#FFFBEB] dark:from-[#292011]/70 dark:via-[#1C1917] dark:to-[#211A0E]/60 p-3.5 space-y-2.5">
+          <div className="rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-gradient-to-br from-[#FEF9C3]/70 via-white to-[#FFFBEB] dark:from-[#1A0D10] dark:via-[#131926] dark:to-[#1F1810] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B91C1C] dark:text-amber-400">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Soạn nhanh bằng AI</span>
               </div>
-              <span className="text-[11px] text-stone-500 dark:text-stone-400">
+              <span className="text-[11px] text-stone-500 dark:text-[#94A3B8]">
                 Tự động điền Tiêu đề & Nội dung
               </span>
             </div>
@@ -443,8 +443,8 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                     }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer disabled:opacity-60 ${
                       selected
-                        ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
-                        : 'bg-white dark:bg-[#141211] text-stone-700 dark:text-stone-300 border-[#E7E5E4] dark:border-[#2E2826] hover:border-[#B91C1C]/60 hover:text-[#B91C1C]'
+                        ? 'bg-[#B91C1C] dark:bg-[#DC2626] text-white border-[#B91C1C] dark:border-[#DC2626]'
+                        : 'bg-white dark:bg-[#0D121C] text-stone-700 dark:text-slate-300 border-[#E7E5E4] dark:border-slate-700/80 hover:border-[#B91C1C]/60 hover:text-[#B91C1C] dark:hover:border-amber-500/40 dark:hover:text-amber-400'
                     }`}
                   >
                     {preset}
@@ -459,13 +459,13 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                 value={aiTopic}
                 onChange={(e) => setAiTopic(e.target.value)}
                 placeholder="Nhập từ khóa/ý chính (VD: họp tổ 19h30 thứ Sáu, tổng vệ sinh ngõ 3...)"
-                className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] text-xs focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-700/80 text-xs text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
               />
               <button
                 type="button"
                 disabled={draftingAi}
                 onClick={() => void handleAiDraftAnnouncement()}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#B91C1C] to-[#D97706] hover:from-[#991B1B] hover:to-[#B45309] text-white shadow-xs transition-all disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#B91C1C] to-[#D97706] hover:from-[#991B1B] hover:to-[#B45309] dark:from-[#DC2626] dark:to-[#D97706] text-white shadow-xs transition-all disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0"
               >
                 {draftingAi ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -478,7 +478,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Tiêu đề thông báo
             </label>
             <input
@@ -487,18 +487,18 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ví dụ: Lịch tổng vệ sinh ngõ phố đón Tết Nguyên đán..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Danh mục / Mức độ ưu tiên
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as AnnouncementCategory)}
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -509,7 +509,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Nội dung thông báo
             </label>
             <textarea
@@ -518,15 +518,15 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Nhập đầy đủ thời gian, địa điểm và lưu ý cho các hộ dân..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Đính kèm tệp PDF / Word / Hình ảnh (nếu có)
             </label>
-            <label className="flex items-center justify-center gap-2 p-4 rounded-xl border border-dashed border-stone-300 dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] hover:border-[#B91C1C] cursor-pointer text-sm text-stone-600 dark:text-stone-300">
+            <label className="flex items-center justify-center gap-2 p-4 rounded-xl border border-dashed border-stone-300 dark:border-slate-700/80 bg-[#F8F7F4] dark:bg-[#0D121C] hover:border-[#B91C1C] dark:hover:border-amber-500/50 cursor-pointer text-sm text-stone-600 dark:text-slate-300">
               {processingFile ? (
                 <Loader2 className="w-4 h-4 text-[#B91C1C] animate-spin" />
               ) : (
@@ -554,7 +554,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                   setAttachmentUrl(undefined);
                   setAttachmentKb(0);
                 }}
-                className="mt-1.5 text-xs text-rose-600 hover:underline cursor-pointer"
+                className="mt-1.5 text-xs text-rose-600 dark:text-red-400 hover:underline cursor-pointer"
               >
                 Gỡ bỏ tệp đính kèm
               </button>
@@ -565,14 +565,14 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
             <button
               type="button"
               onClick={() => setEditorOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={saving || processingFile}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] dark:shadow-lg dark:shadow-red-950/50 text-white disabled:opacity-60 cursor-pointer"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {editingItem ? 'Lưu thay đổi' : 'Đăng thông báo'}

@@ -133,39 +133,39 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Chart 1: Fee Collection Progress Column Chart */}
-      <div className="lg:col-span-7 rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+      <div className="lg:col-span-7 rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 p-5 sm:p-6 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40 flex flex-col justify-between">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
           <div>
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-[#B91C1C] dark:text-amber-400" />
-              <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+              <h3 className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC]">
                 Tiến độ thu phí & Quỹ đóng góp theo đợt
               </h3>
             </div>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+            <p className="text-xs text-stone-500 dark:text-[#94A3B8] mt-0.5">
               So sánh số tiền thực thu đã xác nhận và phần còn phải thu
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-stone-600 dark:text-stone-400">
+          <div className="flex items-center gap-4 text-xs text-stone-600 dark:text-[#94A3B8]">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-[#B91C1C] dark:bg-red-500" />
               Đã thu
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-xs bg-stone-200 dark:bg-[#2E2826]" />
+              <span className="w-2.5 h-2.5 rounded-xs bg-stone-200 dark:bg-[#1E293B]" />
               Chưa thu
             </span>
           </div>
         </div>
 
         {campaignBars.length === 0 ? (
-          <div className="h-56 rounded-xl border border-dashed border-[#E7E5E4] dark:border-[#2E2826] flex flex-col items-center justify-center text-center p-6">
-            <BarChart3 className="w-8 h-8 text-stone-300 dark:text-stone-700 mb-2" />
-            <p className="text-sm font-medium text-stone-600 dark:text-stone-300">
+          <div className="h-56 rounded-xl border border-dashed border-[#E7E5E4] dark:border-slate-800/90 flex flex-col items-center justify-center text-center p-6">
+            <BarChart3 className="w-8 h-8 text-stone-300 dark:text-slate-700 mb-2" />
+            <p className="text-sm font-medium text-stone-600 dark:text-slate-300">
               Chưa có dữ liệu đợt thu phí
             </p>
-            <p className="text-xs text-stone-400 dark:text-stone-500 mt-1">
+            <p className="text-xs text-stone-400 dark:text-[#64748B] mt-1">
               Biểu đồ tiến độ thu phí sẽ tự động cập nhật khi có khoản thu được phát hành.
             </p>
           </div>
@@ -173,15 +173,15 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
           <div className="relative">
             {/* Hover tooltip */}
             {hoveredBarIdx !== null && campaignBars[hoveredBarIdx] && (
-              <div className="mb-3 px-3.5 py-2.5 rounded-xl bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span className="font-semibold text-stone-900 dark:text-stone-100 truncate max-w-[220px]">
+              <div className="mb-3 px-3.5 py-2.5 rounded-xl bg-[#F8F7F4] dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="font-semibold text-stone-900 dark:text-[#F8FAFC] truncate max-w-[220px]">
                   {campaignBars[hoveredBarIdx].title}
                 </span>
                 <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums">
                   <span className="text-[#B91C1C] dark:text-amber-400 font-semibold">
                     Đã thu: {formatVND(campaignBars[hoveredBarIdx].collected)}
                   </span>
-                  <span className="text-stone-500 dark:text-stone-400">
+                  <span className="text-stone-500 dark:text-[#94A3B8]">
                     Còn lại: {formatVND(campaignBars[hoveredBarIdx].uncollected)}
                   </span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -211,14 +211,14 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                           x2="548"
                           y2={y}
                           stroke="currentColor"
-                          className="text-stone-200/80 dark:text-[#2E2826]"
+                          className="text-stone-200/80 dark:text-[#1E293B]"
                           strokeDasharray={step === 0 ? undefined : '3 3'}
                         />
                         <text
                           x="42"
                           y={y + 3}
                           textAnchor="end"
-                          className="fill-stone-400 dark:fill-stone-500 text-[10px] font-mono tabular-nums"
+                          className="fill-stone-400 dark:fill-[#64748B] text-[10px] font-mono tabular-nums"
                         >
                           {labelVal > 0 ? `${labelVal}k` : '0'}
                         </text>
@@ -258,7 +258,7 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                             width={slotWidth * 0.84}
                             height={158}
                             rx="8"
-                            className="fill-stone-100/80 dark:fill-[#2E2826]/50"
+                            className="fill-stone-100/80 dark:fill-[#1E293B]/60"
                           />
                         )}
                         {/* Collected Bar */}
@@ -283,15 +283,15 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                           rx="4"
                           className={`transition-all duration-200 ${
                             isHovered
-                              ? 'fill-stone-300 dark:fill-stone-600'
-                              : 'fill-stone-200 dark:fill-[#2E2826]'
+                              ? 'fill-stone-300 dark:fill-slate-600'
+                              : 'fill-stone-200 dark:fill-[#1E293B]'
                           }`}
                         />
                         <text
                           x={centerX}
                           y={192}
                           textAnchor="middle"
-                          className="fill-stone-500 dark:fill-stone-400 text-[10px]"
+                          className="fill-stone-500 dark:fill-[#94A3B8] text-[10px]"
                         >
                           {bar.shortTitle}
                         </text>
@@ -305,23 +305,23 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
       </div>
 
       {/* Chart 2: Residency & VNeID Donut Chart */}
-      <div className="lg:col-span-5 rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+      <div className="lg:col-span-5 rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 p-5 sm:p-6 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40 flex flex-col justify-between">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <PieChart className="w-4 h-4 text-[#D97706] dark:text-amber-400" />
-            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC]">
               Cơ cấu dân cư & VNeID
             </h3>
           </div>
 
-          <div className="inline-flex p-0.5 rounded-lg bg-stone-100 dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826]">
+          <div className="inline-flex p-0.5 rounded-lg bg-stone-100 dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-800/80">
             <button
               type="button"
               onClick={() => setDonutMode('residency')}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 donutMode === 'residency'
-                  ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                  ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs'
+                  : 'text-stone-500 dark:text-[#94A3B8] hover:text-stone-900 dark:hover:text-[#F8FAFC]'
               }`}
             >
               Cư trú
@@ -331,8 +331,8 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
               onClick={() => setDonutMode('vneid')}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 donutMode === 'vneid'
-                  ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                  ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs'
+                  : 'text-stone-500 dark:text-[#94A3B8] hover:text-stone-900 dark:hover:text-[#F8FAFC]'
               }`}
             >
               VNeID
@@ -349,7 +349,7 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                 r="56"
                 fill="none"
                 strokeWidth="18"
-                className="stroke-stone-100 dark:stroke-[#2E2826]"
+                className="stroke-stone-100 dark:stroke-[#1E293B]"
               />
               {totalMembers > 0 &&
                 donutSegments.map((seg, idx) => (
@@ -373,12 +373,12 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                 ))}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-              <span className="text-2xl font-bold font-mono text-stone-900 dark:text-stone-100 tabular-nums">
+              <span className="text-2xl font-bold font-mono text-stone-900 dark:text-[#F8FAFC] tabular-nums">
                 {hoveredSliceIdx !== null && donutSegments[hoveredSliceIdx]
                   ? donutSegments[hoveredSliceIdx].value
                   : totalMembers}
               </span>
-              <span className="text-[11px] text-stone-500 dark:text-stone-400">
+              <span className="text-[11px] text-stone-500 dark:text-[#94A3B8]">
                 {hoveredSliceIdx !== null && donutSegments[hoveredSliceIdx]
                   ? `${donutSegments[hoveredSliceIdx].pct}%`
                   : 'Nhân khẩu'}
@@ -397,21 +397,21 @@ export const AdminAnalyticsCharts: React.FC<AdminAnalyticsChartsProps> = ({
                 }
                 className={`flex items-center justify-between gap-2 px-3 py-2 min-h-[42px] rounded-xl border transition-colors cursor-pointer ${
                   hoveredSliceIdx === idx
-                    ? 'bg-[#F8F7F4] dark:bg-[#141211] border-[#E7E5E4] dark:border-[#2E2826]'
-                    : 'border-transparent hover:bg-[#F8F7F4]/70 dark:hover:bg-[#141211]/60'
+                    ? 'bg-[#F8F7F4] dark:bg-[#0D121C] border-[#E7E5E4] dark:border-slate-800/80'
+                    : 'border-transparent hover:bg-[#F8F7F4]/70 dark:hover:bg-[#0D121C]/70'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${seg.dotClass}`} />
-                  <span className="text-xs font-medium text-stone-700 dark:text-stone-300 truncate">
+                  <span className="text-xs font-medium text-stone-700 dark:text-slate-300 truncate">
                     {seg.label}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 font-mono text-xs tabular-nums shrink-0">
-                  <span className="font-semibold text-stone-900 dark:text-stone-100">
+                  <span className="font-semibold text-stone-900 dark:text-[#F8FAFC]">
                     {seg.value}
                   </span>
-                  <span className="text-stone-400 dark:text-stone-500 w-9 text-right">
+                  <span className="text-stone-400 dark:text-[#64748B] w-9 text-right">
                     {seg.pct}%
                   </span>
                 </div>

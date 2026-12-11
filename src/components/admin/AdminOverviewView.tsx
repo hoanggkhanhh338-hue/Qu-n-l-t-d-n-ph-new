@@ -331,8 +331,8 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       icon: Siren,
       tone:
         stats.activeEmergencyCount > 0
-          ? 'border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 text-[#DC2626] dark:text-rose-400'
-          : 'border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917]',
+          ? 'border-rose-300 dark:border-red-500/40 bg-rose-50/70 dark:bg-red-500/15 text-[#DC2626] dark:text-red-400 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-lg dark:shadow-black/30'
+          : 'border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40',
     },
     {
       id: 'approvals',
@@ -340,7 +340,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       desc: 'Đối chiếu hộ khẩu & kích hoạt tài khoản mới',
       count: pendingUsersCount,
       icon: UserCheck,
-      tone: 'border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917]',
+      tone: 'border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40',
     },
     {
       id: 'services',
@@ -348,7 +348,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       desc: 'Tiếp nhận xác nhận cư trú, tạm trú & trả kết quả',
       count: stats.pendingServiceCount,
       icon: FileBadge2,
-      tone: 'border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917]',
+      tone: 'border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40',
     },
     {
       id: 'fees',
@@ -356,7 +356,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       desc: 'Kiểm tra ảnh chuyển khoản từ các hộ gia đình',
       count: stats.pendingTxCount,
       icon: Wallet,
-      tone: 'border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917]',
+      tone: 'border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40',
     },
     {
       id: 'feedbacks',
@@ -364,7 +364,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       desc: 'Phân loại và cập nhật kết quả xử lý',
       count: stats.pendingFeedbackCount,
       icon: MessageSquareText,
-      tone: 'border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917]',
+      tone: 'border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40',
     },
     {
       id: 'residents',
@@ -372,7 +372,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       desc: 'Tra cứu nhanh hộ dân, thêm mới hoặc cập nhật VNeID',
       count: stats.totalHouseholds,
       icon: Users,
-      tone: 'border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917]',
+      tone: 'border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40',
     },
   ];
 
@@ -381,10 +381,10 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       {/* Header + Export Reports Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-[#F8FAFC]">
             Tổng quan & Thống kê Điều hành
           </h2>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#94A3B8]">
             Bức tranh toàn cảnh dân cư, định danh VNeID, tiến độ thu quỹ và các hạng mục cần xử lý tại Tổ dân phố 5 - Phường Thiên Hương.
           </p>
         </div>
@@ -394,7 +394,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
             type="button"
             onClick={handleGenerateAiReport}
             disabled={generatingReport}
-            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#B91C1C] to-[#D97706] hover:from-[#991B1B] hover:to-[#B45309] text-white shadow-sm shadow-red-900/15 transition-all disabled:opacity-60 cursor-pointer whitespace-nowrap"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#B91C1C] to-[#D97706] hover:from-[#991B1B] hover:to-[#B45309] dark:from-[#DC2626] dark:to-[#D97706] dark:hover:from-[#EF4444] dark:hover:to-[#F59E0B] text-white shadow-sm dark:shadow-lg dark:shadow-red-950/40 transition-all disabled:opacity-60 cursor-pointer whitespace-nowrap"
           >
             {generatingReport ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -406,7 +406,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           <button
             type="button"
             onClick={handleExportResidentsCsv}
-            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] hover:bg-[#F8F7F4] dark:hover:bg-[#141211] text-stone-700 dark:text-stone-200 transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-[#E7E5E4] dark:border-slate-700/80 bg-white dark:bg-[#131926] hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 text-stone-700 dark:text-[#F8FAFC] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Download className="w-4 h-4 text-[#B91C1C] dark:text-amber-400 shrink-0" />
             Xuất CSV Nhân khẩu
@@ -414,7 +414,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           <button
             type="button"
             onClick={handleExportFeesCsv}
-            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] hover:bg-[#F8F7F4] dark:hover:bg-[#141211] text-stone-700 dark:text-stone-200 transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-[#E7E5E4] dark:border-slate-700/80 bg-white dark:bg-[#131926] hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 text-stone-700 dark:text-[#F8FAFC] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Download className="w-4 h-4 text-[#0D9488] dark:text-teal-400 shrink-0" />
             Xuất CSV Thu phí
@@ -423,22 +423,22 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       </div>
 
       {/* Civic Welcome & Real-Time Operational Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#FEF9C3] via-[#FFFBEB] to-[#FEF3C7] dark:from-[#292011] dark:via-[#211A0E] dark:to-[#292011] border border-[#FDE68A] dark:border-amber-800/60 px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+      <div className="rounded-2xl bg-gradient-to-r from-[#FEF9C3] via-[#FFFBEB] to-[#FEF3C7] dark:from-[#1A0D10] dark:via-[#131926] dark:to-[#1F1810] border border-[#FDE68A] dark:border-amber-500/30 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 min-w-0">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#B91C1C] text-white shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#B91C1C] dark:bg-[#DC2626] text-white shrink-0">
             Cổng dịch vụ công số
           </span>
-          <p className="text-xs sm:text-sm font-medium text-stone-800 dark:text-amber-100">
+          <p className="text-xs sm:text-sm font-medium text-stone-800 dark:text-slate-200">
             Ban điều hành Tổ dân phố 5 · Quản lý{' '}
-            <strong className="font-mono tabular-nums text-[#991B1B] dark:text-amber-300">
+            <strong className="font-mono tabular-nums text-[#991B1B] dark:text-amber-400">
               {stats.totalHouseholds}
             </strong>{' '}
             hộ gia đình,{' '}
-            <strong className="font-mono tabular-nums text-[#991B1B] dark:text-amber-300">
+            <strong className="font-mono tabular-nums text-[#991B1B] dark:text-amber-400">
               {stats.totalMembers}
             </strong>{' '}
             nhân khẩu và{' '}
-            <strong className="font-mono tabular-nums text-[#B91C1C] dark:text-amber-300">
+            <strong className="font-mono tabular-nums text-[#B91C1C] dark:text-amber-400">
               {pendingUsersCount +
                 stats.pendingServiceCount +
                 stats.pendingTxCount +
@@ -450,7 +450,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('announcements')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#991B1B] dark:text-amber-300 hover:underline shrink-0 cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#991B1B] dark:text-amber-400 hover:underline shrink-0 cursor-pointer self-start sm:self-auto"
         >
           Phát thông báo toàn tổ
           <ArrowRight className="w-3.5 h-3.5" />
@@ -459,52 +459,52 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
 
       {/* 4 Executive KPI Cards */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-3.5 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5 sm:gap-3">
+        <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 p-3.5 sm:p-5 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40 flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400 leading-snug">
+              <p className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-[#94A3B8] leading-snug">
                 Tổng hộ gia đình
               </p>
-              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold font-mono text-stone-900 dark:text-stone-100 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold font-mono text-stone-900 dark:text-[#F8FAFC] tabular-nums">
                 {stats.totalHouseholds}
               </p>
             </div>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-transparent dark:border-blue-500/30 flex items-center justify-center shrink-0">
               <Home className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-stone-500 dark:text-[#94A3B8] tabular-nums">
               <span className="truncate">Thường trú {stats.hhPermanent}</span>
-              <span className="font-mono font-semibold text-stone-700 dark:text-stone-300 shrink-0">
+              <span className="font-mono font-semibold text-stone-700 dark:text-slate-300 shrink-0">
                 {stats.hhPermPct}%
               </span>
             </div>
-            <div className="h-1.5 rounded-full bg-stone-100 dark:bg-[#2E2826] overflow-hidden">
+            <div className="h-1.5 rounded-full bg-stone-100 dark:bg-[#1E293B] overflow-hidden">
               <div
-                className="h-full rounded-full bg-blue-600 transition-all"
+                className="h-full rounded-full bg-blue-600 dark:bg-blue-500 transition-all"
                 style={{ width: `${stats.hhPermPct}%` }}
               />
             </div>
           </div>
         </div>
 
-        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-3.5 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5 sm:gap-3">
+        <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 p-3.5 sm:p-5 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40 flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400 leading-snug">
+              <p className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-[#94A3B8] leading-snug">
                 Nhân khẩu & VNeID
               </p>
-              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold font-mono text-stone-900 dark:text-stone-100 tabular-nums">
+              <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold font-mono text-stone-900 dark:text-[#F8FAFC] tabular-nums">
                 {stats.totalMembers}
               </p>
             </div>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-transparent dark:border-emerald-500/30 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-stone-500 dark:text-[#94A3B8] tabular-nums">
               <span className="truncate">
                 Mức 2 ({stats.vneidLv2}/{stats.totalMembers})
               </span>
@@ -512,7 +512,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                 {stats.vneidRate}%
               </span>
             </div>
-            <div className="h-1.5 rounded-full bg-stone-100 dark:bg-[#2E2826] overflow-hidden">
+            <div className="h-1.5 rounded-full bg-stone-100 dark:bg-[#1E293B] overflow-hidden">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all"
                 style={{ width: `${stats.vneidRate}%` }}
@@ -521,22 +521,22 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-3.5 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5 sm:gap-3">
+        <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 p-3.5 sm:p-5 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40 flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400 leading-snug">
+              <p className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-[#94A3B8] leading-snug">
                 Thực thu đã xác nhận
               </p>
-              <p className="mt-1 sm:mt-1.5 text-base sm:text-2xl font-bold font-mono text-stone-900 dark:text-stone-100 tabular-nums truncate">
+              <p className="mt-1 sm:mt-1.5 text-base sm:text-2xl font-bold font-mono text-stone-900 dark:text-[#F8FAFC] tabular-nums truncate">
                 {formatVND(stats.totalCollectedVnd)}
               </p>
             </div>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-[#D97706] dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-[#D97706] dark:text-amber-400 border border-transparent dark:border-amber-500/30 flex items-center justify-center shrink-0">
               <Wallet className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+            <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-stone-500 dark:text-[#94A3B8] tabular-nums">
               <span className="truncate">
                 ({stats.totalPaidTx}/{stats.totalExpectedTx} lượt)
               </span>
@@ -544,19 +544,19 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                 {stats.feeCompletionRate}%
               </span>
             </div>
-            <div className="h-1.5 rounded-full bg-stone-100 dark:bg-[#2E2826] overflow-hidden">
+            <div className="h-1.5 rounded-full bg-stone-100 dark:bg-[#1E293B] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#D97706] transition-all"
+                className="h-full rounded-full bg-[#D97706] dark:bg-amber-500 transition-all"
                 style={{ width: `${stats.feeCompletionRate}%` }}
               />
             </div>
           </div>
         </div>
 
-        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-3.5 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5 sm:gap-3">
+        <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 p-3.5 sm:p-5 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:shadow-xl dark:shadow-black/40 flex flex-col justify-between gap-2.5 sm:gap-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400 leading-snug">
+              <p className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-[#94A3B8] leading-snug">
                 Việc cần xử lý
               </p>
               <p className="mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold font-mono text-[#B91C1C] dark:text-amber-400 tabular-nums">
@@ -566,11 +566,11 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                   stats.pendingFeedbackCount}
               </p>
             </div>
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-50 dark:bg-red-950/60 text-[#B91C1C] dark:text-rose-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-50 dark:bg-red-500/15 text-[#B91C1C] dark:text-red-400 border border-transparent dark:border-red-500/30 flex items-center justify-center shrink-0">
               <FileBadge2 className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
           </div>
-          <p className="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 tabular-nums pt-1 border-t border-stone-100 dark:border-[#2E2826] truncate">
+          <p className="text-[11px] sm:text-xs text-stone-500 dark:text-[#94A3B8] tabular-nums pt-1 border-t border-stone-100 dark:border-slate-800/80 truncate">
             TK {pendingUsersCount} · HC {stats.pendingServiceCount} · QR{' '}
             {stats.pendingTxCount} · PA {stats.pendingFeedbackCount}
           </p>
@@ -587,7 +587,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
 
       {/* Quick Action Cards */}
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+        <h3 className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC]">
           Trung tâm điều phối tác vụ nhanh
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -601,23 +601,23 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                 className={`group rounded-[14px] border p-4 shadow-sm text-left flex items-center justify-between gap-3 hover:border-[#B91C1C]/50 dark:hover:border-amber-500/40 transition-all cursor-pointer ${item.tone}`}
               >
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-stone-100 dark:bg-[#141211] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-stone-100 dark:bg-[#0D121C] border border-transparent dark:border-slate-800/80 flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">
+                    <p className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC] truncate">
                       {item.title}
                     </p>
-                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-1">
+                    <p className="text-xs text-stone-500 dark:text-[#94A3B8] mt-0.5 line-clamp-1">
                       {item.desc}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold tabular-nums bg-stone-100 dark:bg-[#141211] text-stone-800 dark:text-stone-200">
+                  <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold tabular-nums bg-stone-100 dark:bg-[#0D121C] border border-transparent dark:border-slate-800/80 text-stone-800 dark:text-slate-200">
                     {item.count}
                   </span>
-                  <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-[#B91C1C] dark:group-hover:text-amber-400 transition-colors" />
+                  <ArrowRight className="w-4 h-4 text-stone-400 dark:text-[#64748B] group-hover:text-[#B91C1C] dark:group-hover:text-amber-400 transition-colors" />
                 </div>
               </button>
             );
@@ -636,14 +636,14 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
         <div className="space-y-4">
           {generatingReport ? (
             <div className="py-12 flex flex-col items-center justify-center text-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#B91C1C]/15 to-[#D97706]/15 border border-amber-200 dark:border-amber-800 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#B91C1C]/15 to-[#D97706]/15 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center">
                 <Loader2 className="w-6 h-6 text-[#B91C1C] dark:text-amber-400 animate-spin" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                <p className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC]">
                   Trợ lý AI đang tổng hợp số liệu và biên tập báo cáo...
                 </p>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+                <p className="text-xs text-stone-500 dark:text-[#94A3B8] mt-1">
                   Đang phân tích {stats.totalHouseholds} hộ, {stats.totalMembers} nhân khẩu, {campaigns.length} đợt thu và {feedbacks.length} kiến nghị.
                 </p>
               </div>
@@ -651,7 +651,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-[#B45309] border border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-[#B45309] border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30">
                   <Sparkles className="w-3.5 h-3.5" />
                   {reportSource === 'gemini'
                     ? 'Biên tập bởi Gemini AI'
@@ -660,7 +660,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                 <button
                   type="button"
                   onClick={handleGenerateAiReport}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-[#B91C1C] dark:hover:text-amber-400 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-slate-300 hover:text-[#B91C1C] dark:hover:text-amber-400 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Tổng hợp lại
@@ -671,21 +671,21 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                 rows={15}
                 value={reportText}
                 onChange={(e) => setReportText(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] text-sm text-stone-800 dark:text-stone-200 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                className="w-full px-4 py-3 rounded-xl bg-[#F8F7F4] dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-700/80 text-sm text-stone-800 dark:text-[#F8FAFC] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
               />
 
-              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E7E5E4] dark:border-[#2E2826]">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#E7E5E4] dark:border-slate-800/80">
                 <button
                   type="button"
                   onClick={() => setReportModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 cursor-pointer"
                 >
                   Đóng
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyReport}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] hover:bg-[#F8F7F4] dark:hover:bg-[#141211] text-stone-700 dark:text-stone-200 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-[#E7E5E4] dark:border-slate-700/80 bg-white dark:bg-[#131926] hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 text-stone-700 dark:text-[#F8FAFC] cursor-pointer"
                 >
                   {copiedReport ? (
                     <Check className="w-4 h-4 text-[#10B981]" />
@@ -698,7 +698,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
                   <button
                     type="button"
                     onClick={handlePublishReport}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-sm cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white shadow-sm dark:shadow-lg dark:shadow-red-950/50 cursor-pointer"
                   >
                     <Megaphone className="w-4 h-4" />
                     Đăng thành thông báo

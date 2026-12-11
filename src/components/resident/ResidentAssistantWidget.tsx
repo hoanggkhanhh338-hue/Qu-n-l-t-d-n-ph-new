@@ -202,24 +202,24 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
       {isOpen && (
         <>
           <div
-            className="sm:hidden fixed inset-0 z-40 bg-stone-950/60 backdrop-blur-[2px]"
+            className="sm:hidden fixed inset-0 z-40 bg-stone-950/60 dark:bg-[#05080F]/75 backdrop-blur-[2px]"
             onClick={() => setIsOpen(false)}
           />
           <section
             aria-label="Trợ lý số TDP 5"
-            className="animate-sheet-up sm:animate-modal-in fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-full sm:w-[400px] h-[85dvh] sm:h-[530px] sm:max-h-[calc(100vh-7rem)] flex flex-col rounded-t-2xl sm:rounded-2xl border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] shadow-2xl ring-1 ring-stone-900/5 dark:ring-white/5 overflow-hidden pb-safe sm:pb-0"
+            className="animate-sheet-up sm:animate-modal-in fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-full sm:w-[400px] h-[85dvh] sm:h-[530px] sm:max-h-[calc(100vh-7rem)] flex flex-col rounded-t-2xl sm:rounded-2xl border border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] shadow-2xl dark:shadow-black/60 ring-1 ring-stone-900/5 dark:ring-white/10 overflow-hidden pb-safe sm:pb-0"
           >
-            <div className="sm:hidden flex justify-center pt-2 pb-1 bg-gradient-to-r from-[#7F1D1D] to-[#991B1B] shrink-0">
+            <div className="sm:hidden flex justify-center pt-2 pb-1 bg-gradient-to-r from-[#7F1D1D] to-[#991B1B] dark:from-[#1A0D10] dark:to-[#111622] shrink-0">
               <span className="w-10 h-1 rounded-full bg-white/30" aria-hidden="true" />
             </div>
             {/* Header */}
-            <div className="px-4 py-3 bg-gradient-to-r from-[#7F1D1D] to-[#991B1B] text-white flex items-center justify-between gap-2 shrink-0 border-b border-amber-400/20">
+            <div className="px-4 py-3 bg-gradient-to-r from-[#7F1D1D] to-[#991B1B] dark:from-[#1A0D10] dark:to-[#111622] text-white flex items-center justify-between gap-2 shrink-0 border-b border-amber-400/20 dark:border-white/10">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D97706] to-[#F59E0B] flex items-center justify-center shrink-0 shadow-xs">
                   <Bot className="w-4 h-4 text-white" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold leading-tight truncate">
+                  <h2 className="text-sm font-semibold leading-tight truncate text-white dark:text-[#F8FAFC]">
                     Trợ lý số TDP 5
                   </h2>
                   <p className="text-[11px] text-amber-200/85 truncate">
@@ -251,14 +251,14 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
             </div>
 
           {/* Mode Switch: Hỏi đáp AI vs Cẩm nang ngoại tuyến */}
-          <div className="px-3 py-2 bg-[#F8F7F4] dark:bg-[#141211] border-b border-[#E7E5E4] dark:border-[#2E2826] grid grid-cols-2 gap-1.5 shrink-0">
+          <div className="px-3 py-2 bg-[#F8F7F4] dark:bg-[#0D121C] border-b border-[#E7E5E4] dark:border-slate-800/80 grid grid-cols-2 gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setPanelMode('chat')}
               className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 panelMode === 'chat'
-                  ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs border border-[#E7E5E4] dark:border-[#2E2826]'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                  ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs border border-[#E7E5E4] dark:border-slate-700/80'
+                  : 'text-stone-500 dark:text-[#94A3B8] hover:text-stone-800 dark:hover:text-[#F8FAFC]'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-[#B91C1C] dark:text-amber-400" />
@@ -269,18 +269,18 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
               onClick={() => setPanelMode('handbook')}
               className={`inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 panelMode === 'handbook'
-                  ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs border border-[#E7E5E4] dark:border-[#2E2826]'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                  ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs border border-[#E7E5E4] dark:border-slate-700/80'
+                  : 'text-stone-500 dark:text-[#94A3B8] hover:text-stone-800 dark:hover:text-[#F8FAFC]'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5 text-emerald-500" />
+              <BookOpen className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
               Cẩm nang nghiệp vụ
             </button>
           </div>
 
           {panelMode === 'handbook' ? (
-            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F8F7F4]/70 dark:bg-[#141211]/70">
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 mb-1">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F8F7F4]/70 dark:bg-[#0B0F17]/70">
+              <p className="text-[11px] text-stone-500 dark:text-[#94A3B8] mb-1">
                 Hướng dẫn quy trình thao tác chuẩn tại Tổ dân phố 5 (xem ngoại tuyến mọi lúc):
               </p>
               {HANDBOOK_TOPICS.map((topic) => {
@@ -288,24 +288,24 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
                 return (
                   <div
                     key={topic.id}
-                    className="rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] overflow-hidden"
+                    className="rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 overflow-hidden"
                   >
                     <button
                       type="button"
                       onClick={() =>
                         setExpandedTopic(isExpanded ? '' : topic.id)
                       }
-                      className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left text-xs font-semibold text-stone-900 dark:text-stone-100 hover:bg-[#F8F7F4] dark:hover:bg-[#141211] cursor-pointer"
+                      className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left text-xs font-semibold text-stone-900 dark:text-[#F8FAFC] hover:bg-[#F8F7F4] dark:hover:bg-slate-800/60 cursor-pointer"
                     >
                       <span>{topic.title}</span>
                       <ChevronRight
-                        className={`w-4 h-4 text-stone-400 transition-transform ${
+                        className={`w-4 h-4 text-stone-400 dark:text-[#64748B] transition-transform ${
                           isExpanded ? 'rotate-90' : ''
                         }`}
                       />
                     </button>
                     {isExpanded && (
-                      <div className="px-3.5 pb-3 pt-1 border-t border-stone-100 dark:border-[#2E2826] space-y-1.5 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                      <div className="px-3.5 pb-3 pt-1 border-t border-stone-100 dark:border-slate-800/80 space-y-1.5 text-xs text-stone-600 dark:text-slate-300 leading-relaxed">
                         {topic.steps.map((step, i) => (
                           <p key={i}>{step}</p>
                         ))}
@@ -318,21 +318,21 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
           ) : (
             <>
               {/* Chat Messages */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8F7F4]/70 dark:bg-[#141211]/60">
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8F7F4]/70 dark:bg-[#0B0F17]/70">
                 {messages.length === 0 ? (
                   <div className="space-y-3">
-                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-xs">
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 shadow-xs">
                       <div className="flex items-center gap-2 text-[#B91C1C] dark:text-amber-400 text-xs font-semibold mb-1.5">
                         <Sparkles className="w-3.5 h-3.5" />
                         Xin chào {user.fullName}
                       </div>
-                      <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                      <p className="text-xs text-stone-600 dark:text-slate-300 leading-relaxed">
                         Tôi là Trợ lý số của Tổ dân phố 5 - Phường Thiên Hương. Hãy đặt câu hỏi về thanh toán VietQR, phản ánh kiến nghị hoặc thủ tục cư trú.
                       </p>
                     </div>
 
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400 px-0.5">
+                      <p className="text-[11px] font-medium text-stone-500 dark:text-[#94A3B8] px-0.5">
                         Câu hỏi gợi ý
                       </p>
                       {QUICK_PROMPTS.map((prompt) => (
@@ -340,7 +340,7 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
                           key={prompt}
                           type="button"
                           onClick={() => void sendMessage(prompt)}
-                          className="w-full text-left px-3 py-2 rounded-xl bg-white dark:bg-[#1C1917] hover:bg-red-50/70 dark:hover:bg-red-950/30 border border-[#E7E5E4] dark:border-[#2E2826] hover:border-[#B91C1C]/50 dark:hover:border-amber-500/40 text-xs text-stone-700 dark:text-stone-200 transition-colors cursor-pointer"
+                          className="w-full text-left px-3 py-2 rounded-xl bg-white dark:bg-[#131926] hover:bg-red-50/70 dark:hover:bg-slate-800/80 border border-[#E7E5E4] dark:border-slate-800/90 hover:border-[#B91C1C]/50 dark:hover:border-amber-500/40 text-xs text-stone-700 dark:text-slate-200 transition-colors cursor-pointer"
                         >
                           {prompt}
                         </button>
@@ -356,7 +356,7 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
                       }`}
                     >
                       {msg.isError ? (
-                        <div className="max-w-[90%] space-y-2 px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70 text-xs text-rose-700 dark:text-rose-300 leading-relaxed">
+                        <div className="max-w-[90%] space-y-2 px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-red-500/10 border border-rose-200 dark:border-red-500/30 text-xs text-rose-700 dark:text-red-300 leading-relaxed">
                           <div className="flex items-start gap-2">
                             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                             <span>{msg.content}</span>
@@ -364,7 +364,7 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
                           <button
                             type="button"
                             onClick={() => setPanelMode('handbook')}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#1C1917] border border-rose-200 dark:border-rose-800 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100/60 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#131926] border border-rose-200 dark:border-red-500/30 text-[11px] font-semibold text-rose-700 dark:text-red-300 hover:bg-rose-100/60 dark:hover:bg-red-500/20 cursor-pointer"
                           >
                             <BookOpen className="w-3 h-3" />
                             Mở Cẩm nang hướng dẫn ngoại tuyến
@@ -374,8 +374,8 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
                         <div
                           className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words ${
                             msg.role === 'user'
-                              ? 'bg-[#B91C1C] text-white rounded-br-sm'
-                              : 'bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-stone-800 dark:text-stone-200 rounded-bl-sm shadow-xs'
+                              ? 'bg-[#B91C1C] dark:bg-[#DC2626] text-white rounded-br-sm'
+                              : 'bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 text-stone-800 dark:text-slate-200 rounded-bl-sm shadow-xs'
                           }`}
                         >
                           {msg.content}
@@ -387,7 +387,7 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
 
                 {loading && (
                   <div className="flex justify-start">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-xs text-stone-500 dark:text-stone-400">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 text-xs text-stone-500 dark:text-[#94A3B8]">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B91C1C] dark:text-amber-400" />
                       Đang soạn hướng dẫn...
                     </div>
@@ -400,7 +400,7 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
               {/* Input */}
               <form
                 onSubmit={handleSubmit}
-                className="p-3 border-t border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] flex items-center gap-2 shrink-0"
+                className="p-3 border-t border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] flex items-center gap-2 shrink-0"
               >
                 <input
                   ref={inputRef}
@@ -409,13 +409,13 @@ export const ResidentAssistantWidget: React.FC<ResidentAssistantWidgetProps> = (
                   onChange={(e) => setInput(e.target.value)}
                   disabled={loading}
                   placeholder="Nhập câu hỏi của bạn..."
-                  className="flex-1 min-w-0 px-3.5 py-2.5 sm:py-2 rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-sm sm:text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30 focus:border-[#B91C1C] disabled:opacity-60"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 sm:py-2 rounded-xl border border-[#E7E5E4] dark:border-slate-700/80 bg-[#F8F7F4] dark:bg-[#0D121C] text-sm sm:text-xs text-stone-900 dark:text-[#F8FAFC] placeholder:text-stone-400 dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30 focus:border-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20 disabled:opacity-60"
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
                   aria-label="Gửi câu hỏi"
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
                 >
                   <Send className="w-4 h-4" />
                 </button>

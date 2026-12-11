@@ -191,10 +191,10 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-[#F8FAFC]">
             Phản ánh & Kiến nghị
           </h2>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#94A3B8]">
             Gửi kiến nghị về vệ sinh, an ninh, hạ tầng và theo dõi tiến độ xử lý từng bước từ Ban điều hành.
           </p>
         </div>
@@ -202,7 +202,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white shadow-xs dark:shadow-lg dark:shadow-red-950/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <MessageSquarePlus className="w-4 h-4" />
           Gửi phản ánh mới
@@ -212,7 +212,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       {/* Filter & Search Bar */}
       {feedbacks.length > 0 && (
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-[#141211] border border-transparent dark:border-[#2E2826] overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-[#0D121C] border border-transparent dark:border-slate-800/90 overflow-x-auto">
             {(
               [
                 { id: 'all', label: `Tất cả (${feedbacks.length})` },
@@ -227,8 +227,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                 onClick={() => setStatusFilter(opt.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   statusFilter === opt.id
-                    ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                    ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs dark:border dark:border-slate-700/80'
+                    : 'text-stone-600 dark:text-[#94A3B8] hover:text-stone-900 dark:hover:text-[#F8FAFC]'
                 }`}
               >
                 {opt.label}
@@ -237,27 +237,27 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
           </div>
 
           <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-stone-400 dark:text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm phản ánh theo tiêu đề..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
         </div>
       )}
 
       {filteredFeedbacks.length === 0 ? (
-        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] ring-1 ring-stone-900/[0.03] dark:ring-white/[0.03] p-12 text-center space-y-3">
-          <MessageSquareText className="w-10 h-10 text-stone-400 mx-auto" />
-          <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+        <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 p-12 text-center space-y-3">
+          <MessageSquareText className="w-10 h-10 text-stone-400 dark:text-[#64748B] mx-auto" />
+          <h3 className="text-base font-semibold text-stone-900 dark:text-[#F8FAFC]">
             {feedbacks.length === 0
               ? 'Chưa có phản ánh nào được gửi'
               : 'Không tìm thấy phản ánh phù hợp'}
           </h3>
-          <p className="text-sm text-stone-500 dark:text-stone-400 max-w-md mx-auto">
+          <p className="text-sm text-stone-500 dark:text-[#94A3B8] max-w-md mx-auto">
             {feedbacks.length === 0
               ? 'Khi phát hiện sự cố hạ tầng hoặc cần kiến nghị với Tổ dân phố 5 - Phường Thiên Hương, hãy nhấn “Gửi phản ánh mới”.'
               : 'Thử điều chỉnh bộ lọc trạng thái hoặc từ khóa tìm kiếm.'}
@@ -266,7 +266,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white transition-colors cursor-pointer"
             >
               <MessageSquarePlus className="w-4 h-4" />
               Gửi phản ánh đầu tiên
@@ -285,25 +285,25 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             return (
               <article
                 key={fb.id}
-                className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] ring-1 ring-stone-900/[0.03] dark:ring-white/[0.03] p-5 sm:p-6 space-y-5"
+                className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 p-5 sm:p-6 space-y-5"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-[#94A3B8]">
                       <span className="font-semibold text-[#B91C1C] dark:text-amber-400">
                         {fb.category}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">Gửi lúc {formatDateTimeVN(fb.createdAt)}</span>
                     </div>
-                    <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100">
+                    <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-[#F8FAFC]">
                       {fb.title}
                     </h3>
                   </div>
                   <FeedbackStatusTag status={fb.status} />
                 </div>
 
-                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-stone-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
                   {fb.content}
                 </p>
 
@@ -313,7 +313,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setLightboxUrl(fb.attachmentUrl || null)}
-                        className="group inline-flex items-center gap-3 p-2.5 rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] hover:border-[#B91C1C]/60 dark:hover:border-amber-500/50 transition-colors cursor-pointer"
+                        className="group inline-flex items-center gap-3 p-2.5 rounded-xl border border-[#E7E5E4] dark:border-slate-800/80 bg-[#F8F7F4] dark:bg-[#0D121C] hover:border-[#B91C1C]/60 dark:hover:border-amber-500/50 transition-colors cursor-pointer"
                       >
                         <img
                           src={fb.attachmentUrl}
@@ -321,7 +321,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                           referrerPolicy="no-referrer"
                           className="w-16 h-12 object-cover rounded-lg"
                         />
-                        <span className="text-xs font-medium text-stone-700 dark:text-stone-300 flex items-center gap-1.5 pr-2">
+                        <span className="text-xs font-medium text-stone-700 dark:text-slate-300 flex items-center gap-1.5 pr-2">
                           <ImageIcon className="w-3.5 h-3.5 text-[#B91C1C] dark:text-amber-400" />
                           {fb.attachmentName || 'Xem ảnh đính kèm'}
                         </span>
@@ -330,7 +330,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                       <a
                         href={fb.attachmentUrl}
                         download={fb.attachmentName || 'tep_dinh_kem'}
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-stone-700 dark:text-stone-300 hover:border-[#B91C1C]/60 dark:hover:border-amber-500/50"
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-[#E7E5E4] dark:border-slate-800/80 bg-[#F8F7F4] dark:bg-[#0D121C] text-stone-700 dark:text-slate-300 hover:border-[#B91C1C]/60 dark:hover:border-amber-500/50"
                       >
                         <Paperclip className="w-3.5 h-3.5 text-[#B91C1C] dark:text-amber-400" />
                         {fb.attachmentName || 'Tải tệp đính kèm'}
@@ -354,8 +354,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                                 completed
                                   ? isResolved
                                     ? 'bg-emerald-500 text-white'
-                                    : 'bg-[#B91C1C] text-white'
-                                  : 'bg-stone-100 dark:bg-[#141211] text-stone-400 dark:text-stone-500 border border-[#E7E5E4] dark:border-[#2E2826]'
+                                    : 'bg-[#B91C1C] dark:bg-red-500 text-white'
+                                  : 'bg-stone-100 dark:bg-[#0D121C] text-stone-400 dark:text-[#64748B] border border-[#E7E5E4] dark:border-slate-700/80'
                               }`}
                             >
                               {completed ? (
@@ -370,8 +370,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                                   ? index < activeStepIdx
                                     ? isResolved
                                       ? 'bg-emerald-500'
-                                      : 'bg-[#B91C1C]'
-                                    : 'bg-stone-200 dark:bg-[#2E2826]'
+                                      : 'bg-[#B91C1C] dark:bg-red-500'
+                                    : 'bg-stone-200 dark:bg-[#1E293B]'
                                   : 'bg-transparent'
                               }`}
                             />
@@ -380,13 +380,13 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                             <p
                               className={`text-xs font-semibold ${
                                 completed
-                                  ? 'text-stone-900 dark:text-stone-100'
-                                  : 'text-stone-400 dark:text-stone-500'
+                                  ? 'text-stone-900 dark:text-[#F8FAFC]'
+                                  : 'text-stone-400 dark:text-[#64748B]'
                               }`}
                             >
                               {step.label}
                             </p>
-                            <p className="text-[11px] text-stone-400 dark:text-stone-500 hidden sm:block">
+                            <p className="text-[11px] text-stone-400 dark:text-[#64748B] hidden sm:block">
                               {isCurrent && index > 0
                                 ? formatDateTimeVN(fb.updatedAt)
                                 : step.hint}
@@ -400,14 +400,14 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
 
                 {/* Official Admin Reply */}
                 {fb.adminReply && (
-                  <div className="rounded-xl bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] p-4">
-                    <div className="flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
+                  <div className="rounded-xl bg-[#F8F7F4] dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-800/80 p-4">
+                    <div className="flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-[#94A3B8] mb-1.5">
                       <span className="font-semibold text-[#B91C1C] dark:text-amber-400">
                         Phản hồi chính thức từ Ban điều hành Tổ dân phố 5
                       </span>
                       <span className="tabular-nums">{formatDateTimeVN(fb.updatedAt)}</span>
                     </div>
-                    <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+                    <p className="text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
                       {fb.adminReply}
                     </p>
                   </div>
@@ -427,7 +427,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
       >
         <form onSubmit={handleCreateFeedback} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Danh mục phản ánh
             </label>
             <select
@@ -437,7 +437,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                 setCategory(next);
                 setSelectedTopicHint('');
               }}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -447,7 +447,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             </select>
           </div>
 
-          <div className="rounded-xl bg-[#FFFBEB]/80 dark:bg-[#141211] border border-[#D97706]/30 dark:border-[#2E2826] p-3 space-y-2">
+          <div className="rounded-xl bg-[#FFFBEB]/80 dark:bg-[#0D121C] border border-[#D97706]/30 dark:border-amber-500/30 p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[#991B1B] dark:text-amber-300 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#D97706] dark:text-amber-400" />
@@ -457,7 +457,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                 type="button"
                 onClick={handleAiDraftFeedback}
                 disabled={aiDrafting}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#B91C1C] to-[#991B1B] hover:from-[#991B1B] hover:to-[#7F1D1D] text-white border border-[#D97706]/40 shadow-xs transition-all disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#B91C1C] to-[#991B1B] hover:from-[#991B1B] hover:to-[#7F1D1D] dark:from-[#DC2626] dark:to-[#991B1B] text-white border border-[#D97706]/40 dark:border-amber-400/40 shadow-xs transition-all disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {aiDrafting ? (
                   <>
@@ -487,8 +487,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                     }}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#FEF9C3] border-[#D97706] text-[#991B1B] dark:bg-amber-950/60 dark:border-amber-600 dark:text-amber-300'
-                        : 'bg-white dark:bg-[#1C1917] border-[#E7E5E4] dark:border-[#2E2826] text-stone-600 dark:text-stone-300 hover:border-[#D97706]/60'
+                        ? 'bg-[#FEF9C3] border-[#D97706] text-[#991B1B] dark:bg-amber-500/15 dark:border-amber-500/50 dark:text-amber-400'
+                        : 'bg-white dark:bg-[#131926] border-[#E7E5E4] dark:border-slate-700/80 text-stone-600 dark:text-slate-300 hover:border-[#D97706]/60 dark:hover:border-amber-500/40'
                     }`}
                   >
                     {topic.label}
@@ -499,7 +499,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Tiêu đề phản ánh
             </label>
             <input
@@ -508,12 +508,12 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Nhập từ khóa ngắn (vd: hỏng đèn ngõ 3) hoặc tiêu đề..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Nội dung chi tiết
             </label>
             <textarea
@@ -522,12 +522,12 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Mô tả rõ vị trí, tình trạng thực tế hoặc bấm 'AI Viết giúp nội dung' ở trên..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Đính kèm hình ảnh / tệp minh họa (nếu có)
             </label>
             <label
@@ -539,8 +539,8 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               onDrop={handleDrop}
               className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed cursor-pointer text-sm transition-colors ${
                 isDragging
-                  ? 'border-[#B91C1C] bg-red-50/70 dark:bg-red-950/30 text-[#991B1B] dark:text-amber-300'
-                  : 'border-stone-300 dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-stone-600 dark:text-stone-300 hover:border-[#B91C1C]'
+                  ? 'border-[#B91C1C] bg-red-50/70 dark:bg-red-500/10 text-[#991B1B] dark:text-amber-300'
+                  : 'border-stone-300 dark:border-slate-700/80 bg-[#F8F7F4] dark:bg-[#0D121C] text-stone-600 dark:text-slate-300 hover:border-[#B91C1C] dark:hover:border-red-500/60'
               }`}
             >
               {processingFile ? (
@@ -568,14 +568,14 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-[#2E2826] cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={submitting || processingFile}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white disabled:opacity-60 cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               Gửi phản ánh

@@ -66,28 +66,28 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
     switch (category) {
       case 'Khẩn cấp':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-red-500/15 dark:text-red-400 dark:border-red-500/30">
             <AlertTriangle className="w-3.5 h-3.5" />
             Khẩn cấp
           </span>
         );
       case 'Lịch họp':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-[#B45309] border border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-[#B45309] border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30">
             <Calendar className="w-3.5 h-3.5" />
             Lịch họp
           </span>
         );
       case 'Thu phí':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30">
             <Wallet className="w-3.5 h-3.5" />
             Thu phí
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200/80 dark:bg-[#141211] dark:text-stone-300 dark:border-[#2E2826]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200/80 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700/80">
             <Megaphone className="w-3.5 h-3.5" />
             Thông tin chung
           </span>
@@ -98,17 +98,17 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-[#F8FAFC]">
           Bảng tin Thông báo
         </h2>
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mt-1 text-sm text-stone-500 dark:text-[#94A3B8]">
           Thông báo chính thức, giấy mời họp và văn bản hành chính từ Ban điều hành Tổ dân phố 5 - Phường Thiên Hương.
         </p>
       </div>
 
       {/* Filter & Search Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-[#141211] border border-transparent dark:border-[#2E2826] overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/70 dark:bg-[#0D121C] border border-transparent dark:border-slate-800/80 overflow-x-auto">
           {FILTER_OPTIONS.map((option) => (
             <button
               key={option}
@@ -116,8 +116,8 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
               onClick={() => setFilter(option)}
               className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 filter === option
-                  ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                  ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs dark:border dark:border-slate-700/80'
+                  : 'text-stone-600 dark:text-[#94A3B8] hover:text-stone-900 dark:hover:text-[#F8FAFC]'
               }`}
             >
               {option}
@@ -126,13 +126,13 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-stone-400 dark:text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm kiếm thông báo..."
-            className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+            className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
           />
         </div>
       </div>
@@ -140,7 +140,7 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
       {/* Pinned Urgent Spotlight Section */}
       {showPinnedUrgent && (
         <section aria-label="Thông báo khẩn cấp được ghim" className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+          <div className="flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-red-400">
             <Pin className="w-3.5 h-3.5" />
             <span>Thông báo khẩn cấp được ghim đầu bảng tin</span>
           </div>
@@ -149,34 +149,34 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
               <article
                 key={item.id}
                 onClick={() => setSelected(item)}
-                className="rounded-[14px] bg-gradient-to-r from-rose-50/90 via-white to-white dark:from-rose-950/35 dark:via-[#1C1917] dark:to-[#1C1917] border border-rose-300/80 dark:border-rose-800/70 p-5 sm:p-6 hover:border-rose-400 dark:hover:border-rose-700 transition-colors cursor-pointer"
+                className="rounded-[14px] bg-gradient-to-r from-rose-50/90 via-white to-white dark:from-[#1A0D10] dark:via-[#131926] dark:to-[#131926] border border-rose-300/80 dark:border-red-500/40 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 p-5 sm:p-6 hover:border-rose-400 dark:hover:border-red-400/60 transition-colors cursor-pointer"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                   <div className="flex flex-wrap items-center gap-2.5">
                     {renderCategoryBadge(item.category)}
-                    <span className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+                    <span className="text-xs text-stone-500 dark:text-[#94A3B8] tabular-nums">
                       {formatDateTimeVN(item.createdAt)}
                     </span>
                   </div>
                   {item.attachmentName && (
-                    <span className="inline-flex items-center gap-1 text-xs text-rose-700 dark:text-rose-300 font-medium">
+                    <span className="inline-flex items-center gap-1 text-xs text-rose-700 dark:text-red-400 font-medium">
                       <Paperclip className="w-3.5 h-3.5" />
                       Có tệp đính kèm
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                <h3 className="text-base sm:text-lg font-bold text-stone-900 dark:text-[#F8FAFC] leading-snug">
                   {item.title}
                 </h3>
 
-                <p className="mt-2 text-sm text-stone-700 dark:text-stone-300 line-clamp-2 leading-relaxed">
+                <p className="mt-2 text-sm text-stone-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
                   {item.content}
                 </p>
 
-                <div className="mt-4 pt-3 border-t border-rose-200/70 dark:border-rose-900/40 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
+                <div className="mt-4 pt-3 border-t border-rose-200/70 dark:border-red-500/20 flex items-center justify-between text-xs text-stone-500 dark:text-[#94A3B8]">
                   <span>{item.authorName}</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-rose-700 dark:text-rose-400">
+                  <span className="inline-flex items-center gap-1 font-semibold text-rose-700 dark:text-red-400">
                     Đọc chi tiết <ArrowUpRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -188,14 +188,14 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
 
       {/* Regular Newsfeed */}
       {filtered.length === 0 ? (
-        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-12 text-center space-y-2">
-          <FileText className="w-10 h-10 text-stone-400 mx-auto" />
-          <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+        <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 p-12 text-center space-y-2">
+          <FileText className="w-10 h-10 text-stone-400 dark:text-[#64748B] mx-auto" />
+          <h3 className="text-base font-semibold text-stone-900 dark:text-[#F8FAFC]">
             {announcements.length === 0
               ? 'Chưa có thông báo nào được ban hành'
               : 'Không tìm thấy thông báo phù hợp'}
           </h3>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
+          <p className="text-sm text-stone-500 dark:text-[#94A3B8]">
             {announcements.length === 0
               ? 'Các thông báo chính thức từ Ban quản lý Tổ dân phố 5 - Phường Thiên Hương sẽ hiển thị tại đây.'
               : 'Thử thay đổi bộ lọc danh mục hoặc từ khóa tìm kiếm.'}
@@ -207,26 +207,26 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
             <article
               key={item.id}
               onClick={() => setSelected(item)}
-              className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] ring-1 ring-stone-900/[0.03] dark:ring-white/[0.03] p-5 flex flex-col justify-between gap-4 hover:border-[#B91C1C]/60 dark:hover:border-amber-500/50 transition-colors cursor-pointer"
+              className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 ring-1 ring-stone-900/[0.03] dark:ring-white/[0.03] p-5 flex flex-col justify-between gap-4 hover:border-[#B91C1C]/60 dark:hover:border-amber-500/40 transition-colors cursor-pointer"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   {renderCategoryBadge(item.category)}
-                  <span className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+                  <span className="text-xs text-stone-500 dark:text-[#94A3B8] tabular-nums">
                     {formatDateTimeVN(item.createdAt)}
                   </span>
                 </div>
 
-                <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100 leading-snug">
+                <h3 className="text-base font-semibold text-stone-900 dark:text-[#F8FAFC] leading-snug">
                   {item.title}
                 </h3>
 
-                <p className="mt-2 text-sm text-stone-600 dark:text-stone-400 line-clamp-3 leading-relaxed">
+                <p className="mt-2 text-sm text-stone-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
                   {item.content}
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-stone-100 dark:border-[#2E2826] flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
+              <div className="pt-3 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-[#94A3B8]">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="truncate">{item.authorName}</span>
                   {item.attachmentName && (
@@ -259,15 +259,15 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
       >
         {selected && (
           <div className="space-y-5">
-            <div className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed whitespace-pre-line">
+            <div className="text-sm text-stone-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
               {selected.content}
             </div>
 
             {selected.attachmentName && selected.attachmentUrl && (
-              <div className="pt-4 border-t border-[#E7E5E4] dark:border-[#2E2826] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[#E7E5E4] dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Paperclip className="w-4 h-4 text-stone-400 shrink-0" />
-                  <span className="text-sm font-medium text-stone-700 dark:text-stone-300 truncate">
+                  <Paperclip className="w-4 h-4 text-stone-400 dark:text-[#64748B] shrink-0" />
+                  <span className="text-sm font-medium text-stone-700 dark:text-slate-300 truncate">
                     {selected.attachmentName}
                   </span>
                 </div>
@@ -279,7 +279,7 @@ export const AnnouncementFeedView: React.FC<AnnouncementFeedViewProps> = ({
                       selected.attachmentName || 'tai_lieu'
                     )
                   }
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   Tải xuống tệp đính kèm

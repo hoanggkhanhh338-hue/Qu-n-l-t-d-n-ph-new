@@ -215,12 +215,12 @@ export const AppShell: React.FC<AppShellProps> = ({
     let itemClasses = '';
     if (isDanger) {
       itemClasses = isActive
-        ? 'bg-white text-[#B91C1C] font-semibold border border-[#F59E0B] shadow-sm'
-        : 'text-amber-100 hover:bg-amber-500/20 hover:text-white border border-amber-400/35 bg-amber-500/10';
+        ? 'bg-white text-[#B91C1C] dark:bg-red-500/20 dark:text-red-300 font-semibold border border-[#F59E0B] dark:border-red-500/40 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+        : 'text-amber-100 hover:bg-amber-500/20 hover:text-white border border-amber-400/35 bg-amber-500/10 dark:text-amber-300 dark:bg-amber-500/10 dark:border-amber-500/25 dark:hover:bg-amber-500/20';
     } else {
       itemClasses = isActive
-        ? 'bg-white text-[#991B1B] font-semibold border border-[#F59E0B]/50 shadow-sm'
-        : 'text-red-100/90 hover:bg-white/10 hover:text-white border border-transparent';
+        ? 'bg-white text-[#991B1B] dark:bg-white/10 dark:text-[#F8FAFC] font-semibold border border-[#F59E0B]/50 dark:border-white/15 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]'
+        : 'text-red-100/90 hover:bg-white/10 hover:text-white border border-transparent dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white';
     }
 
     return (
@@ -241,11 +241,11 @@ export const AppShell: React.FC<AppShellProps> = ({
             className={`w-4 h-4 shrink-0 ${
               isDanger
                 ? isActive
-                  ? 'text-[#B91C1C]'
-                  : 'text-[#FCD34D]'
+                  ? 'text-[#B91C1C] dark:text-red-400'
+                  : 'text-[#FCD34D] dark:text-amber-400'
                 : isActive
-                ? 'text-[#991B1B]'
-                : 'text-red-200/80'
+                ? 'text-[#991B1B] dark:text-amber-400'
+                : 'text-red-200/80 dark:text-slate-400'
             }`}
           />
           {(isMobile || !sidebarCollapsed) && (
@@ -259,10 +259,10 @@ export const AppShell: React.FC<AppShellProps> = ({
             <span
               className={`px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold tabular-nums shrink-0 ${
                 isActive
-                  ? 'bg-[#B91C1C] text-white'
+                  ? 'bg-[#B91C1C] dark:bg-[#DC2626] text-white'
                   : isDanger
-                  ? 'bg-[#F59E0B] text-[#7F1D1D]'
-                  : 'bg-[#FEF9C3]/20 text-[#FEF3C7] border border-[#F59E0B]/40'
+                  ? 'bg-[#F59E0B] text-[#7F1D1D] dark:bg-amber-500/20 dark:text-amber-300 dark:border dark:border-amber-500/30'
+                  : 'bg-[#FEF9C3]/20 text-[#FEF3C7] border border-[#F59E0B]/40 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'
               }`}
             >
               {item.badgeCount}
@@ -275,7 +275,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           item.badgeCount > 0 && (
             <span
               className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${
-                isActive ? 'bg-[#B91C1C]' : 'bg-[#F59E0B]'
+                isActive ? 'bg-[#B91C1C] dark:bg-red-400' : 'bg-[#F59E0B]'
               }`}
             />
           )}
@@ -284,11 +284,11 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-[#121010] text-stone-900 dark:text-stone-100 flex">
+    <div className="min-h-screen bg-[#F8F7F4] dark:bg-[#0B0F17] text-stone-900 dark:text-[#F8FAFC] flex">
       <OfflineIndicator />
-      {/* Vermilion Civic Red Sidebar */}
+      {/* Vermilion Civic Red Sidebar (Light) / Burgundy-Slate Glass Sidebar (Dark) */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-gradient-to-b from-[#7F1D1D] to-[#991B1B] text-red-50 border-r border-red-950/60 z-30 transition-[width] duration-200 ease-out ${
+        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-gradient-to-b from-[#7F1D1D] to-[#991B1B] dark:from-[#1A0D10] dark:to-[#111622] dark:backdrop-blur-md text-red-50 border-r border-red-950/60 dark:border-white/10 z-30 transition-[width] duration-200 ease-out ${
           sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-[272px]'
         }`}
       >
@@ -313,7 +313,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={() => setSidebarCollapsed(true)}
-              className="p-1.5 rounded-lg text-red-200/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-red-200/80 dark:text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               title="Thu gọn thanh bên"
               aria-label="Thu gọn thanh bên"
             >
@@ -328,7 +328,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={() => setSidebarCollapsed(false)}
-              className="w-10 h-9 rounded-lg flex items-center justify-center text-red-200/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="w-10 h-9 rounded-lg flex items-center justify-center text-red-200/85 dark:text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               title="Mở rộng thanh bên"
               aria-label="Mở rộng thanh bên"
             >
@@ -345,14 +345,14 @@ export const AppShell: React.FC<AppShellProps> = ({
             title="Tìm kiếm nhanh (Ctrl + K)"
             className={`w-full flex items-center ${
               sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3'
-            } py-2 rounded-xl bg-black/20 hover:bg-black/30 border border-white/15 text-red-100/90 hover:text-white text-xs transition-colors cursor-pointer`}
+            } py-2 rounded-xl bg-black/20 hover:bg-black/30 dark:bg-[#0D121C]/80 dark:hover:bg-[#0D121C] border border-white/15 dark:border-white/10 text-red-100/90 dark:text-slate-300 hover:text-white text-xs transition-colors cursor-pointer`}
           >
             <span className="flex items-center gap-2 min-w-0">
               <Search className="w-3.5 h-3.5 shrink-0 text-amber-300" />
               {!sidebarCollapsed && <span className="truncate">Tìm nhanh...</span>}
             </span>
             {!sidebarCollapsed && (
-              <kbd className="px-1.5 py-0.5 rounded bg-[#7F1D1D] border border-white/20 font-mono text-[10px] text-amber-200 shrink-0">
+              <kbd className="px-1.5 py-0.5 rounded bg-[#7F1D1D] dark:bg-[#131926] border border-white/20 dark:border-slate-700/80 font-mono text-[10px] text-amber-200 shrink-0">
                 Ctrl K
               </kbd>
             )}
@@ -366,10 +366,10 @@ export const AppShell: React.FC<AppShellProps> = ({
         >
           {!sidebarCollapsed && (
             <div className="px-3 pb-2 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-medium text-red-200/80 truncate">
+              <p className="text-[11px] font-medium text-red-200/80 dark:text-[#94A3B8] truncate">
                 {isAdmin ? 'Bảng điều hành' : 'Cổng dịch vụ công'}
               </p>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-[#F59E0B]/20 text-[#FDE68A] border border-[#F59E0B]/40 shrink-0">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-[#F59E0B]/20 text-[#FDE68A] border border-[#F59E0B]/40 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30 shrink-0">
                 {isAdmin ? 'ADMIN' : 'CƯ DÂN'}
               </span>
             </div>
@@ -384,11 +384,11 @@ export const AppShell: React.FC<AppShellProps> = ({
               <span className="text-[10px] font-mono font-semibold text-amber-300">TDP5</span>
             </div>
           ) : (
-            <div className="px-3 py-2 rounded-xl bg-black/20 border border-white/10">
+            <div className="px-3 py-2 rounded-xl bg-black/20 dark:bg-white/[0.04] border border-white/10">
               <p className="text-xs font-semibold text-white truncate">
                 Tổ dân phố 5 - P. Thiên Hương
               </p>
-              <p className="text-[11px] text-red-100/80 truncate mt-0.5">
+              <p className="text-[11px] text-red-100/80 dark:text-[#94A3B8] truncate mt-0.5">
                 Cổng hành chính & Quản lý dân cư số
               </p>
             </div>
@@ -399,11 +399,11 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-[#1C1917]/70 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 lg:hidden flex bg-[#1C1917]/70 dark:bg-[#05080F]/75 backdrop-blur-[2px]"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-76 max-w-[85vw] h-full bg-gradient-to-b from-[#7F1D1D] to-[#991B1B] text-red-50 border-r border-red-950/60 flex flex-col"
+            className="w-76 max-w-[85vw] h-full bg-gradient-to-b from-[#7F1D1D] to-[#991B1B] dark:from-[#1A0D10] dark:to-[#111622] dark:backdrop-blur-md text-red-50 border-r border-red-950/60 dark:border-white/10 flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
@@ -419,7 +419,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 rounded-lg text-red-200 hover:bg-white/10 hover:text-white cursor-pointer"
+                className="p-2 rounded-lg text-red-200 dark:text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
                 aria-label="Đóng menu"
               >
                 <X className="w-5 h-5" />
@@ -433,13 +433,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                   setMobileMenuOpen(false);
                   setCommandOpen(true);
                 }}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-black/20 border border-white/15 text-xs text-red-100"
+                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-black/20 dark:bg-[#0D121C]/80 border border-white/15 dark:border-white/10 text-xs text-red-100 dark:text-slate-300"
               >
                 <span className="flex items-center gap-2">
                   <Search className="w-3.5 h-3.5 text-amber-300" />
                   Tìm kiếm nhanh...
                 </span>
-                <kbd className="px-1.5 py-0.5 rounded bg-[#7F1D1D] border border-white/20 font-mono text-[10px] text-amber-200">
+                <kbd className="px-1.5 py-0.5 rounded bg-[#7F1D1D] dark:bg-[#131926] border border-white/20 dark:border-slate-700/80 font-mono text-[10px] text-amber-200">
                   Ctrl K
                 </kbd>
               </button>
@@ -459,14 +459,14 @@ export const AppShell: React.FC<AppShellProps> = ({
         }`}
       >
         {/* Sticky Glassmorphism Top Header */}
-        <header className="sticky top-0 z-20 pt-safe bg-white/90 dark:bg-[#121010]/90 backdrop-blur-md border-b border-[#E7E5E4] dark:border-[#2E2826]">
+        <header className="sticky top-0 z-20 pt-safe bg-white/90 dark:bg-gradient-to-r dark:from-[#1A0D10]/90 dark:via-[#111622]/90 dark:to-[#111622]/90 backdrop-blur-md border-b border-[#E7E5E4] dark:border-white/10">
           <div className="h-14 md:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               {/* Tablet Hamburger Drawer Trigger */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="hidden md:inline-flex lg:hidden items-center justify-center min-w-[40px] min-h-[40px] -ml-1.5 rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer shrink-0"
+                className="hidden md:inline-flex lg:hidden items-center justify-center min-w-[40px] min-h-[40px] -ml-1.5 rounded-lg text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/10 cursor-pointer shrink-0"
                 aria-label="Mở menu điều hướng"
               >
                 <Menu className="w-5 h-5" />
@@ -479,19 +479,19 @@ export const AppShell: React.FC<AppShellProps> = ({
 
               {/* Hierarchical Breadcrumb / Mobile Current Page Title */}
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
-                <span className="hidden md:inline text-stone-500 dark:text-stone-400 truncate">
+                <span className="hidden md:inline text-stone-500 dark:text-[#94A3B8] truncate">
                   Tổ dân phố 5 - P. Thiên Hương
                 </span>
-                <ChevronRight className="hidden md:inline w-3.5 h-3.5 text-stone-300 dark:text-stone-700 shrink-0" />
-                <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-[#B45309] border border-amber-200/90 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60 whitespace-nowrap">
+                <ChevronRight className="hidden md:inline w-3.5 h-3.5 text-stone-300 dark:text-slate-600 shrink-0" />
+                <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-[#B45309] border border-amber-200/90 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30 whitespace-nowrap">
                   {isAdmin ? 'ADMIN' : 'CƯ DÂN'}
                 </span>
-                <ChevronRight className="hidden md:inline w-3.5 h-3.5 text-stone-300 dark:text-stone-700 shrink-0" />
+                <ChevronRight className="hidden md:inline w-3.5 h-3.5 text-stone-300 dark:text-slate-600 shrink-0" />
                 <div className="min-w-0">
                   <p className="md:hidden text-[10px] font-semibold uppercase tracking-wider text-[#B45309] dark:text-amber-400 truncate leading-none mb-0.5">
                     Tổ dân phố 5 · {isAdmin ? 'Admin' : 'Cư dân'}
                   </p>
-                  <h1 className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate leading-tight">
+                  <h1 className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC] truncate leading-tight">
                     {currentPageLabel}
                   </h1>
                 </div>
@@ -501,9 +501,9 @@ export const AppShell: React.FC<AppShellProps> = ({
             {/* Right Utilities Cluster */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Real-time Clock & Live Firestore Sync Indicator */}
-              <div className="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#F8F7F4] dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] text-xs">
+              <div className="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#F8F7F4] dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 text-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
                 <span
-                  className="inline-flex items-center gap-1.5 font-medium text-stone-700 dark:text-stone-300"
+                  className="inline-flex items-center gap-1.5 font-medium text-stone-700 dark:text-[#F8FAFC]"
                   title="Trạng thái kết nối dữ liệu thời gian thực Cloud Firestore"
                 >
                   <span className="relative flex h-2 w-2">
@@ -518,8 +518,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </span>
                   {hasSyncError ? 'Kiểm tra kết nối' : 'Đồng bộ trực tiếp'}
                 </span>
-                <span className="h-3 w-px bg-stone-300 dark:bg-stone-700" aria-hidden="true" />
-                <span className="font-mono text-stone-600 dark:text-stone-400 tabular-nums">
+                <span className="h-3 w-px bg-stone-300 dark:bg-slate-700" aria-hidden="true" />
+                <span className="font-mono text-stone-600 dark:text-[#94A3B8] tabular-nums">
                   {formattedTime} · {formattedDate}
                 </span>
               </div>
@@ -528,7 +528,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
-                className="hidden md:inline-flex lg:hidden items-center justify-center min-w-[40px] min-h-[40px] rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                className="hidden md:inline-flex lg:hidden items-center justify-center min-w-[40px] min-h-[40px] rounded-xl border border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 cursor-pointer"
                 aria-label="Tìm kiếm nhanh"
               >
                 <Search className="w-4 h-4" />
@@ -539,31 +539,31 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <button
                   type="button"
                   onClick={() => setNotifOpen((prev) => !prev)}
-                  className="relative min-w-[44px] min-h-[44px] md:min-w-[38px] md:min-h-[38px] flex items-center justify-center rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                  className="relative min-w-[44px] min-h-[44px] md:min-w-[38px] md:min-h-[38px] flex items-center justify-center rounded-xl border border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
                   aria-label="Thông báo công việc cần xử lý"
                   title="Thông báo & việc cần xử lý"
                 >
                   <Bell className="w-4.5 h-4.5 md:w-4 md:h-4" />
                   {totalActionableCount > 0 && (
-                    <span className="absolute top-1 right-1 md:-top-1 md:-right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[10px] font-mono font-bold tabular-nums flex items-center justify-center ring-2 ring-white dark:ring-[#121010]">
+                    <span className="absolute top-1 right-1 md:-top-1 md:-right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] dark:bg-[#DC2626] text-white text-[10px] font-mono font-bold tabular-nums flex items-center justify-center ring-2 ring-white dark:ring-[#111622]">
                       {totalActionableCount > 99 ? '99+' : totalActionableCount}
                     </span>
                   )}
                 </button>
 
                 {notifOpen && (
-                  <div className="animate-modal-in fixed left-3 right-3 top-[4rem] sm:left-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-80 rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-xl ring-1 ring-stone-900/5 dark:ring-white/5 overflow-hidden z-40">
-                    <div className="px-4 py-3 border-b border-stone-100 dark:border-[#2E2826] flex items-center justify-between">
-                      <p className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                  <div className="animate-modal-in fixed left-3 right-3 top-[4rem] sm:left-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-80 rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 shadow-xl dark:shadow-black/60 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ring-1 ring-stone-900/5 dark:ring-white/5 overflow-hidden z-40">
+                    <div className="px-4 py-3 border-b border-stone-100 dark:border-slate-800/80 bg-white dark:bg-[#0D121C] flex items-center justify-between">
+                      <p className="text-xs font-semibold text-stone-900 dark:text-[#F8FAFC]">
                         {isAdmin ? 'Hạng mục cần điều hành' : 'Nhắc nhở hộ gia đình'}
                       </p>
                       <span className="text-[11px] font-mono font-semibold text-[#B91C1C] dark:text-amber-400 tabular-nums">
                         {totalActionableCount} mục
                       </span>
                     </div>
-                  <div className="divide-y divide-stone-100 dark:divide-[#2E2826] max-h-72 overflow-y-auto">
+                  <div className="divide-y divide-stone-100 dark:divide-slate-800/80 max-h-72 overflow-y-auto">
                     {notifications.length === 0 || totalActionableCount === 0 ? (
-                      <div className="px-4 py-6 text-center text-xs text-stone-500 dark:text-stone-400">
+                      <div className="px-4 py-6 text-center text-xs text-stone-500 dark:text-[#94A3B8]">
                         Không có công việc tồn đọng cần xử lý ngay.
                       </div>
                     ) : (
@@ -577,27 +577,27 @@ export const AppShell: React.FC<AppShellProps> = ({
                               setNotifOpen(false);
                               onSelectTab(item.targetTab);
                             }}
-                            className="w-full px-4 py-3 text-left hover:bg-[#F8F7F4] dark:hover:bg-stone-800/60 transition-colors flex items-start justify-between gap-3 cursor-pointer"
+                            className="w-full px-4 py-3 text-left hover:bg-[#F8F7F4] dark:hover:bg-slate-800/50 transition-colors flex items-start justify-between gap-3 cursor-pointer"
                           >
                             <div className="min-w-0">
                               <p
                                 className={`text-xs font-semibold ${
                                   item.tone === 'danger'
-                                    ? 'text-[#B91C1C] dark:text-rose-400'
-                                    : 'text-stone-900 dark:text-stone-100'
+                                    ? 'text-[#B91C1C] dark:text-red-400'
+                                    : 'text-stone-900 dark:text-[#F8FAFC]'
                                 }`}
                               >
                                 {item.title}
                               </p>
-                              <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
+                              <p className="text-[11px] text-stone-500 dark:text-[#94A3B8] mt-0.5">
                                 {item.description}
                               </p>
                             </div>
                             <span
                               className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold tabular-nums shrink-0 ${
                                 item.tone === 'danger'
-                                  ? 'bg-red-50 text-[#B91C1C] dark:bg-red-950/70 dark:text-rose-300'
-                                  : 'bg-amber-50 text-[#B45309] dark:bg-amber-950/70 dark:text-amber-300'
+                                  ? 'bg-red-50 text-[#B91C1C] dark:bg-red-500/15 dark:text-red-400 dark:border dark:border-red-500/30'
+                                  : 'bg-amber-50 text-[#B45309] dark:bg-amber-500/15 dark:text-amber-400 dark:border dark:border-amber-500/30'
                               }`}
                             >
                               {item.count}
@@ -614,7 +614,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="hidden md:inline-flex items-center justify-center min-w-[38px] min-h-[38px] rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center justify-center min-w-[38px] min-h-[38px] rounded-xl border border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
               aria-label={theme === 'light' ? 'Chuyển sang chế độ tối' : 'Chuyển sang chế độ sáng'}
               title={theme === 'light' ? 'Giao diện tối' : 'Giao diện sáng'}
             >
@@ -626,14 +626,14 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 pl-1.5 pr-2 py-1 min-h-[44px] md:min-h-[38px] rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-white dark:bg-[#1C1917] hover:bg-[#F8F7F4] dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                className="flex items-center gap-2 pl-1.5 pr-2 py-1 min-h-[44px] md:min-h-[38px] rounded-xl border border-[#E7E5E4] dark:border-slate-800/90 bg-white dark:bg-[#131926] hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
               >
                 {user.avatarUrl ? (
                   <img
                     src={user.avatarUrl}
                     alt={user.fullName}
                     referrerPolicy="no-referrer"
-                    className="w-7 h-7 rounded-lg object-cover shrink-0 border border-amber-300/70 dark:border-amber-700/60"
+                    className="w-7 h-7 rounded-lg object-cover shrink-0 border border-amber-300/70 dark:border-amber-500/40"
                   />
                 ) : (
                   <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#D97706] to-[#F59E0B] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-xs">
@@ -641,28 +641,28 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </div>
                 )}
                 <div className="hidden sm:block text-left min-w-0 max-w-[175px]">
-                  <p className="text-xs font-semibold text-stone-900 dark:text-stone-100 truncate">
+                  <p className="text-xs font-semibold text-stone-900 dark:text-[#F8FAFC] truncate">
                     {user.fullName}
                   </p>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                  <p className="text-[11px] text-stone-500 dark:text-[#94A3B8] truncate">
                     {roleLabel}
                   </p>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                <ChevronDown className="w-3.5 h-3.5 text-stone-400 dark:text-[#94A3B8] shrink-0" />
               </button>
 
               {userMenuOpen && (
-                <div className="animate-modal-in absolute right-0 mt-2 w-64 rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-xl ring-1 ring-stone-900/5 dark:ring-white/5 py-1.5 z-40">
-                  <div className="px-4 py-2.5 border-b border-stone-100 dark:border-[#2E2826] flex items-start justify-between gap-2">
+                <div className="animate-modal-in absolute right-0 mt-2 w-64 rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 shadow-xl dark:shadow-black/60 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ring-1 ring-stone-900/5 dark:ring-white/5 py-1.5 z-40">
+                  <div className="px-4 py-2.5 border-b border-stone-100 dark:border-slate-800/80 flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">
+                      <p className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC] truncate">
                         {user.fullName}
                       </p>
-                      <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
+                      <p className="text-xs text-stone-500 dark:text-[#94A3B8] truncate">
                         {user.email}
                       </p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-[#B45309] border border-amber-300/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700/60 shrink-0">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-[#B45309] border border-amber-300/80 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30 shrink-0">
                       {isAdmin ? 'ADMIN' : 'CƯ DÂN'}
                     </span>
                   </div>
@@ -673,7 +673,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setUserMenuOpen(false);
                         onSelectTab('personal');
                       }}
-                      className="w-full min-h-[42px] flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-stone-800 transition-colors text-left cursor-pointer"
+                      className="w-full min-h-[42px] flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 dark:text-slate-200 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/60 transition-colors text-left cursor-pointer"
                     >
                       <UserIcon className="w-4 h-4 text-[#D97706] dark:text-amber-400" />
                       Hồ sơ cá nhân
@@ -685,9 +685,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                       setUserMenuOpen(false);
                       setPasswordModalOpen(true);
                     }}
-                    className="w-full min-h-[42px] flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-stone-800 transition-colors text-left cursor-pointer"
+                    className="w-full min-h-[42px] flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 dark:text-slate-200 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/60 transition-colors text-left cursor-pointer"
                   >
-                    <KeyRound className="w-4 h-4 text-stone-400" />
+                    <KeyRound className="w-4 h-4 text-stone-400 dark:text-[#94A3B8]" />
                     Đổi mật khẩu
                   </button>
                   <button
@@ -696,7 +696,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                       setUserMenuOpen(false);
                       onLogout();
                     }}
-                    className="w-full min-h-[42px] flex items-center gap-2.5 px-4 py-2 text-sm text-[#B91C1C] dark:text-rose-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors text-left cursor-pointer border-t border-stone-100 dark:border-[#2E2826]"
+                    className="w-full min-h-[42px] flex items-center gap-2.5 px-4 py-2 text-sm text-[#B91C1C] dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors text-left cursor-pointer border-t border-stone-100 dark:border-slate-800/80"
                   >
                     <LogOut className="w-4 h-4" />
                     Đăng xuất
@@ -718,7 +718,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Mobile Sticky Crimson Bottom Navigation Bar (< 768px) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-gradient-to-r from-[#7F1D1D] to-[#991B1B] backdrop-blur-xl border-t border-[#F59E0B]/30 pb-safe shadow-[0_-4px_20px_-6px_rgba(127,29,29,0.35)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-gradient-to-r from-[#7F1D1D] to-[#991B1B] dark:from-[#1A0D10]/95 dark:to-[#111622]/95 backdrop-blur-xl border-t border-[#F59E0B]/30 dark:border-white/10 pb-safe shadow-[0_-4px_20px_-6px_rgba(127,29,29,0.35)] dark:shadow-[0_-8px_28px_-6px_rgba(0,0,0,0.55)]"
         aria-label="Điều hướng nhanh di động"
       >
         <div className="flex items-stretch justify-around px-1.5 py-1.5 gap-1">
@@ -748,11 +748,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 className={`relative flex flex-col items-center justify-center min-h-[52px] px-1.5 rounded-xl min-w-0 flex-1 transition-all active:scale-95 ${
                   isDanger
                     ? isActive
-                      ? 'bg-white text-[#B91C1C] shadow-sm'
-                      : 'text-amber-200 hover:bg-white/10'
+                      ? 'bg-white text-[#B91C1C] dark:bg-red-500/20 dark:text-red-300 dark:border dark:border-red-500/40 shadow-sm'
+                      : 'text-amber-200 dark:text-amber-300 hover:bg-white/10'
                     : isActive
-                    ? 'bg-white text-[#991B1B] shadow-sm'
-                    : 'text-red-100/90 hover:bg-white/10'
+                    ? 'bg-white text-[#991B1B] dark:bg-white/10 dark:text-[#F8FAFC] dark:border dark:border-white/15 shadow-sm'
+                    : 'text-red-100/90 dark:text-slate-300 hover:bg-white/10'
                 }`}
               >
                 <Icon className="w-5 h-5 shrink-0" />
@@ -761,10 +761,10 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </span>
                 {typeof item.badgeCount === 'number' && item.badgeCount > 0 && (
                   <span
-                    className={`absolute top-1 right-2 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-mono font-bold tabular-nums flex items-center justify-center ring-2 ring-[#7F1D1D] ${
+                    className={`absolute top-1 right-2 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-mono font-bold tabular-nums flex items-center justify-center ring-2 ring-[#7F1D1D] dark:ring-[#111622] ${
                       isActive
-                        ? 'bg-[#B91C1C] text-white'
-                        : 'bg-[#F59E0B] text-[#7F1D1D]'
+                        ? 'bg-[#B91C1C] dark:bg-[#DC2626] text-white'
+                        : 'bg-[#F59E0B] text-[#7F1D1D] dark:text-[#0B0F17]'
                     }`}
                   >
                     {item.badgeCount > 99 ? '99+' : item.badgeCount}
@@ -780,8 +780,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             onClick={() => setMobileMoreOpen(true)}
             className={`relative flex flex-col items-center justify-center min-h-[52px] px-1.5 rounded-xl min-w-0 flex-1 transition-all active:scale-95 ${
               mobileMoreOpen || isSecondaryTabActive
-                ? 'bg-white text-[#991B1B] shadow-sm'
-                : 'text-red-100/90 hover:bg-white/10'
+                ? 'bg-white text-[#991B1B] dark:bg-white/10 dark:text-[#F8FAFC] dark:border dark:border-white/15 shadow-sm'
+                : 'text-red-100/90 dark:text-slate-300 hover:bg-white/10'
             }`}
           >
             <LayoutGrid className="w-5 h-5 shrink-0" />
@@ -790,10 +790,10 @@ export const AppShell: React.FC<AppShellProps> = ({
             </span>
             {secondaryBadgeCount > 0 && (
               <span
-                className={`absolute top-1 right-2 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-mono font-bold tabular-nums flex items-center justify-center ring-2 ring-[#7F1D1D] ${
+                className={`absolute top-1 right-2 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-mono font-bold tabular-nums flex items-center justify-center ring-2 ring-[#7F1D1D] dark:ring-[#111622] ${
                   mobileMoreOpen || isSecondaryTabActive
-                    ? 'bg-[#B91C1C] text-white'
-                    : 'bg-[#F59E0B] text-[#7F1D1D]'
+                    ? 'bg-[#B91C1C] dark:bg-[#DC2626] text-white'
+                    : 'bg-[#F59E0B] text-[#7F1D1D] dark:text-[#0B0F17]'
                 }`}
               >
                 {secondaryBadgeCount > 99 ? '99+' : secondaryBadgeCount}
@@ -806,28 +806,28 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Mobile Bottom Sheet Menu ("Menu / Thêm" & "Tất cả mục") */}
       {mobileMoreOpen && (
         <div
-          className="md:hidden fixed inset-0 z-50 flex items-end bg-[#1C1917]/65 backdrop-blur-[3px]"
+          className="md:hidden fixed inset-0 z-50 flex items-end bg-[#1C1917]/65 dark:bg-[#05080F]/75 backdrop-blur-[3px]"
           onClick={() => setMobileMoreOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-label={isAdmin ? 'Tất cả chức năng quản trị' : 'Menu chức năng cư dân'}
         >
           <div
-            className="animate-sheet-up w-full max-h-[88dvh] rounded-t-2xl bg-white dark:bg-[#1C1917] border-t border-[#E7E5E4] dark:border-[#2E2826] shadow-2xl flex flex-col overflow-hidden pb-safe"
+            className="animate-sheet-up w-full max-h-[88dvh] rounded-t-2xl bg-white dark:bg-[#131926] border-t border-[#E7E5E4] dark:border-slate-800/90 shadow-2xl dark:shadow-black/60 flex flex-col overflow-hidden pb-safe"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center pt-2.5 pb-1 shrink-0">
-              <span className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700" aria-hidden="true" />
+              <span className="w-10 h-1 rounded-full bg-stone-300 dark:bg-slate-700" aria-hidden="true" />
             </div>
 
-            <div className="px-4 py-3 border-b border-stone-100 dark:border-[#2E2826] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 py-3 border-b border-stone-100 dark:border-slate-800/80 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 {user.avatarUrl ? (
                   <img
                     src={user.avatarUrl}
                     alt={user.fullName}
                     referrerPolicy="no-referrer"
-                    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-amber-300/70 dark:border-amber-700/60"
+                    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-amber-300/70 dark:border-amber-500/40"
                   />
                 ) : (
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#D97706] to-[#F59E0B] text-white text-sm font-bold flex items-center justify-center shrink-0">
@@ -836,14 +836,14 @@ export const AppShell: React.FC<AppShellProps> = ({
                 )}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold text-stone-900 dark:text-white truncate">
+                    <p className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC] truncate">
                       {user.fullName}
                     </p>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-[#B45309] border border-amber-300/80 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700/60 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-[#B45309] border border-amber-300/80 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30 shrink-0">
                       {isAdmin ? 'ADMIN' : 'CƯ DÂN'}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
+                  <p className="text-xs text-stone-500 dark:text-[#94A3B8] truncate">
                     {roleLabel}
                   </p>
                 </div>
@@ -851,7 +851,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileMoreOpen(false)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-stone-400 dark:text-[#94A3B8] hover:bg-stone-100 dark:hover:bg-slate-800/70"
                 aria-label="Đóng menu"
               >
                 <X className="w-5 h-5" />
@@ -866,18 +866,18 @@ export const AppShell: React.FC<AppShellProps> = ({
                   setMobileMoreOpen(false);
                   setCommandOpen(true);
                 }}
-                className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] text-xs font-medium text-stone-600 dark:text-stone-300"
+                className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F8F7F4] dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-800/90 text-xs font-medium text-stone-600 dark:text-[#94A3B8]"
               >
                 <span className="flex items-center gap-2.5">
                   <Search className="w-4 h-4 text-[#B91C1C] dark:text-amber-400" />
                   Tìm kiếm nhanh hồ sơ, khoản thu, sổ tay...
                 </span>
-                <ChevronRight className="w-4 h-4 text-stone-400" />
+                <ChevronRight className="w-4 h-4 text-stone-400 dark:text-[#64748B]" />
               </button>
 
               {/* All Modules Grid */}
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-[#64748B] mb-2">
                   {isAdmin ? 'Toàn bộ phân hệ Quản trị' : 'Tất cả mục Cư dân'}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -896,11 +896,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                         className={`relative min-h-[54px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-all active:scale-[0.98] ${
                           isDanger
                             ? isActive
-                              ? 'bg-red-50 dark:bg-red-950/50 border-[#B91C1C] dark:border-red-700 text-[#B91C1C] dark:text-rose-300'
-                              : 'bg-red-50/50 dark:bg-red-950/20 border-red-200/80 dark:border-red-900/50 text-[#B91C1C] dark:text-rose-300'
+                              ? 'bg-red-50 dark:bg-red-500/20 border-[#B91C1C] dark:border-red-500/40 text-[#B91C1C] dark:text-red-300'
+                              : 'bg-red-50/50 dark:bg-red-500/10 border-red-200/80 dark:border-red-500/25 text-[#B91C1C] dark:text-red-400'
                             : isActive
-                            ? 'bg-[#FEF9C3]/60 dark:bg-amber-950/35 border-[#D97706]/60 dark:border-amber-700 text-[#991B1B] dark:text-amber-300'
-                            : 'bg-[#F8F7F4] dark:bg-[#141211] border-[#E7E5E4] dark:border-[#2E2826] text-stone-700 dark:text-stone-200'
+                            ? 'bg-[#FEF9C3]/60 dark:bg-amber-500/15 border-[#D97706]/60 dark:border-amber-500/40 text-[#991B1B] dark:text-amber-300'
+                            : 'bg-[#F8F7F4] dark:bg-[#0D121C] border-[#E7E5E4] dark:border-slate-800/80 text-stone-700 dark:text-[#F8FAFC]'
                         }`}
                       >
                         <Icon className="w-4.5 h-4.5 shrink-0" />
@@ -910,7 +910,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                         {typeof item.badgeCount === 'number' && item.badgeCount > 0 && (
                           <span
                             className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold text-white tabular-nums shrink-0 ${
-                              isDanger ? 'bg-[#DC2626]' : 'bg-[#B91C1C]'
+                              isDanger ? 'bg-[#DC2626]' : 'bg-[#B91C1C] dark:bg-[#DC2626]'
                             }`}
                           >
                             {item.badgeCount}
@@ -923,7 +923,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               </div>
 
               {/* App Settings & Account Controls */}
-              <div className="space-y-2 pt-2 border-t border-stone-100 dark:border-[#2E2826]">
+              <div className="space-y-2 pt-2 border-t border-stone-100 dark:border-slate-800/80">
                 {!isAdmin && (
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -934,8 +934,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                       }}
                       className={`min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
                         activeTab === 'personal'
-                          ? 'bg-[#FEF9C3]/70 dark:bg-amber-950/40 border-[#D97706]/60 dark:border-amber-700 text-[#991B1B] dark:text-amber-300'
-                          : 'border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-stone-700 dark:text-stone-200'
+                          ? 'bg-[#FEF9C3]/70 dark:bg-amber-500/15 border-[#D97706]/60 dark:border-amber-500/40 text-[#991B1B] dark:text-amber-300'
+                          : 'border-[#E7E5E4] dark:border-slate-800/80 bg-[#F8F7F4] dark:bg-[#0D121C] text-stone-700 dark:text-slate-200'
                       }`}
                     >
                       <UserIcon className="w-4 h-4 text-[#D97706] dark:text-amber-400" />
@@ -948,9 +948,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setMobileMoreOpen(false);
                         setPasswordModalOpen(true);
                       }}
-                      className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-xs font-semibold text-stone-700 dark:text-stone-200"
+                      className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7E5E4] dark:border-slate-800/80 bg-[#F8F7F4] dark:bg-[#0D121C] text-xs font-semibold text-stone-700 dark:text-slate-200"
                     >
-                      <KeyRound className="w-4 h-4 text-stone-500" />
+                      <KeyRound className="w-4 h-4 text-stone-500 dark:text-[#94A3B8]" />
                       <span>Đổi mật khẩu</span>
                     </button>
                   </div>
@@ -960,7 +960,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <button
                     type="button"
                     onClick={onToggleTheme}
-                    className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-xs font-semibold text-stone-700 dark:text-stone-200"
+                    className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7E5E4] dark:border-slate-800/80 bg-[#F8F7F4] dark:bg-[#0D121C] text-xs font-semibold text-stone-700 dark:text-slate-200"
                   >
                     {theme === 'light' ? (
                       <>
@@ -982,9 +982,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                         setMobileMoreOpen(false);
                         setPasswordModalOpen(true);
                       }}
-                      className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-xs font-semibold text-stone-700 dark:text-stone-200"
+                      className="min-h-[46px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7E5E4] dark:border-slate-800/80 bg-[#F8F7F4] dark:bg-[#0D121C] text-xs font-semibold text-stone-700 dark:text-slate-200"
                     >
-                      <KeyRound className="w-4 h-4 text-stone-500" />
+                      <KeyRound className="w-4 h-4 text-stone-500 dark:text-[#94A3B8]" />
                       <span>Đổi mật khẩu</span>
                     </button>
                   )}
@@ -996,7 +996,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     setMobileMoreOpen(false);
                     onLogout();
                   }}
-                  className="w-full min-h-[46px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/80 dark:bg-red-950/30 text-sm font-semibold text-[#B91C1C] dark:text-rose-400"
+                  className="w-full min-h-[46px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50/80 dark:bg-red-500/15 text-sm font-semibold text-[#B91C1C] dark:text-red-400"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Đăng xuất tài khoản</span>
@@ -1034,12 +1034,12 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
           {pwError && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-sm text-rose-700 dark:text-rose-300">
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-red-500/15 border border-rose-200 dark:border-red-500/30 text-sm text-rose-700 dark:text-red-400">
               {pwError}
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Mật khẩu hiện tại
             </label>
             <input
@@ -1047,11 +1047,11 @@ export const AppShell: React.FC<AppShellProps> = ({
               required
               value={currentPw}
               onChange={(e) => setCurrentPw(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Mật khẩu mới
             </label>
             <input
@@ -1060,11 +1060,11 @@ export const AppShell: React.FC<AppShellProps> = ({
               value={newPw}
               onChange={(e) => setNewPw(e.target.value)}
               placeholder="Tối thiểu 6 ký tự"
-              className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-slate-300 mb-1.5">
               Xác nhận mật khẩu mới
             </label>
             <input
@@ -1072,21 +1072,21 @@ export const AppShell: React.FC<AppShellProps> = ({
               required
               value={confirmPw}
               onChange={(e) => setConfirmPw(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+              className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
             />
           </div>
           <div className="flex justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => setPasswordModalOpen(false)}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-medium text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={pwSaving}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] dark:shadow-lg dark:shadow-red-950/50 text-white disabled:opacity-60 cursor-pointer"
             >
               {pwSaving ? 'Đang lưu...' : 'Lưu mật khẩu mới'}
             </button>

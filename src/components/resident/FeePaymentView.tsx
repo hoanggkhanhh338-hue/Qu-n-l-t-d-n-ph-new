@@ -262,9 +262,9 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
 
   if (!household) {
     return (
-      <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-10 text-center shadow-sm">
-        <Wallet className="w-10 h-10 text-stone-400 mx-auto mb-3" />
-        <p className="text-sm text-stone-500 dark:text-stone-400">
+      <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-10 text-center shadow-sm dark:shadow-xl dark:shadow-black/40">
+        <Wallet className="w-10 h-10 text-stone-400 dark:text-[#64748B] mx-auto mb-3" />
+        <p className="text-sm text-stone-500 dark:text-[#94A3B8]">
           Vui lòng liên kết mã hộ khẩu để xem các khoản phí áp dụng.
         </p>
       </div>
@@ -295,23 +295,23 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
       {/* Header + Segmented View Switch */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-[#F8FAFC]">
             Thu phí & Thanh toán VietQR
           </h2>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+          <p className="mt-1 text-sm text-stone-500 dark:text-[#94A3B8]">
             Mã hộ <span className="font-mono font-semibold text-[#B91C1C] dark:text-amber-400">{household.code}</span> ·{' '}
             <span className="tabular-nums">{members.length} nhân khẩu</span>
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-xl bg-stone-200/70 dark:bg-[#141211] border border-transparent dark:border-[#2E2826]">
+        <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-xl bg-stone-200/70 dark:bg-[#0D121C] border border-transparent dark:border-slate-800/90">
           <button
             type="button"
             onClick={() => setActiveTab('due')}
             className={`px-3 sm:px-4 min-h-[40px] rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'due'
-                ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
-                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs dark:border dark:border-slate-700/80'
+                : 'text-stone-600 dark:text-[#94A3B8] hover:text-stone-900 dark:hover:text-[#F8FAFC]'
             }`}
           >
             Khoản phí ({campaignItems.length})
@@ -321,8 +321,8 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
             onClick={() => setActiveTab('history')}
             className={`px-3 sm:px-4 min-h-[40px] rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'history'
-                ? 'bg-white dark:bg-[#1C1917] text-[#991B1B] dark:text-amber-300 shadow-xs'
-                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                ? 'bg-white dark:bg-[#131926] text-[#991B1B] dark:text-amber-400 shadow-xs dark:border dark:border-slate-700/80'
+                : 'text-stone-600 dark:text-[#94A3B8] hover:text-stone-900 dark:hover:text-[#F8FAFC]'
             }`}
           >
             Lịch sử ({historyTransactions.length})
@@ -332,74 +332,74 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
 
       {/* Fintech Summary Strip */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm p-3.5 sm:p-5">
+        <div className="rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 p-3.5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-[#94A3B8]">
               Cần thanh toán
             </span>
-            <span className="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-950/60 text-[#B91C1C] dark:text-red-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-500/15 dark:border dark:border-red-500/30 text-[#B91C1C] dark:text-red-400 flex items-center justify-center shrink-0">
               <Wallet className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="mt-2 sm:mt-2.5 text-base sm:text-2xl font-bold font-mono text-stone-900 dark:text-stone-100 tabular-nums truncate">
+          <p className="mt-2 sm:mt-2.5 text-base sm:text-2xl font-bold font-mono text-stone-900 dark:text-[#F8FAFC] tabular-nums truncate">
             {formatVND(summary.totalDueAmount)}
           </p>
-          <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+          <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-[#94A3B8] tabular-nums">
             {summary.dueCount} khoản chưa hoàn thành
           </p>
         </div>
 
-        <div className="rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm p-3.5 sm:p-5">
+        <div className="rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 p-3.5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-[#94A3B8]">
               Hạn chót gần nhất
             </span>
-            <span className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-[#D97706] dark:text-amber-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/15 dark:border dark:border-amber-500/30 text-[#D97706] dark:text-amber-400 flex items-center justify-center shrink-0">
               <CalendarClock className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="mt-2 sm:mt-2.5 text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100 tabular-nums truncate">
+          <p className="mt-2 sm:mt-2.5 text-base sm:text-lg font-bold text-stone-900 dark:text-[#F8FAFC] tabular-nums truncate">
             {summary.nearestDue
               ? formatDateVN(summary.nearestDue.campaign.dueDate)
               : 'Đã hoàn tất'}
           </p>
-          <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 truncate">
+          <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-[#94A3B8] truncate">
             {summary.nearestDue
               ? `${getCountdownLabel(summary.nearestDue.campaign.dueDate).text} · ${summary.nearestDue.campaign.title}`
               : 'Không có khoản đến hạn'}
           </p>
         </div>
 
-        <div className="rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm p-3.5 sm:p-5">
+        <div className="rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 p-3.5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-[#94A3B8]">
               Chờ đối soát
             </span>
-            <span className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/15 dark:border dark:border-blue-500/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
               <Clock className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="mt-2 sm:mt-2.5 text-lg sm:text-2xl font-bold font-mono text-stone-900 dark:text-stone-100 tabular-nums">
+          <p className="mt-2 sm:mt-2.5 text-lg sm:text-2xl font-bold font-mono text-stone-900 dark:text-[#F8FAFC] tabular-nums">
             {summary.pendingCount}
           </p>
-          <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 truncate">
+          <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-[#94A3B8] truncate">
             Biên lai đã gửi Ban điều hành
           </p>
         </div>
 
-        <div className="rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm p-3.5 sm:p-5">
+        <div className="rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 p-3.5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400">
+            <span className="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-[#94A3B8]">
               Đã xác nhận thu
             </span>
-            <span className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 dark:border dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <BadgeCheck className="w-3.5 h-3.5" />
             </span>
           </div>
           <p className="mt-2 sm:mt-2.5 text-base sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums truncate">
             {formatVND(summary.totalPaidAmount)}
           </p>
-          <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 tabular-nums truncate">
+          <p className="mt-1 text-[11px] sm:text-xs text-stone-500 dark:text-[#94A3B8] tabular-nums truncate">
             {summary.paidCount} biên lai điện tử hợp lệ
           </p>
         </div>
@@ -408,12 +408,12 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
       {activeTab === 'due' ? (
         <div className="space-y-4">
           {campaignItems.length === 0 ? (
-            <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-12 text-center shadow-sm">
-              <Receipt className="w-10 h-10 text-stone-400 mx-auto mb-3" />
-              <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+            <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-12 text-center shadow-sm dark:shadow-xl dark:shadow-black/40">
+              <Receipt className="w-10 h-10 text-stone-400 dark:text-[#64748B] mx-auto mb-3" />
+              <h3 className="text-base font-semibold text-stone-900 dark:text-[#F8FAFC]">
                 Hiện chưa có đợt thu phí nào được phát hành
               </h3>
-              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+              <p className="mt-1 text-sm text-stone-500 dark:text-[#94A3B8]">
                 Các khoản thu mới của Tổ dân phố 5 sẽ hiển thị tự động tại đây.
               </p>
             </div>
@@ -426,7 +426,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                 return (
                   <article
                     key={campaign.id}
-                    className="rounded-[14px] bg-gradient-to-r from-emerald-50/80 via-white to-white dark:from-emerald-950/25 dark:via-[#1C1917] dark:to-[#1C1917] border border-emerald-200/90 dark:border-emerald-900/60 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-sm"
+                    className="rounded-[14px] bg-gradient-to-r from-emerald-50/80 via-white to-white dark:from-emerald-950/25 dark:via-[#131926] dark:to-[#131926] border border-emerald-200/90 dark:border-emerald-500/30 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-sm dark:shadow-xl dark:shadow-black/40"
                   >
                     <div className="space-y-2 max-w-2xl">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -436,32 +436,32 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                         </span>
                         {transaction?.id && (
                           <>
-                            <span className="text-stone-300 dark:text-stone-700">·</span>
-                            <span className="font-mono text-stone-500 dark:text-stone-400">
+                            <span className="text-stone-300 dark:text-slate-700">·</span>
+                            <span className="font-mono text-stone-500 dark:text-[#94A3B8]">
                               #{transaction.id.slice(-8).toUpperCase()}
                             </span>
                           </>
                         )}
                         {transaction?.verifiedAt && (
                           <>
-                            <span className="text-stone-300 dark:text-stone-700">·</span>
-                            <span className="text-stone-500 dark:text-stone-400 tabular-nums">
+                            <span className="text-stone-300 dark:text-slate-700">·</span>
+                            <span className="text-stone-500 dark:text-[#94A3B8] tabular-nums">
                               Xác nhận lúc {formatDateTimeVN(transaction.verifiedAt)}
                             </span>
                           </>
                         )}
                       </div>
-                      <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100">
+                      <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-[#F8FAFC]">
                         {campaign.title}
                       </h3>
-                      <p className="text-sm text-stone-600 dark:text-stone-400">
+                      <p className="text-sm text-stone-600 dark:text-[#94A3B8]">
                         {campaign.description}
                       </p>
                     </div>
 
-                    <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-emerald-200/70 dark:border-emerald-900/50 shrink-0">
+                    <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-emerald-200/70 dark:border-emerald-500/20 shrink-0">
                       <div className="text-left lg:text-right">
-                        <p className="text-xs text-stone-500 dark:text-stone-400">Đã thu</p>
+                        <p className="text-xs text-stone-500 dark:text-[#94A3B8]">Đã thu</p>
                         <p className="text-xl font-bold font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {formatVND(amount)}
                         </p>
@@ -472,7 +472,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setLightboxImage(transaction.proofImageUrl || null)}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#141211] border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 whitespace-nowrap shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#0D121C] border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             Xem biên lai điện tử
@@ -487,10 +487,10 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
               return (
                 <article
                   key={campaign.id}
-                  className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-sm"
+                  className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-sm dark:shadow-xl dark:shadow-black/40"
                 >
                   <div className="space-y-2 max-w-2xl">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-[#94A3B8]">
                       <span>
                         {campaign.calculationType === 'per_household'
                           ? `Cố định theo hộ (${formatVND(campaign.unitAmount)}/hộ)`
@@ -499,35 +499,35 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">Hạn nộp: {formatDateVN(campaign.dueDate)}</span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium border border-transparent ${
                           countdown.tone === 'danger'
-                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                            ? 'bg-rose-50 text-rose-700 dark:bg-red-500/15 dark:text-red-400 dark:border-red-500/30'
                             : countdown.tone === 'warning'
-                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                            : 'bg-[#F8F7F4] text-stone-600 dark:bg-[#141211] dark:text-stone-300'
+                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30'
+                            : 'bg-[#F8F7F4] text-stone-600 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700/80'
                         }`}
                       >
                         {countdown.text}
                       </span>
                     </div>
-                    <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100">
+                    <h3 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-[#F8FAFC]">
                       {campaign.title}
                     </h3>
-                    <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                    <p className="text-sm text-stone-600 dark:text-[#94A3B8] leading-relaxed">
                       {campaign.description}
                     </p>
                     {status === 'rejected' && transaction?.rejectionReason && (
-                      <div className="mt-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-700 dark:text-rose-300">
+                      <div className="mt-2 p-3 rounded-xl bg-rose-50 dark:bg-red-500/10 border border-rose-200 dark:border-red-500/30 text-xs text-rose-700 dark:text-red-300">
                         <span className="font-semibold">Lý do cần bổ sung:</span>{' '}
                         {transaction.rejectionReason}
                       </div>
                     )}
                   </div>
 
-                  <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-stone-100 dark:border-[#2E2826] shrink-0">
+                  <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-stone-100 dark:border-slate-800/80 shrink-0">
                     <div className="text-left lg:text-right">
-                      <p className="text-xs text-stone-500 dark:text-stone-400">Số tiền phải đóng</p>
-                      <p className="text-xl font-bold font-mono text-stone-900 dark:text-stone-100 tabular-nums">
+                      <p className="text-xs text-stone-500 dark:text-[#94A3B8]">Số tiền phải đóng</p>
+                      <p className="text-xl font-bold font-mono text-stone-900 dark:text-[#F8FAFC] tabular-nums">
                         {formatVND(amount)}
                       </p>
                     </div>
@@ -538,7 +538,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openPayModal(campaign)}
-                          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white shadow-xs dark:shadow-lg dark:shadow-red-950/50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <QrCode className="w-4 h-4" />
                           {status === 'rejected' ? 'Gửi lại minh chứng' : 'Thanh toán VietQR'}
@@ -548,7 +548,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setLightboxImage(transaction.proofImageUrl || null)}
-                          className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl text-xs font-medium border border-[#E7E5E4] dark:border-[#2E2826] text-stone-700 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-stone-800 whitespace-nowrap shrink-0 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl text-xs font-medium border border-[#E7E5E4] dark:border-slate-700/80 dark:bg-[#0D121C] text-stone-700 dark:text-slate-300 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           Xem biên lai đã gửi
@@ -562,13 +562,13 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="rounded-[14px] bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-[#E7E5E4] dark:border-[#2E2826] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+        <div className="rounded-[14px] bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shadow-sm dark:shadow-xl dark:shadow-black/40 overflow-hidden">
+          <div className="p-4 border-b border-[#E7E5E4] dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC]">
               Nhật ký giao dịch của hộ {household.code}
             </h3>
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-stone-400 dark:text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={historySearch}
@@ -577,15 +577,15 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                   setHistoryPage(1);
                 }}
                 placeholder="Tìm theo tên khoản thu..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] text-xs focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8F7F4] dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-700/80 text-xs text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
               />
             </div>
           </div>
 
           {pagedHistory.length === 0 ? (
             <div className="p-10 text-center">
-              <Receipt className="w-9 h-9 text-stone-400 mx-auto mb-2.5" />
-              <p className="text-sm text-stone-500 dark:text-stone-400">
+              <Receipt className="w-9 h-9 text-stone-400 dark:text-[#64748B] mx-auto mb-2.5" />
+              <p className="text-sm text-stone-500 dark:text-[#94A3B8]">
                 {historyTransactions.length === 0
                   ? 'Hộ gia đình chưa có giao dịch thanh toán nào.'
                   : 'Không tìm thấy giao dịch phù hợp.'}
@@ -594,17 +594,17 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
           ) : (
             <>
               {/* Mobile Stacked History Cards */}
-              <div className="md:hidden divide-y divide-stone-100 dark:divide-[#2E2826]">
+              <div className="md:hidden divide-y divide-stone-100 dark:divide-slate-800/80">
                 {pagedHistory.map((tx) => {
                   const camp = campaigns.find((c) => c.id === tx.campaignId);
                   return (
                     <div key={tx.id} className="p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-2.5">
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                          <p className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC]">
                             {camp?.title ?? 'Khoản thu Tổ dân phố'}
                           </p>
-                          <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 tabular-nums mt-0.5">
+                          <p className="text-[11px] font-mono text-stone-500 dark:text-[#94A3B8] tabular-nums mt-0.5">
                             {formatDateTimeVN(tx.submittedAt || '')}
                           </p>
                         </div>
@@ -614,26 +614,26 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                       </div>
 
                       {tx.note && (
-                        <p className="text-xs text-stone-500 dark:text-stone-400">
+                        <p className="text-xs text-stone-500 dark:text-[#94A3B8]">
                           {tx.note}
                         </p>
                       )}
 
-                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-stone-100 dark:border-[#2E2826]">
-                        <span className="font-mono text-sm font-bold text-stone-900 dark:text-stone-100 tabular-nums">
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-stone-100 dark:border-slate-800/80">
+                        <span className="font-mono text-sm font-bold text-stone-900 dark:text-[#F8FAFC] tabular-nums">
                           {formatVND(tx.amount)}
                         </span>
                         {tx.proofImageUrl ? (
                           <button
                             type="button"
                             onClick={() => setLightboxImage(tx.proofImageUrl || null)}
-                            className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl text-xs font-medium border border-[#E7E5E4] dark:border-[#2E2826] text-stone-700 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-stone-800 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl text-xs font-medium border border-[#E7E5E4] dark:border-slate-700/80 dark:bg-[#0D121C] text-stone-700 dark:text-slate-300 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             Xem ảnh
                           </button>
                         ) : (
-                          <span className="text-xs text-stone-400">Không có ảnh</span>
+                          <span className="text-xs text-stone-400 dark:text-[#64748B]">Không có ảnh</span>
                         )}
                       </div>
                     </div>
@@ -645,7 +645,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E7E5E4] dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] text-xs font-medium text-stone-500 dark:text-stone-400">
+                    <tr className="border-b border-[#E7E5E4] dark:border-slate-800/90 bg-[#F8F7F4] dark:bg-[#0D121C] text-xs font-medium text-stone-500 dark:text-[#94A3B8]">
                       <th className="py-3 px-4">Khoản thu</th>
                       <th className="py-3 px-4">Thời gian nộp</th>
                       <th className="py-3 px-4 text-right">Số tiền</th>
@@ -653,28 +653,28 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                       <th className="py-3 px-4 text-right">Biên lai</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 dark:divide-[#2E2826] text-sm">
+                  <tbody className="divide-y divide-stone-100 dark:divide-slate-800/80 text-sm">
                     {pagedHistory.map((tx) => {
                       const camp = campaigns.find((c) => c.id === tx.campaignId);
                       return (
                         <tr
                           key={tx.id}
-                          className="hover:bg-[#F8F7F4] dark:hover:bg-stone-800/40 transition-colors"
+                          className="hover:bg-[#F8F7F4] dark:hover:bg-slate-800/50 transition-colors"
                         >
                           <td className="py-3.5 px-4">
-                            <p className="font-medium text-stone-900 dark:text-stone-100">
+                            <p className="font-medium text-stone-900 dark:text-[#F8FAFC]">
                               {camp?.title ?? 'Khoản thu Tổ dân phố'}
                             </p>
                             {tx.note && (
-                              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                              <p className="text-xs text-stone-500 dark:text-[#94A3B8] mt-0.5">
                                 {tx.note}
                               </p>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-stone-600 dark:text-stone-300 tabular-nums whitespace-nowrap">
+                          <td className="py-3.5 px-4 text-stone-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
                             {formatDateTimeVN(tx.submittedAt || '')}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono font-semibold text-stone-900 dark:text-stone-100 tabular-nums whitespace-nowrap">
+                          <td className="py-3.5 px-4 text-right font-mono font-semibold text-stone-900 dark:text-[#F8FAFC] tabular-nums whitespace-nowrap">
                             {formatVND(tx.amount)}
                           </td>
                           <td className="py-3.5 px-4">
@@ -685,13 +685,13 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setLightboxImage(tx.proofImageUrl || null)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#E7E5E4] dark:border-[#2E2826] text-stone-700 dark:text-stone-300 hover:bg-[#F8F7F4] dark:hover:bg-stone-800 whitespace-nowrap cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#E7E5E4] dark:border-slate-700/80 dark:bg-[#0D121C] text-stone-700 dark:text-slate-300 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 whitespace-nowrap cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 Xem ảnh
                               </button>
                             ) : (
-                              <span className="text-xs text-stone-400">—</span>
+                              <span className="text-xs text-stone-400 dark:text-[#64748B]">—</span>
                             )}
                           </td>
                         </tr>
@@ -702,7 +702,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
               </div>
 
               {totalHistoryPages > 1 && (
-                <div className="px-4 py-3 border-t border-stone-100 dark:border-[#2E2826] flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
+                <div className="px-4 py-3 border-t border-stone-100 dark:border-slate-800/80 dark:bg-[#0D121C] flex items-center justify-between text-xs text-stone-500 dark:text-[#94A3B8]">
                   <span className="tabular-nums">
                     Trang {safeHistoryPage} / {totalHistoryPages} ({historyTransactions.length} giao dịch)
                   </span>
@@ -711,7 +711,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                       type="button"
                       disabled={safeHistoryPage <= 1}
                       onClick={() => setHistoryPage((p) => Math.max(1, p - 1))}
-                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] disabled:opacity-40 hover:bg-[#F8F7F4] dark:hover:bg-stone-800 cursor-pointer"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-slate-700/80 dark:bg-[#131926] text-stone-700 dark:text-slate-300 disabled:opacity-40 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 cursor-pointer"
                       aria-label="Trang trước"
                     >
                       <ChevronLeft className="w-4 h-4" />
@@ -720,7 +720,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                       type="button"
                       disabled={safeHistoryPage >= totalHistoryPages}
                       onClick={() => setHistoryPage((p) => Math.min(totalHistoryPages, p + 1))}
-                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] disabled:opacity-40 hover:bg-[#F8F7F4] dark:hover:bg-stone-800 cursor-pointer"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#E7E5E4] dark:border-slate-700/80 dark:bg-[#131926] text-stone-700 dark:text-slate-300 disabled:opacity-40 hover:bg-[#F8F7F4] dark:hover:bg-slate-800/70 cursor-pointer"
                       aria-label="Trang sau"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -745,10 +745,10 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
           <form onSubmit={handleSubmitProof} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
               {/* Left Column: QR Payment Card + 1-Click Copy Controls */}
-              <div className="rounded-[14px] bg-[#F8F7F4] dark:bg-[#141211] border border-[#E7E5E4] dark:border-[#2E2826] p-4 flex flex-col justify-between gap-4">
+              <div className="rounded-[14px] bg-[#F8F7F4] dark:bg-[#0D121C] border border-[#E7E5E4] dark:border-slate-800/90 p-4 flex flex-col justify-between gap-4">
                 <div className="flex flex-col items-center text-center">
                   <div className="w-full flex items-center justify-between text-xs mb-3">
-                    <span className="font-semibold text-stone-700 dark:text-stone-200">
+                    <span className="font-semibold text-stone-700 dark:text-slate-200">
                       Mã chuyển khoản VietQR
                     </span>
                     <span className="font-mono font-bold text-[#B91C1C] dark:text-amber-400 tabular-nums">
@@ -765,9 +765,9 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                       className="w-52 h-auto rounded-xl bg-white p-2 border border-[#E7E5E4] shadow-xs"
                     />
                   ) : (
-                    <div className="w-52 h-52 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] flex flex-col items-center justify-center p-4">
+                    <div className="w-52 h-52 rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 flex flex-col items-center justify-center p-4">
                       <QrCode className="w-12 h-12 text-[#B91C1C] dark:text-amber-400 mb-2" />
-                      <p className="text-xs font-medium text-stone-600 dark:text-stone-300">
+                      <p className="text-xs font-medium text-stone-600 dark:text-slate-300">
                         {vietQrUrl
                           ? 'Chuyển khoản thủ công theo thông tin bên dưới'
                           : 'Chưa cấu hình tài khoản ngân hàng nhận phí. Vui lòng liên hệ Ban điều hành TDP 5.'}
@@ -778,19 +778,19 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
 
                 {/* Compact Bank Copy Details inside Left Card */}
                 <div className="space-y-2 text-xs">
-                  <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826]">
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400">Ngân hàng thụ hưởng</p>
-                    <p className="mt-0.5 font-semibold text-stone-900 dark:text-stone-100 truncate">
+                  <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90">
+                    <p className="text-[11px] text-stone-500 dark:text-[#94A3B8]">Ngân hàng thụ hưởng</p>
+                    <p className="mt-0.5 font-semibold text-stone-900 dark:text-[#F8FAFC] truncate">
                       {activeBankId && activeAccountName
                         ? `${activeBankId} · ${activeAccountName}`
                         : 'Chưa cấu hình tài khoản'}
                     </p>
                   </div>
 
-                  <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] flex items-center justify-between gap-2">
+                  <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-stone-500 dark:text-stone-400">Số tài khoản</p>
-                      <p className="font-mono font-semibold text-stone-900 dark:text-stone-100 tabular-nums truncate">
+                      <p className="text-[11px] text-stone-500 dark:text-[#94A3B8]">Số tài khoản</p>
+                      <p className="font-mono font-semibold text-stone-900 dark:text-[#F8FAFC] tabular-nums truncate">
                         {activeAccountNo || '—'}
                       </p>
                     </div>
@@ -798,11 +798,11 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopy('account', activeAccountNo)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F8F7F4] dark:bg-[#141211] hover:bg-red-50 dark:hover:bg-red-950/40 text-stone-700 dark:text-stone-200 font-medium shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0D121C] dark:border dark:border-slate-700/80 hover:bg-red-50 dark:hover:bg-slate-800/80 text-stone-700 dark:text-slate-200 font-medium shrink-0 cursor-pointer"
                       >
                         {copiedField === 'account' ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span>Đã chép</span>
                           </>
                         ) : (
@@ -815,23 +815,23 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                     )}
                   </div>
 
-                  <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] flex items-center justify-between gap-2">
+                  <div className="px-3 py-2 rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                      <p className="text-[11px] text-stone-500 dark:text-[#94A3B8]">
                         Nội dung chuyển khoản
                       </p>
-                      <p className="font-mono font-semibold text-stone-900 dark:text-stone-100 break-all">
+                      <p className="font-mono font-semibold text-stone-900 dark:text-[#F8FAFC] break-all">
                         {transferContent}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleCopy('content', transferContent)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F8F7F4] dark:bg-[#141211] hover:bg-red-50 dark:hover:bg-red-950/40 text-stone-700 dark:text-stone-200 font-medium shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F8F7F4] dark:bg-[#0D121C] dark:border dark:border-slate-700/80 hover:bg-red-50 dark:hover:bg-slate-800/80 text-stone-700 dark:text-slate-200 font-medium shrink-0 cursor-pointer"
                     >
                       {copiedField === 'content' ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           <span>Đã chép</span>
                         </>
                       ) : (
@@ -849,7 +849,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
               <div className="flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                    <label className="text-sm font-semibold text-stone-900 dark:text-[#F8FAFC]">
                       Ảnh minh chứng chuyển khoản <span className="text-rose-500">*</span>
                     </label>
                     <button
@@ -878,26 +878,26 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                     onDrop={handleDrop}
                     className={`flex flex-col items-center justify-center gap-2.5 p-6 rounded-[14px] border-2 border-dashed cursor-pointer transition-colors text-center ${
                       isDragging
-                        ? 'border-[#B91C1C] bg-red-50/70 dark:bg-red-950/30'
-                        : 'border-stone-300 dark:border-[#2E2826] bg-[#F8F7F4] dark:bg-[#141211] hover:border-[#B91C1C]'
+                        ? 'border-[#B91C1C] bg-red-50/70 dark:bg-red-500/10'
+                        : 'border-stone-300 dark:border-slate-700/80 bg-[#F8F7F4] dark:bg-[#0D121C] hover:border-[#B91C1C] dark:hover:border-red-500/60'
                     }`}
                   >
-                    <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#1C1917] border border-[#E7E5E4] dark:border-[#2E2826] flex items-center justify-center shadow-xs">
+                    <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#131926] border border-[#E7E5E4] dark:border-slate-800/90 flex items-center justify-center shadow-xs">
                       {compressing ? (
-                        <Loader2 className="w-5 h-5 text-[#B91C1C] animate-spin" />
+                        <Loader2 className="w-5 h-5 text-[#B91C1C] dark:text-amber-400 animate-spin" />
                       ) : (
                         <Upload className="w-5 h-5 text-[#B91C1C] dark:text-amber-400" />
                       )}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-stone-800 dark:text-stone-200">
+                      <p className="text-sm font-semibold text-stone-800 dark:text-slate-200">
                         {compressing
                           ? 'Đang nén ảnh dưới 300KB...'
                           : proofFileName
                           ? `Đã chọn: ${proofFileName}`
                           : 'Kéo thả hoặc bấm để chọn ảnh biên lai'}
                       </p>
-                      <p className="text-xs text-stone-400 dark:text-stone-500 mt-1">
+                      <p className="text-xs text-stone-400 dark:text-[#64748B] mt-1">
                         Hệ thống tự động nén Base64 dưới 300KB để lưu trực tiếp trên Firestore
                       </p>
                     </div>
@@ -910,14 +910,14 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                   </label>
 
                   {proofPreview && (
-                    <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 p-3 bg-emerald-50/60 dark:bg-emerald-950/30 flex items-center gap-3.5">
+                    <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/30 p-3 bg-emerald-50/60 dark:bg-emerald-500/10 flex items-center gap-3.5">
                       <img
                         src={proofPreview}
                         alt="Xem trước biên lai"
-                        className="w-16 h-20 object-cover rounded-lg border border-[#E7E5E4] dark:border-[#2E2826] shrink-0"
+                        className="w-16 h-20 object-cover rounded-lg border border-[#E7E5E4] dark:border-slate-700/80 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
+                        <p className="text-sm font-medium text-stone-900 dark:text-[#F8FAFC] truncate">
                           {proofFileName}
                         </p>
                         <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums">
@@ -928,7 +928,7 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                   )}
 
                   <div>
-                    <label className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1.5">
+                    <label className="block text-xs font-medium text-stone-600 dark:text-[#94A3B8] mb-1.5">
                       Ghi chú thêm (không bắt buộc)
                     </label>
                     <input
@@ -936,23 +936,23 @@ export const FeePaymentView: React.FC<FeePaymentViewProps> = ({
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="Ví dụ: Đã chuyển khoản từ tài khoản VCB..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141211] border border-stone-300 dark:border-[#2E2826] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D121C] border border-stone-300 dark:border-slate-700/80 text-sm text-stone-900 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B91C1C] dark:focus:border-red-500/70 dark:focus:ring-red-500/20"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-4 border-t border-[#E7E5E4] dark:border-[#2E2826]">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-4 border-t border-[#E7E5E4] dark:border-slate-800/80">
                   <button
                     type="button"
                     onClick={() => setPayingCampaign(null)}
-                    className="px-4 min-h-[44px] rounded-xl text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                    className="px-4 min-h-[44px] rounded-xl text-sm font-medium text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/70 cursor-pointer"
                   >
                     Đóng
                   </button>
                   <button
                     type="submit"
                     disabled={submitting || compressing}
-                    className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white disabled:opacity-60 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white disabled:opacity-60 cursor-pointer"
                   >
                     {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                     Gửi minh chứng xác nhận

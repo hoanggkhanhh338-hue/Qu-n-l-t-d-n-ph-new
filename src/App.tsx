@@ -117,7 +117,7 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#121010' : '#F8F7F4');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0B0F17' : '#F8F7F4');
     }
   }, [theme]);
 
@@ -701,7 +701,7 @@ export default function App() {
         }}
       >
         {firestoreError && (
-          <div className="mb-6 flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-sm text-amber-800 dark:text-amber-200">
+          <div className="mb-6 flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-sm text-amber-800 dark:text-amber-300">
             <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
             <div className="flex-1">
               <p className="font-semibold">Cảnh báo kết nối Firestore</p>
@@ -712,7 +712,7 @@ export default function App() {
 
         {/* Global Real-Time Admin SOS Alert Banner */}
         {isAdmin && activeEmergencyAlerts.length > 0 && newestSos && (
-          <div className="mb-6 rounded-[14px] bg-gradient-to-r from-[#B91C1C] to-[#991B1B] text-white p-4 sm:px-5 shadow-lg shadow-red-900/20 border border-[#F59E0B]/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="mb-6 rounded-[14px] bg-gradient-to-r from-[#B91C1C] to-[#991B1B] dark:from-[#991B1B]/90 dark:via-[#7F1D1D]/90 dark:to-[#1A0D10] text-white p-4 sm:px-5 shadow-lg shadow-red-900/20 dark:shadow-xl dark:shadow-black/40 border border-[#F59E0B]/40 dark:border-red-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0 animate-pulse">
                 <Siren className="w-5 h-5 text-amber-200" />
@@ -738,7 +738,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setAdminTab('emergency')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#991B1B] hover:bg-[#FEF9C3] font-semibold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start md:self-center"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#991B1B] hover:bg-[#FEF9C3] dark:bg-amber-400 dark:text-[#111622] dark:hover:bg-amber-300 font-semibold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start md:self-center"
             >
               Xử lý ngay
               <ArrowRight className="w-4 h-4" />
