@@ -25,7 +25,14 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
-import { AccountMatchResult, Household, Member, User } from '@/src/types/models';
+import {
+  AccountMatchResult,
+  Gender,
+  Household,
+  Member,
+  User,
+  VNeIDStatus,
+} from '@/src/types/models';
 import { generateId } from '@/src/utils/formatters';
 
 export const ADMIN_EMAIL = 'admin@tdp5.vn';
@@ -253,6 +260,56 @@ export const authService = {
       return { success: true };
     } catch (error) {
       return { success: false, error: mapAuthErrorToVietnamese(error) };
+    }
+  },
+
+  async updatePersonalProfile(
+    userId: string,
+    updates: {
+      fullName: string;
+      phone: string;
+      dob?: string;
+      gender?: Gender;
+      occupation?: string;
+      vneidStatus?: VNeIDStatus;
+      avatarUrl?: string;
+    },
+    linkedMember?: Member
+  ): Promise<void> {
+    const path = `users/${userId}`;
+    try {
+      const cleanUpdates: Record<string, unknown> = {
+        fullName: updates.fullName.trim(),
+        phone: updates.phone.trim(),
+      };
+      if (updates.dob !== undefined) cleanUpdates.dob = updates.dob;
+      if (updates.gender !== undefined) cleanUpdates.gender = updates.gender;
+      if (updates.occupation !== undefined) {
+        cleanUpdates.occupation = updates.occupation.trim();
+      }
+      if (updates.vneidStatus !== undefined) {
+        cleanUpdates.vneidStatus = updates.vneidStatus;
+      }
+      if (updates.avatarUrl !== undefined) {
+        cleanUpdates.avatarUrl = updates.avatarUrl;
+      }
+
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'users', userId), cleanUpdates);
+
+      if (linkedMember) {
+        const memberUpdates: Record<string, unknown> = {
+          phone: updates.phone.trim(),
+        };
+        if (updates.occupation !== undefined && updates.occupation.trim()) {
+          memberUpdates.occupation = updates.occupation.trim();
+        }
+        batch.update(doc(db, 'members', linkedMember.id), memberUpdates);
+      }
+
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
     }
   },
 

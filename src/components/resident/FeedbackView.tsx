@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  CheckCircle2,
+  Check,
   Image as ImageIcon,
   Loader2,
   MessageSquarePlus,
   MessageSquareText,
   Paperclip,
+  Search,
   Upload,
 } from 'lucide-react';
 import {
@@ -37,10 +38,10 @@ const CATEGORIES: FeedbackCategory[] = [
   'Khác',
 ];
 
-const STEPS: { key: FeedbackStatus; label: string }[] = [
-  { key: 'pending', label: 'Chờ xử lý' },
-  { key: 'processing', label: 'Đang xử lý' },
-  { key: 'resolved', label: 'Đã giải quyết' },
+const STEPS: { key: FeedbackStatus; label: string; hint: string }[] = [
+  { key: 'pending', label: 'Đã tiếp nhận', hint: 'Chờ phân công' },
+  { key: 'processing', label: 'Đang xử lý', hint: 'Ban điều hành đang kiểm tra' },
+  { key: 'resolved', label: 'Đã giải quyết', hint: 'Hoàn tất & phản hồi' },
 ];
 
 export const FeedbackView: React.FC<FeedbackViewProps> = ({
@@ -57,12 +58,26 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
   const [attachmentName, setAttachmentName] = useState<string | undefined>(undefined);
   const [attachmentKb, setAttachmentKb] = useState<number>(0);
   const [processingFile, setProcessingFile] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | FeedbackStatus>('all');
+  const [search, setSearch] = useState('');
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const filteredFeedbacks = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return feedbacks.filter((fb) => {
+      const matchStatus = statusFilter === 'all' || fb.status === statusFilter;
+      const matchQuery =
+        !q ||
+        fb.title.toLowerCase().includes(q) ||
+        fb.content.toLowerCase().includes(q) ||
+        fb.category.toLowerCase().includes(q);
+      return matchStatus && matchQuery;
+    });
+  }, [feedbacks, search, statusFilter]);
+
+  const processFile = async (file: File) => {
     setProcessingFile(true);
     try {
       const { dataUrl, byteSize } = await prepareAttachmentForFirestore(file);
@@ -77,6 +92,20 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
     } finally {
       setProcessingFile(false);
     }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processFile(file);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    await processFile(file);
   };
 
   const handleCreateFeedback = async (e: React.FormEvent) => {
@@ -121,45 +150,91 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Phản ánh & Kiến nghị
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Gửi kiến nghị về vệ sinh, an ninh, hạ tầng và theo dõi tiến độ giải quyết từ Ban quản lý.
+            Gửi kiến nghị về vệ sinh, an ninh, hạ tầng và theo dõi tiến độ xử lý từng bước từ Ban điều hành.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <MessageSquarePlus className="w-4 h-4" />
           Gửi phản ánh mới
         </button>
       </div>
 
-      {feedbacks.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
+      {/* Filter & Search Bar */}
+      {feedbacks.length > 0 && (
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/90 overflow-x-auto">
+            {(
+              [
+                { id: 'all', label: `Tất cả (${feedbacks.length})` },
+                { id: 'pending', label: 'Chờ xử lý' },
+                { id: 'processing', label: 'Đang xử lý' },
+                { id: 'resolved', label: 'Đã giải quyết' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStatusFilter(opt.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  statusFilter === opt.id
+                    ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm phản ánh theo tiêu đề..."
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+      )}
+
+      {filteredFeedbacks.length === 0 ? (
+        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 ring-1 ring-slate-900/[0.03] dark:ring-white/[0.03] p-12 text-center space-y-3">
           <MessageSquareText className="w-10 h-10 text-slate-400 mx-auto" />
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Chưa có phản ánh nào được gửi
+            {feedbacks.length === 0
+              ? 'Chưa có phản ánh nào được gửi'
+              : 'Không tìm thấy phản ánh phù hợp'}
           </h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Khi phát hiện sự cố hạ tầng hoặc cần kiến nghị với Tổ dân phố 5 - Phường Thiên Hương, hãy nhấn “Gửi phản ánh mới”.
+            {feedbacks.length === 0
+              ? 'Khi phát hiện sự cố hạ tầng hoặc cần kiến nghị với Tổ dân phố 5 - Phường Thiên Hương, hãy nhấn “Gửi phản ánh mới”.'
+              : 'Thử điều chỉnh bộ lọc trạng thái hoặc từ khóa tìm kiếm.'}
           </p>
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
-          >
-            <MessageSquarePlus className="w-4 h-4" />
-            Gửi phản ánh đầu tiên
-          </button>
+          {feedbacks.length === 0 && (
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white transition-colors cursor-pointer"
+            >
+              <MessageSquarePlus className="w-4 h-4" />
+              Gửi phản ánh đầu tiên
+            </button>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
-          {feedbacks.map((fb) => {
+          {filteredFeedbacks.map((fb) => {
             const activeStepIdx = getStepIndex(fb.status);
             const isImageAttachment =
               fb.attachmentUrl &&
@@ -167,14 +242,14 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                 fb.attachmentUrl.match(/\.(jpg|jpeg|png|webp)$/i));
 
             return (
-              <div
+              <article
                 key={fb.id}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5"
+                className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 ring-1 ring-slate-900/[0.03] dark:ring-white/[0.03] p-5 sm:p-6 space-y-5"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                      <span className="font-medium text-slate-700 dark:text-slate-300">
+                      <span className="font-semibold text-[#2563EB] dark:text-blue-400">
                         {fb.category}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -197,13 +272,13 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setLightboxUrl(fb.attachmentUrl || null)}
-                        className="group inline-flex items-center gap-3 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:border-indigo-400 transition-colors"
+                        className="group inline-flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-zinc-950 hover:border-indigo-400 transition-colors cursor-pointer"
                       >
                         <img
                           src={fb.attachmentUrl}
                           alt={fb.attachmentName || 'Ảnh minh họa'}
                           referrerPolicy="no-referrer"
-                          className="w-16 h-12 object-cover rounded"
+                          className="w-16 h-12 object-cover rounded-lg"
                         />
                         <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 pr-2">
                           <ImageIcon className="w-3.5 h-3.5 text-indigo-500" />
@@ -214,7 +289,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                       <a
                         href={fb.attachmentUrl}
                         download={fb.attachmentName || 'tep_dinh_kem'}
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:border-indigo-400"
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-zinc-950 text-slate-700 dark:text-slate-300 hover:border-indigo-400"
                       >
                         <Paperclip className="w-3.5 h-3.5 text-indigo-500" />
                         {fb.attachmentName || 'Tải tệp đính kèm'}
@@ -223,41 +298,58 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                   </div>
                 )}
 
-                {/* 3-Step Progress Tracker */}
+                {/* Stepper Timeline */}
                 <div className="pt-2">
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="relative grid grid-cols-3 gap-3">
                     {STEPS.map((step, index) => {
                       const completed = index <= activeStepIdx;
+                      const isResolved = fb.status === 'resolved';
+                      const isCurrent = index === activeStepIdx;
                       return (
-                        <div key={step.key} className="space-y-1.5">
-                          <div
-                            className={`h-1.5 rounded-full transition-colors ${
-                              completed
-                                ? fb.status === 'resolved'
-                                  ? 'bg-emerald-500'
-                                  : 'bg-indigo-600 dark:bg-indigo-500'
-                                : 'bg-slate-200 dark:bg-slate-800'
-                            }`}
-                          />
-                          <div className="flex items-center gap-1 text-xs">
-                            {completed && (
-                              <CheckCircle2
-                                className={`w-3.5 h-3.5 shrink-0 ${
-                                  fb.status === 'resolved'
-                                    ? 'text-emerald-600 dark:text-emerald-400'
-                                    : 'text-indigo-600 dark:text-indigo-400'
-                                }`}
-                              />
-                            )}
+                        <div key={step.key} className="relative flex flex-col gap-1.5">
+                          <div className="flex items-center gap-2">
                             <span
-                              className={
+                              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 transition-colors ${
                                 completed
-                                  ? 'font-medium text-slate-900 dark:text-slate-100'
-                                  : 'text-slate-400 dark:text-slate-500'
-                              }
+                                  ? isResolved
+                                    ? 'bg-emerald-500 text-white'
+                                    : 'bg-indigo-600 text-white'
+                                  : 'bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 border border-slate-200 dark:border-zinc-700'
+                              }`}
+                            >
+                              {completed ? (
+                                <Check className="w-3.5 h-3.5" />
+                              ) : (
+                                <span className="font-mono text-[11px]">{index + 1}</span>
+                              )}
+                            </span>
+                            <div
+                              className={`h-0.5 flex-1 rounded-full ${
+                                index < STEPS.length - 1
+                                  ? index < activeStepIdx
+                                    ? isResolved
+                                      ? 'bg-emerald-500'
+                                      : 'bg-indigo-600'
+                                    : 'bg-slate-200 dark:bg-zinc-800'
+                                  : 'bg-transparent'
+                              }`}
+                            />
+                          </div>
+                          <div>
+                            <p
+                              className={`text-xs font-semibold ${
+                                completed
+                                  ? 'text-slate-900 dark:text-slate-100'
+                                  : 'text-slate-400 dark:text-zinc-500'
+                              }`}
                             >
                               {step.label}
-                            </span>
+                            </p>
+                            <p className="text-[11px] text-slate-400 dark:text-zinc-500 hidden sm:block">
+                              {isCurrent && index > 0
+                                ? formatDateTimeVN(fb.updatedAt)
+                                : step.hint}
+                            </p>
                           </div>
                         </div>
                       );
@@ -267,10 +359,10 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
 
                 {/* Official Admin Reply */}
                 {fb.adminReply && (
-                  <div className="rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+                  <div className="rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-slate-800 p-4">
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                        Phản hồi chính thức từ Ban quản lý Tổ dân phố 5
+                      <span className="font-semibold text-[#2563EB] dark:text-blue-400">
+                        Phản hồi chính thức từ Ban điều hành Tổ dân phố 5
                       </span>
                       <span className="tabular-nums">{formatDateTimeVN(fb.updatedAt)}</span>
                     </div>
@@ -279,7 +371,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
                     </p>
                   </div>
                 )}
-              </div>
+              </article>
             );
           })}
         </div>
@@ -300,7 +392,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as FeedbackCategory)}
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -320,7 +412,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Nhập tiêu đề ngắn gọn phản ánh hoặc kiến nghị"
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -334,7 +426,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Mô tả rõ vị trí, tình trạng thực tế và kiến nghị khắc phục..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -342,18 +434,30 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Đính kèm hình ảnh / tệp minh họa (nếu có)
             </label>
-            <label className="flex items-center justify-center gap-2 p-4 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-indigo-500 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed cursor-pointer text-sm transition-colors ${
+                isDragging
+                  ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300'
+                  : 'border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-slate-600 dark:text-slate-300 hover:border-indigo-500'
+              }`}
+            >
               {processingFile ? (
                 <Loader2 className="w-4 h-4 text-indigo-600 animate-spin" />
               ) : (
-                <Upload className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <Upload className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
               )}
               <span>
                 {processingFile
                   ? 'Đang nén tệp dưới 300KB...'
                   : attachmentName
                   ? `${attachmentName} (${attachmentKb} KB / 300 KB)`
-                  : 'Chọn ảnh hoặc tài liệu (< 300KB) từ thiết bị'}
+                  : 'Kéo thả hoặc chọn ảnh/tài liệu (< 300KB)'}
               </span>
               <input
                 type="file"
@@ -368,14 +472,14 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={submitting || processingFile}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               Gửi phản ánh

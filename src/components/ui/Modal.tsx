@@ -31,34 +31,36 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1120]/65 backdrop-blur-[3px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidthClass} max-h-[90vh] flex flex-col rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden`}
+        className={`animate-modal-in w-full ${maxWidthClass} max-h-[90vh] flex flex-col rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/5 overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/70">
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
               {title}
             </h3>
             {subtitle && (
-              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
+              <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                {subtitle}
+              </p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 -mr-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+            className="p-2 -mr-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Đóng hộp thoại"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto">{children}</div>
+        <div className="p-6 overflow-y-auto scrollbar-thin">{children}</div>
       </div>
     </div>
   );
@@ -79,12 +81,12 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     <Modal open={Boolean(imageUrl)} onClose={onClose} title={title} maxWidthClass="max-w-2xl">
       {imageUrl && (
         <div className="flex flex-col items-center gap-4">
-          <div className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 overflow-hidden flex items-center justify-center p-2">
+          <div className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 overflow-hidden flex items-center justify-center p-2">
             <img
               src={imageUrl}
               alt={title}
               referrerPolicy="no-referrer"
-              className="max-h-[68vh] w-auto object-contain rounded"
+              className="max-h-[68vh] w-auto object-contain rounded-lg"
             />
           </div>
         </div>

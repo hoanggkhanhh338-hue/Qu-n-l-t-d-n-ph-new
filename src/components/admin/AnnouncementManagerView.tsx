@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Calendar,
@@ -7,23 +7,41 @@ import {
   Megaphone,
   Paperclip,
   Plus,
+  Search,
+  Sparkles,
   Trash2,
   Upload,
   Wallet,
 } from 'lucide-react';
 import { Announcement, AnnouncementCategory, User } from '@/src/types/models';
 import { announcementService } from '@/src/services/announcementService';
+import { adminAiService } from '@/src/services/adminAiService';
 import {
   formatDateTimeVN,
   prepareAttachmentForFirestore,
 } from '@/src/utils/formatters';
 import { Modal } from '@/src/components/ui/Modal';
 
+export interface AnnouncementDraftPayload {
+  title: string;
+  category: AnnouncementCategory;
+  content: string;
+}
+
 interface AnnouncementManagerViewProps {
   user: User;
   announcements: Announcement[];
+  initialDraft?: AnnouncementDraftPayload | null;
+  onConsumeInitialDraft?: () => void;
   onToast: (type: 'success' | 'error', message: string) => void;
 }
+
+const AI_PRESETS = [
+  'Thông báo họp tổ dân phố',
+  'Thông báo thu phí định kỳ',
+  'Thông báo tổng vệ sinh & PCCC',
+  'Thông báo lịch làm CCCD/VNeID',
+];
 
 const CATEGORIES: AnnouncementCategory[] = [
   'Khẩn cấp',
@@ -35,8 +53,13 @@ const CATEGORIES: AnnouncementCategory[] = [
 export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = ({
   user,
   announcements,
+  initialDraft,
+  onConsumeInitialDraft,
   onToast,
 }) => {
+  const [filterCategory, setFilterCategory] = useState<'Tất cả' | AnnouncementCategory>('Tất cả');
+  const [search, setSearch] = useState('');
+
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Announcement | null>(null);
   const [title, setTitle] = useState('');
@@ -49,6 +72,39 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
   const [saving, setSaving] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
+  // AI Copilot Draft States
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiPreset, setAiPreset] = useState('');
+  const [draftingAi, setDraftingAi] = useState(false);
+
+  useEffect(() => {
+    if (initialDraft) {
+      setEditingItem(null);
+      setTitle(initialDraft.title);
+      setCategory(initialDraft.category);
+      setContent(initialDraft.content);
+      setAttachmentName(undefined);
+      setAttachmentUrl(undefined);
+      setAttachmentKb(0);
+      setAiTopic('');
+      setAiPreset('');
+      setEditorOpen(true);
+      onConsumeInitialDraft?.();
+    }
+  }, [initialDraft, onConsumeInitialDraft]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return announcements.filter((a) => {
+      if (filterCategory !== 'Tất cả' && a.category !== filterCategory) return false;
+      if (!q) return true;
+      return (
+        a.title.toLowerCase().includes(q) ||
+        a.content.toLowerCase().includes(q)
+      );
+    });
+  }, [announcements, filterCategory, search]);
+
   const openCreate = () => {
     setEditingItem(null);
     setTitle('');
@@ -57,6 +113,8 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
     setAttachmentName(undefined);
     setAttachmentUrl(undefined);
     setAttachmentKb(0);
+    setAiTopic('');
+    setAiPreset('');
     setEditorOpen(true);
   };
 
@@ -68,7 +126,38 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
     setAttachmentName(item.attachmentName);
     setAttachmentUrl(item.attachmentUrl);
     setAttachmentKb(0);
+    setAiTopic('');
+    setAiPreset('');
     setEditorOpen(true);
+  };
+
+  const handleAiDraftAnnouncement = async (presetOverride?: string) => {
+    const chosenPreset = presetOverride ?? aiPreset;
+    const topicVal = aiTopic.trim();
+    if (!topicVal && !chosenPreset) {
+      onToast('error', 'Vui lòng nhập từ khóa/ý chính hoặc chọn một mẫu gợi ý.');
+      return;
+    }
+    setDraftingAi(true);
+    try {
+      const draft = await adminAiService.draftAnnouncement({
+        topic: topicVal,
+        preset: chosenPreset || undefined,
+      });
+      setTitle(draft.title);
+      setCategory(draft.category);
+      setContent(draft.content);
+      onToast(
+        'success',
+        draft.source === 'gemini'
+          ? 'Gemini AI đã soạn xong thông báo chuẩn hành chính.'
+          : 'Đã tạo sẵn thông báo theo mẫu hành chính chuẩn mực.'
+      );
+    } catch {
+      onToast('error', 'Không thể soạn thảo nội dung AI lúc này.');
+    } finally {
+      setDraftingAi(false);
+    }
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -132,16 +221,36 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
     }
   };
 
-  const renderCategoryIcon = (cat: AnnouncementCategory) => {
+  const renderCategoryBadge = (cat: AnnouncementCategory) => {
     switch (cat) {
       case 'Khẩn cấp':
-        return <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60">
+            <AlertTriangle className="w-3 h-3" />
+            Khẩn cấp
+          </span>
+        );
       case 'Lịch họp':
-        return <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60">
+            <Calendar className="w-3 h-3" />
+            Lịch họp
+          </span>
+        );
       case 'Thu phí':
-        return <Wallet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60">
+            <Wallet className="w-3 h-3" />
+            Thu phí
+          </span>
+        );
       default:
-        return <Megaphone className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700">
+            <Megaphone className="w-3 h-3" />
+            Thông tin chung
+          </span>
+        );
     }
   };
 
@@ -149,10 +258,10 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
             Quản lý Thông báo
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
             Soạn thảo, chỉnh sửa và đính kèm văn bản thông báo gửi tới toàn bộ cư dân Tổ dân phố 5 - Phường Thiên Hương.
           </p>
         </div>
@@ -160,51 +269,86 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Đăng thông báo mới
         </button>
       </div>
 
-      {announcements.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
+      {/* Filter & Search Bar */}
+      {announcements.length > 0 && (
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80 overflow-x-auto w-fit max-w-full">
+            {(['Tất cả', ...CATEGORIES] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setFilterCategory(cat)}
+                className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  filterCategory === cat
+                    ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm tiêu đề, nội dung thông báo..."
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            />
+          </div>
+        </div>
+      )}
+
+      {filtered.length === 0 ? (
+        <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3 shadow-sm">
           <Megaphone className="w-10 h-10 text-slate-400 mx-auto" />
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Chưa có thông báo nào được đăng
+          <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+            {announcements.length === 0
+              ? 'Chưa có thông báo nào được đăng'
+              : 'Không tìm thấy thông báo phù hợp'}
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Đăng thông báo đầu tiên để gửi lịch họp, thông tin thu phí hoặc chỉ đạo từ Phường Thiên Hương tới các hộ dân.
+          <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
+            {announcements.length === 0
+              ? 'Đăng thông báo đầu tiên để gửi lịch họp, thông tin thu phí hoặc chỉ đạo từ Phường Thiên Hương tới các hộ dân.'
+              : 'Thử thay đổi bộ lọc danh mục hoặc từ khóa tìm kiếm.'}
           </p>
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            Đăng thông báo đầu tiên
-          </button>
+          {announcements.length === 0 && (
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Đăng thông báo đầu tiên
+            </button>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
-          {announcements.map((item) => (
+          {filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-3"
+              className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04] space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
-                      {renderCategoryIcon(item.category)}
-                      {item.category}
-                    </span>
-                    <span aria-hidden="true">·</span>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
+                    {renderCategoryBadge(item.category)}
                     <span className="tabular-nums">{formatDateTimeVN(item.createdAt)}</span>
                     <span aria-hidden="true">·</span>
                     <span>{item.authorName}</span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-zinc-100">
                     {item.title}
                   </h3>
                 </div>
@@ -213,7 +357,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                   <button
                     type="button"
                     onClick={() => openEdit(item)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Chỉnh sửa
@@ -224,14 +368,14 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white hover:bg-rose-700"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
                       >
                         Xác nhận xóa
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                       >
                         Hủy
                       </button>
@@ -240,7 +384,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(item.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Xóa
@@ -249,12 +393,12 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                 </div>
               </div>
 
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed whitespace-pre-line">
                 {item.content}
               </p>
 
               {item.attachmentName && (
-                <div className="pt-2 flex items-center gap-2 text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                <div className="pt-2 flex items-center gap-2 text-xs text-[#2563EB] dark:text-blue-400 font-medium">
                   <Paperclip className="w-3.5 h-3.5" />
                   <span>Tệp đính kèm: {item.attachmentName}</span>
                 </div>
@@ -273,8 +417,68 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
         maxWidthClass="max-w-2xl"
       >
         <form onSubmit={handleSave} className="space-y-4">
+          {/* AI Quick Draft Toolbar */}
+          <div className="rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/80 via-white to-teal-50/70 dark:from-blue-950/30 dark:via-[#111827] dark:to-teal-950/25 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] dark:text-blue-400">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Soạn nhanh bằng AI</span>
+              </div>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                Tự động điền Tiêu đề & Nội dung
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {AI_PRESETS.map((preset) => {
+                const selected = aiPreset === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    disabled={draftingAi}
+                    onClick={() => {
+                      setAiPreset(preset);
+                      void handleAiDraftAnnouncement(preset);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer disabled:opacity-60 ${
+                      selected
+                        ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#2563EB]/60 hover:text-[#2563EB]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={aiTopic}
+                onChange={(e) => setAiTopic(e.target.value)}
+                placeholder="Nhập từ khóa/ý chính (VD: họp tổ 19h30 thứ Sáu, tổng vệ sinh ngõ 3...)"
+                className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              />
+              <button
+                type="button"
+                disabled={draftingAi}
+                onClick={() => void handleAiDraftAnnouncement()}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#2563EB] to-[#0D9488] hover:from-blue-700 hover:to-teal-700 text-white shadow-xs transition-all disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {draftingAi ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+                {draftingAi ? 'Đang soạn thảo...' : 'Tạo nội dung chuẩn hành chính'}
+              </button>
+            </div>
+          </div>
+
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
               Tiêu đề thông báo
             </label>
             <input
@@ -283,18 +487,18 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ví dụ: Lịch tổng vệ sinh ngõ phố đón Tết Nguyên đán..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
               Danh mục / Mức độ ưu tiên
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as AnnouncementCategory)}
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -305,7 +509,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
               Nội dung thông báo
             </label>
             <textarea
@@ -314,19 +518,19 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Nhập đầy đủ thời gian, địa điểm và lưu ý cho các hộ dân..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
               Đính kèm tệp PDF / Word / Hình ảnh (nếu có)
             </label>
-            <label className="flex items-center justify-center gap-2 p-4 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-indigo-500 cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+            <label className="flex items-center justify-center gap-2 p-4 rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 hover:border-indigo-500 cursor-pointer text-sm text-slate-600 dark:text-zinc-300">
               {processingFile ? (
                 <Loader2 className="w-4 h-4 text-indigo-600 animate-spin" />
               ) : (
-                <Upload className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <Upload className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
               )}
               <span>
                 {processingFile
@@ -350,7 +554,7 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
                   setAttachmentUrl(undefined);
                   setAttachmentKb(0);
                 }}
-                className="mt-1.5 text-xs text-rose-600 hover:underline"
+                className="mt-1.5 text-xs text-rose-600 hover:underline cursor-pointer"
               >
                 Gỡ bỏ tệp đính kèm
               </button>
@@ -361,14 +565,14 @@ export const AnnouncementManagerView: React.FC<AnnouncementManagerViewProps> = (
             <button
               type="button"
               onClick={() => setEditorOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={saving || processingFile}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {editingItem ? 'Lưu thay đổi' : 'Đăng thông báo'}

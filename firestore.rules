@@ -29,7 +29,19 @@ service cloud.firestore {
         (request.resource.data.role == 'resident' &&
          request.resource.data.status == 'pending')
       );
-      allow update: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == userId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName',
+          'phone',
+          'dob',
+          'gender',
+          'occupation',
+          'avatarUrl',
+          'vneidStatus'
+        ])
+      );
       allow delete: if isAdmin();
     }
 
@@ -79,6 +91,42 @@ service cloud.firestore {
     }
 
     match /announcements/{announcementId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /adminServices/{serviceId} {
+      allow read: if isAdmin() || (
+        isActiveResident() &&
+        resource.data.userId == request.auth.uid
+      );
+      allow create: if isAdmin() || (
+        isActiveResident() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending'
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /handbooks/{handbookId} {
+      allow read: if isActiveResident() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /emergencies/{emergencyId} {
+      allow read: if isAdmin() || (
+        isActiveResident() &&
+        resource.data.userId == request.auth.uid
+      );
+      allow create: if isAdmin() || (
+        isActiveResident() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'active'
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /hotlines/{hotlineId} {
       allow read: if isActiveResident() || isAdmin();
       allow write: if isAdmin();
     }

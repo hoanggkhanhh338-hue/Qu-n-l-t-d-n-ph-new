@@ -13,6 +13,11 @@ export interface User {
   role: UserRole;
   status: UserStatus;
   rejectionReason?: string;
+  avatarUrl?: string;
+  dob?: string;
+  gender?: Gender;
+  occupation?: string;
+  vneidStatus?: VNeIDStatus;
   createdAt: string;
 }
 
@@ -141,4 +146,94 @@ export interface AccountMatchResult {
   householdHeadName?: string;
   memberName?: string;
   summary: string;
+}
+
+/* ===== 4 NEW SYMMETRIC ENTERPRISE CIVIC-TECH MODULES ===== */
+
+export type AdminServiceType =
+  | 'Xác nhận thông tin cư trú'
+  | 'Khai báo tạm trú/tạm vắng'
+  | 'Giấy giới thiệu sinh hoạt'
+  | 'Xác nhận hoàn cảnh/khác';
+
+export type AdminServiceStatus = 'pending' | 'processing' | 'resolved' | 'rejected';
+
+export interface AdminServiceRequest {
+  id: string;
+  userId: string;
+  householdId: string;
+  householdCode: string;
+  residentName: string;
+  phone: string;
+  serviceType: AdminServiceType;
+  reason: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
+  status: AdminServiceStatus;
+  adminNote?: string;
+  resultAttachmentUrl?: string;
+  resultAttachmentName?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type HandbookCategory =
+  | 'Thủ tục hành chính'
+  | 'Quy ước tổ dân phố'
+  | 'Lịch vệ sinh môi trường'
+  | 'An toàn PCCC';
+
+export interface HandbookArticle {
+  id: string;
+  title: string;
+  category: HandbookCategory;
+  summary: string;
+  content: string;
+  authorName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type EmergencyCategory =
+  | 'Cháy nổ / PCCC'
+  | 'An ninh trật tự'
+  | 'Sự cố điện / nước nghiêm trọng'
+  | 'Y tế khẩn cấp';
+
+export type EmergencyStatus = 'active' | 'coordinating' | 'resolved';
+
+export interface EmergencyAlert {
+  id: string;
+  userId: string;
+  householdId: string;
+  householdCode: string;
+  residentName: string;
+  phone: string;
+  address: string;
+  category: EmergencyCategory;
+  description: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
+  status: EmergencyStatus;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type HotlineCategory =
+  | 'Ban quản lý'
+  | 'Công an'
+  | 'Y tế'
+  | 'PCCC'
+  | 'Điện / Nước';
+
+export interface HotlineContact {
+  id: string;
+  name: string;
+  role: string;
+  phone: string;
+  category: HotlineCategory;
+  note?: string;
+  priority: number;
+  createdAt: string;
 }

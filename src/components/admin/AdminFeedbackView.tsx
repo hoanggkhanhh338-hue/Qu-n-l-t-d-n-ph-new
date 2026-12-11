@@ -1,19 +1,35 @@
 import React, { useMemo, useState } from 'react';
 import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Image as ImageIcon,
+  Loader2,
   MessageSquareText,
   Paperclip,
+  Search,
+  Sparkles,
 } from 'lucide-react';
 import { Feedback, FeedbackCategory, FeedbackStatus } from '@/src/types/models';
 import { feedbackService } from '@/src/services/feedbackService';
+import { adminAiService } from '@/src/services/adminAiService';
 import { formatDateTimeVN } from '@/src/utils/formatters';
 import { FeedbackStatusTag } from '@/src/components/ui/StatusIndicator';
-import { ImageLightbox, Modal } from '@/src/components/ui/Modal';
+import { Drawer } from '@/src/components/ui/Drawer';
+import { ImageLightbox } from '@/src/components/ui/Modal';
 
 interface AdminFeedbackViewProps {
   feedbacks: Feedback[];
   onToast: (type: 'success' | 'error', message: string) => void;
 }
+
+const PAGE_SIZE = 10;
+
+const STEPS: { key: FeedbackStatus; label: string }[] = [
+  { key: 'pending', label: 'Tiếp nhận' },
+  { key: 'processing', label: 'Đang xử lý' },
+  { key: 'resolved', label: 'Đã giải quyết' },
+];
 
 export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
   feedbacks,
@@ -21,19 +37,38 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
 }) => {
   const [statusFilter, setStatusFilter] = useState<'all' | FeedbackStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | FeedbackCategory>('all');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+
   const [activeFeedback, setActiveFeedback] = useState<Feedback | null>(null);
   const [editStatus, setEditStatus] = useState<FeedbackStatus>('processing');
   const [replyText, setReplyText] = useState('');
+  const [suggestingAi, setSuggestingAi] = useState(false);
   const [saving, setSaving] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return feedbacks.filter((item) => {
       const matchStatus = statusFilter === 'all' || item.status === statusFilter;
       const matchCategory = categoryFilter === 'all' || item.category === categoryFilter;
-      return matchStatus && matchCategory;
+      if (!matchStatus || !matchCategory) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.content.toLowerCase().includes(q) ||
+        item.residentName.toLowerCase().includes(q) ||
+        item.householdCode.toLowerCase().includes(q)
+      );
     });
-  }, [feedbacks, statusFilter, categoryFilter]);
+  }, [feedbacks, statusFilter, categoryFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginated = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, safePage]);
 
   const openDetail = (fb: Feedback) => {
     setActiveFeedback(fb);
@@ -60,20 +95,51 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
     }
   };
 
+  const handleAiSuggestReply = async () => {
+    if (!activeFeedback) return;
+    setSuggestingAi(true);
+    try {
+      const res = await adminAiService.suggestCitizenReply({
+        kind: 'feedback',
+        title: activeFeedback.title,
+        category: activeFeedback.category,
+        content: activeFeedback.content,
+        residentName: activeFeedback.residentName,
+        householdCode: activeFeedback.householdCode,
+        status: editStatus,
+      });
+      setReplyText(res.reply);
+      onToast(
+        'success',
+        res.source === 'gemini'
+          ? 'Gemini AI đã gợi ý câu trả lời chuẩn hành chính.'
+          : 'Đã điền mẫu phản hồi hành chính gợi ý.'
+      );
+    } catch {
+      onToast('error', 'Không thể tạo gợi ý phản hồi lúc này.');
+    } finally {
+      setSuggestingAi(false);
+    }
+  };
+
+  const activeStepIdx = activeFeedback
+    ? STEPS.findIndex((s) => s.key === editStatus)
+    : 0;
+
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
           Quản lý Phản ánh & Kiến nghị
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
           Tiếp nhận, phân loại và phản hồi chính thức các kiến nghị của hộ gia đình tại Tổ dân phố 5 - Phường Thiên Hương.
         </p>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 overflow-x-auto">
+      {/* Filters & Search */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80 overflow-x-auto w-fit max-w-full">
           {(
             [
               { id: 'all', label: 'Tất cả' },
@@ -85,11 +151,14 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
             <button
               key={opt.id}
               type="button"
-              onClick={() => setStatusFilter(opt.id)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+              onClick={() => {
+                setStatusFilter(opt.id);
+                setPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 statusFilter === opt.id
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
               }`}
             >
               {opt.label}
@@ -97,95 +166,142 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
           ))}
         </div>
 
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value as 'all' | FeedbackCategory)}
-          className="px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full lg:w-60"
-        >
-          <option value="all">Tất cả danh mục</option>
-          <option value="Vệ sinh môi trường">Vệ sinh môi trường</option>
-          <option value="An ninh trật tự">An ninh trật tự</option>
-          <option value="Hạ tầng điện/nước">Hạ tầng điện/nước</option>
-          <option value="Khác">Khác</option>
-        </select>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Tìm tiêu đề, cư dân, mã hộ..."
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            />
+          </div>
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => {
+              setCategoryFilter(e.target.value as 'all' | FeedbackCategory);
+              setPage(1);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] w-full sm:w-56"
+          >
+            <option value="all">Tất cả danh mục</option>
+            <option value="Vệ sinh môi trường">Vệ sinh môi trường</option>
+            <option value="An ninh trật tự">An ninh trật tự</option>
+            <option value="Hạ tầng điện/nước">Hạ tầng điện/nước</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
       </div>
 
-      {/* Feedback Table */}
-      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+      {/* Feedback Enterprise Table */}
+      <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-10 text-center">
             <MessageSquareText className="w-9 h-9 text-slate-400 mx-auto mb-2.5" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-slate-500 dark:text-zinc-400">
               Không có phản ánh nào trong bộ lọc đã chọn.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-xs font-medium text-slate-500 dark:text-slate-400">
-                  <th className="py-3 px-4">Nội dung phản ánh</th>
-                  <th className="py-3 px-4">Cư dân / Hộ</th>
-                  <th className="py-3 px-4">Danh mục</th>
-                  <th className="py-3 px-4">Ngày gửi</th>
-                  <th className="py-3 px-4">Trạng thái</th>
-                  <th className="py-3 px-4 text-right">Xử lý</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                {filtered.map((fb) => (
-                  <tr
-                    key={fb.id}
-                    onClick={() => openDetail(fb)}
-                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
-                  >
-                    <td className="py-3.5 px-4 max-w-md">
-                      <p className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-1">
-                        {fb.title}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                        {fb.content}
-                      </p>
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <p className="font-medium text-slate-900 dark:text-slate-100">
-                        {fb.residentName}
-                      </p>
-                      <p className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                        {fb.householdCode}
-                      </p>
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                      {fb.category}
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
-                      {formatDateTimeVN(fb.createdAt)}
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <FeedbackStatusTag status={fb.status} />
-                    </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openDetail(fb);
-                        }}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
-                      >
-                        Phản hồi
-                      </button>
-                    </td>
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-zinc-950/60 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                    <th className="py-3 px-4">Nội dung phản ánh</th>
+                    <th className="py-3 px-4">Cư dân / Hộ</th>
+                    <th className="py-3 px-4">Danh mục</th>
+                    <th className="py-3 px-4">Ngày gửi</th>
+                    <th className="py-3 px-4">Trạng thái</th>
+                    <th className="py-3 px-4 text-right">Xử lý</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 text-sm">
+                  {paginated.map((fb) => (
+                    <tr
+                      key={fb.id}
+                      onClick={() => openDetail(fb)}
+                      className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
+                    >
+                      <td className="py-3 px-4 max-w-md">
+                        <p className="font-semibold text-slate-900 dark:text-zinc-100 line-clamp-1">
+                          {fb.title}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1 mt-0.5">
+                          {fb.content}
+                        </p>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <p className="font-medium text-slate-900 dark:text-zinc-100">
+                          {fb.residentName}
+                        </p>
+                        <p className="text-xs font-mono text-slate-500 dark:text-zinc-400 tabular-nums">
+                          {fb.householdCode}
+                        </p>
+                      </td>
+                      <td className="py-3 px-4 text-slate-600 dark:text-zinc-300 whitespace-nowrap">
+                        {fb.category}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                        {formatDateTimeVN(fb.createdAt)}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <FeedbackStatusTag status={fb.status} />
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openDetail(fb);
+                          }}
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 cursor-pointer"
+                        >
+                          Chi tiết & Phản hồi
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {totalPages > 1 && (
+              <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-zinc-950/40 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
+                <span className="tabular-nums">
+                  Trang {safePage} / {totalPages} ({filtered.length} phản ánh)
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      {/* Feedback Detail & Admin Response Modal */}
-      <Modal
+      {/* Feedback Slide-over Detail Panel */}
+      <Drawer
         open={Boolean(activeFeedback)}
         onClose={() => setActiveFeedback(null)}
         title={activeFeedback?.title || 'Chi tiết phản ánh'}
@@ -194,23 +310,68 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
             ? `${activeFeedback.residentName} (${activeFeedback.householdCode}) · ${activeFeedback.category} · ${formatDateTimeVN(activeFeedback.createdAt)}`
             : undefined
         }
-        maxWidthClass="max-w-2xl"
+        widthClass="max-w-xl"
       >
         {activeFeedback && (
-          <form onSubmit={handleSaveReply} className="space-y-5">
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+          <form onSubmit={handleSaveReply} className="space-y-6">
+            {/* Stepper Progress */}
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-slate-800">
+              <div className="grid grid-cols-3 gap-2">
+                {STEPS.map((step, index) => {
+                  const completed = index <= activeStepIdx;
+                  return (
+                    <div key={step.key} className="space-y-1.5">
+                      <div
+                        className={`h-1.5 rounded-full transition-colors ${
+                          completed
+                            ? editStatus === 'resolved'
+                              ? 'bg-emerald-500'
+                              : 'bg-indigo-600 dark:bg-indigo-500'
+                            : 'bg-slate-200 dark:bg-zinc-800'
+                        }`}
+                      />
+                      <div className="flex items-center gap-1 text-xs">
+                        {completed && (
+                          <CheckCircle2
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              editStatus === 'resolved'
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-indigo-600 dark:text-indigo-400'
+                            }`}
+                          />
+                        )}
+                        <span
+                          className={
+                            completed
+                              ? 'font-medium text-slate-900 dark:text-zinc-100'
+                              : 'text-slate-400 dark:text-zinc-500'
+                          }
+                        >
+                          {step.label}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-slate-800 space-y-3">
+              <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                Nội dung kiến nghị từ cư dân
+              </p>
+              <p className="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
                 {activeFeedback.content}
               </p>
 
               {activeFeedback.attachmentUrl && (
-                <div>
+                <div className="pt-2">
                   {activeFeedback.attachmentUrl.startsWith('data:image/') ||
                   activeFeedback.attachmentUrl.match(/\.(jpg|jpeg|png|webp)$/i) ? (
                     <button
                       type="button"
                       onClick={() => setLightboxUrl(activeFeedback.attachmentUrl || null)}
-                      className="inline-flex items-center gap-3 p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-400"
+                      className="inline-flex items-center gap-3 p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] hover:border-indigo-400 cursor-pointer"
                     >
                       <img
                         src={activeFeedback.attachmentUrl}
@@ -218,7 +379,7 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
                         referrerPolicy="no-referrer"
                         className="w-16 h-12 object-cover rounded"
                       />
-                      <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 pr-2">
+                      <span className="text-xs font-medium text-slate-700 dark:text-zinc-300 flex items-center gap-1.5 pr-2">
                         <ImageIcon className="w-3.5 h-3.5 text-indigo-500" />
                         Nhấn để xem ảnh rõ nét
                       </span>
@@ -238,13 +399,13 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Trạng thái xử lý
+              <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Cập nhật trạng thái xử lý
               </label>
               <select
                 value={editStatus}
                 onChange={(e) => setEditStatus(e.target.value as FeedbackStatus)}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               >
                 <option value="pending">Chờ xử lý</option>
                 <option value="processing">Đang xử lý</option>
@@ -253,37 +414,52 @@ export const AdminFeedbackView: React.FC<AdminFeedbackViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Nội dung phản hồi gửi lại cư dân
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300">
+                  Nội dung phản hồi chính thức gửi lại cư dân
+                </label>
+                <button
+                  type="button"
+                  disabled={suggestingAi}
+                  onClick={handleAiSuggestReply}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200/80 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:text-blue-300 dark:border-blue-800/60 transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  {suggestingAi ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5" />
+                  )}
+                  {suggestingAi ? 'Đang gợi ý...' : 'AI Gợi ý phản hồi'}
+                </button>
+              </div>
               <textarea
                 rows={4}
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Nhập thông báo kết quả xử lý hoặc kế hoạch khắc phục của Ban quản lý..."
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setActiveFeedback(null)}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-60"
+                className="px-4 py-2 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
               >
                 {saving ? 'Đang lưu...' : 'Lưu cập nhật & Gửi phản hồi'}
               </button>
             </div>
           </form>
         )}
-      </Modal>
+      </Drawer>
 
       <ImageLightbox
         imageUrl={lightboxUrl}

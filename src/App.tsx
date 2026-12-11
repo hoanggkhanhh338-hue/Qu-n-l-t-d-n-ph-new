@@ -7,19 +7,28 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { User as FirebaseUser } from 'firebase/auth';
 import {
   AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  FileBadge2,
   Home,
-  Loader2,
   Megaphone,
   MessageSquareText,
   Newspaper,
+  Siren,
   UserCheck,
+  UserCircle2,
   Users,
   Wallet,
 } from 'lucide-react';
 import {
+  AdminServiceRequest,
   Announcement,
+  EmergencyAlert,
   FeeCampaign,
   Feedback,
+  HandbookArticle,
+  HotlineContact,
   Household,
   Member,
   Transaction,
@@ -31,20 +40,39 @@ import { residentService } from '@/src/services/residentService';
 import { feeService } from '@/src/services/feeService';
 import { feedbackService } from '@/src/services/feedbackService';
 import { announcementService } from '@/src/services/announcementService';
-import { generateId } from '@/src/utils/formatters';
+import { adminServiceRequestService } from '@/src/services/adminServiceRequestService';
+import { handbookService } from '@/src/services/handbookService';
+import { emergencyService } from '@/src/services/emergencyService';
+import { formatDateTimeVN, generateId } from '@/src/utils/formatters';
 import { AuthScreen } from '@/src/components/auth/AuthScreen';
-import { AppShell, NavItem } from '@/src/components/layout/AppShell';
+import {
+  AppShell,
+  HeaderNotificationItem,
+  NavItem,
+} from '@/src/components/layout/AppShell';
+import { AppShellSkeleton } from '@/src/components/ui/Skeletons';
 import { ToastContainer, ToastMessage } from '@/src/components/ui/Toast';
+import { PersonalProfileView } from '@/src/components/resident/PersonalProfileView';
 import { HouseholdProfileView } from '@/src/components/resident/HouseholdProfileView';
+import { ResidentAdminServicesView } from '@/src/components/resident/ResidentAdminServicesView';
 import { FeePaymentView } from '@/src/components/resident/FeePaymentView';
 import { FeedbackView } from '@/src/components/resident/FeedbackView';
+import { ResidentHandbookView } from '@/src/components/resident/ResidentHandbookView';
+import { ResidentEmergencyView } from '@/src/components/resident/ResidentEmergencyView';
 import { AnnouncementFeedView } from '@/src/components/resident/AnnouncementFeedView';
 import { ResidentAssistantWidget } from '@/src/components/resident/ResidentAssistantWidget';
+import { AdminOverviewView } from '@/src/components/admin/AdminOverviewView';
 import { ResidentManagementView } from '@/src/components/admin/ResidentManagementView';
 import { AccountApprovalView } from '@/src/components/admin/AccountApprovalView';
+import { AdminServiceRequestsView } from '@/src/components/admin/AdminServiceRequestsView';
 import { FeeManagementView } from '@/src/components/admin/FeeManagementView';
 import { AdminFeedbackView } from '@/src/components/admin/AdminFeedbackView';
-import { AnnouncementManagerView } from '@/src/components/admin/AnnouncementManagerView';
+import { AdminHandbookView } from '@/src/components/admin/AdminHandbookView';
+import { AdminEmergencyView } from '@/src/components/admin/AdminEmergencyView';
+import {
+  AnnouncementDraftPayload,
+  AnnouncementManagerView,
+} from '@/src/components/admin/AnnouncementManagerView';
 
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -67,9 +95,18 @@ export default function App() {
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [vietqrSettings, setVietqrSettings] = useState<VietQRSettings | null>(null);
+  const [serviceRequests, setServiceRequests] = useState<AdminServiceRequest[]>([]);
+  const [handbooks, setHandbooks] = useState<HandbookArticle[]>([]);
+  const [emergencies, setEmergencies] = useState<EmergencyAlert[]>([]);
+  const [hotlines, setHotlines] = useState<HotlineContact[]>([]);
 
   const [residentTab, setResidentTab] = useState<string>('profile');
-  const [adminTab, setAdminTab] = useState<string>('residents');
+  const [adminTab, setAdminTab] = useState<string>('overview');
+  const [quickSelectedHouseholdId, setQuickSelectedHouseholdId] = useState<string | null>(
+    null
+  );
+  const [pendingAnnouncementDraft, setPendingAnnouncementDraft] =
+    useState<AnnouncementDraftPayload | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
@@ -121,6 +158,10 @@ export default function App() {
         setFeedbacks([]);
         setAnnouncements([]);
         setVietqrSettings(null);
+        setServiceRequests([]);
+        setHandbooks([]);
+        setEmergencies([]);
+        setHotlines([]);
       } else {
         setProfileLoading(true);
       }
@@ -136,7 +177,6 @@ export default function App() {
       firebaseUser.uid,
       (profile) => {
         if (profile) {
-          // Ensure admin@tdp5.vn always resolves as active admin
           if (
             profile.email.toLowerCase() === ADMIN_EMAIL &&
             (profile.role !== 'admin' || profile.status !== 'active')
@@ -158,11 +198,12 @@ export default function App() {
     return () => unsubscribe();
   }, [firebaseUser, handleListenerError]);
 
-  // 3. Subscribe to shared & role-specific Firestore collections when active
+  // 3. Subscribe to role-specific & shared Firestore collections when active
   const isActiveAdmin =
     currentUser?.status === 'active' && currentUser.role === 'admin';
   const isActiveResident =
     currentUser?.status === 'active' && currentUser.role === 'resident';
+  const currentUserId = currentUser?.id || '';
   const residentHouseholdCode = currentUser?.householdCode || '';
 
   useEffect(() => {
@@ -193,6 +234,22 @@ export default function App() {
       setAnnouncements,
       handleListenerError
     );
+    const unsubRequests = adminServiceRequestService.subscribeAllRequests(
+      setServiceRequests,
+      handleListenerError
+    );
+    const unsubHandbooks = handbookService.subscribeHandbooks(
+      setHandbooks,
+      handleListenerError
+    );
+    const unsubEmergencies = emergencyService.subscribeAllEmergencies(
+      setEmergencies,
+      handleListenerError
+    );
+    const unsubHotlines = emergencyService.subscribeHotlines(
+      setHotlines,
+      handleListenerError
+    );
 
     return () => {
       unsubUsers();
@@ -202,8 +259,52 @@ export default function App() {
       unsubTransactions();
       unsubFeedbacks();
       unsubAnnouncements();
+      unsubRequests();
+      unsubHandbooks();
+      unsubEmergencies();
+      unsubHotlines();
     };
   }, [isActiveAdmin, handleListenerError]);
+
+  useEffect(() => {
+    if (!isActiveResident || !currentUserId) return;
+
+    const unsubCampaigns = feeService.subscribeCampaigns(
+      setCampaigns,
+      handleListenerError
+    );
+    const unsubAnnouncements = announcementService.subscribeAnnouncements(
+      setAnnouncements,
+      handleListenerError
+    );
+    const unsubRequests = adminServiceRequestService.subscribeRequestsByUser(
+      currentUserId,
+      setServiceRequests,
+      handleListenerError
+    );
+    const unsubHandbooks = handbookService.subscribeHandbooks(
+      setHandbooks,
+      handleListenerError
+    );
+    const unsubEmergencies = emergencyService.subscribeEmergenciesByUser(
+      currentUserId,
+      setEmergencies,
+      handleListenerError
+    );
+    const unsubHotlines = emergencyService.subscribeHotlines(
+      setHotlines,
+      handleListenerError
+    );
+
+    return () => {
+      unsubCampaigns();
+      unsubAnnouncements();
+      unsubRequests();
+      unsubHandbooks();
+      unsubEmergencies();
+      unsubHotlines();
+    };
+  }, [isActiveResident, currentUserId, handleListenerError]);
 
   useEffect(() => {
     if (!isActiveResident || !residentHouseholdCode) return;
@@ -213,19 +314,9 @@ export default function App() {
       setResidentHousehold,
       handleListenerError
     );
-    const unsubCampaigns = feeService.subscribeCampaigns(
-      setCampaigns,
-      handleListenerError
-    );
-    const unsubAnnouncements = announcementService.subscribeAnnouncements(
-      setAnnouncements,
-      handleListenerError
-    );
 
     return () => {
       unsubHousehold();
-      unsubCampaigns();
-      unsubAnnouncements();
     };
   }, [isActiveResident, residentHouseholdCode, handleListenerError]);
 
@@ -278,7 +369,8 @@ export default function App() {
   const handleLogout = async () => {
     await authService.logout();
     setResidentTab('profile');
-    setAdminTab('residents');
+    setAdminTab('overview');
+    setQuickSelectedHouseholdId(null);
   };
 
   // Admin derived users
@@ -291,6 +383,14 @@ export default function App() {
     [allUsers]
   );
 
+  // Linked member record for Resident Personal Profile
+  const linkedMember = useMemo(() => {
+    if (!currentUser || isActiveAdmin) return undefined;
+    const cleanCccd = currentUser.cccd.trim();
+    if (!cleanCccd) return undefined;
+    return members.find((m) => m.cccd.trim() === cleanCccd);
+  }, [currentUser, isActiveAdmin, members]);
+
   // Resident derived counts
   const residentUnpaidCount = useMemo(() => {
     if (!residentHousehold) return 0;
@@ -302,13 +402,34 @@ export default function App() {
     }).length;
   }, [campaigns, residentHousehold, transactions]);
 
+  const residentActiveServiceCount = useMemo(
+    () =>
+      serviceRequests.filter(
+        (r) => r.status === 'pending' || r.status === 'processing'
+      ).length,
+    [serviceRequests]
+  );
+
   const residentNavItems: NavItem[] = useMemo(
     () => [
       {
+        id: 'personal',
+        label: 'Hồ sơ cá nhân',
+        shortLabel: 'Cá nhân',
+        icon: UserCircle2,
+      },
+      {
         id: 'profile',
         label: 'Hồ sơ hộ gia đình',
-        shortLabel: 'Hồ sơ',
+        shortLabel: 'Hộ gia đình',
         icon: Home,
+      },
+      {
+        id: 'services',
+        label: 'Dịch vụ hành chính',
+        shortLabel: 'Hành chính',
+        icon: FileBadge2,
+        badgeCount: residentActiveServiceCount,
       },
       {
         id: 'fees',
@@ -324,15 +445,29 @@ export default function App() {
         icon: MessageSquareText,
       },
       {
+        id: 'handbook',
+        label: 'Sổ tay cư dân',
+        shortLabel: 'Sổ tay',
+        icon: BookOpen,
+      },
+      {
+        id: 'emergency',
+        label: 'Khẩn cấp & Hotline',
+        shortLabel: 'Khẩn cấp',
+        icon: Siren,
+        highlight: 'danger',
+      },
+      {
         id: 'announcements',
         label: 'Bảng tin Thông báo',
         shortLabel: 'Thông báo',
         icon: Newspaper,
       },
     ],
-    [residentUnpaidCount]
+    [residentActiveServiceCount, residentUnpaidCount]
   );
 
+  // Admin derived counts
   const pendingTxCount = useMemo(
     () => transactions.filter((t) => t.status === 'pending').length,
     [transactions]
@@ -341,9 +476,23 @@ export default function App() {
     () => feedbacks.filter((f) => f.status === 'pending').length,
     [feedbacks]
   );
+  const pendingServiceCount = useMemo(
+    () => serviceRequests.filter((r) => r.status === 'pending').length,
+    [serviceRequests]
+  );
+  const activeEmergencyAlerts = useMemo(
+    () => emergencies.filter((e) => e.status === 'active'),
+    [emergencies]
+  );
 
   const adminNavItems: NavItem[] = useMemo(
     () => [
+      {
+        id: 'overview',
+        label: 'Tổng quan & Thống kê',
+        shortLabel: 'Tổng quan',
+        icon: BarChart3,
+      },
       {
         id: 'residents',
         label: 'Cư dân & Hộ gia đình',
@@ -356,6 +505,13 @@ export default function App() {
         shortLabel: 'Duyệt TK',
         icon: UserCheck,
         badgeCount: pendingUsers.length,
+      },
+      {
+        id: 'services',
+        label: 'Dịch vụ hành chính',
+        shortLabel: 'Hành chính',
+        icon: FileBadge2,
+        badgeCount: pendingServiceCount,
       },
       {
         id: 'fees',
@@ -372,22 +528,120 @@ export default function App() {
         badgeCount: pendingFeedbackCount,
       },
       {
+        id: 'handbook',
+        label: 'Quản lý Sổ tay',
+        shortLabel: 'Sổ tay',
+        icon: BookOpen,
+      },
+      {
+        id: 'emergency',
+        label: 'Điều hành Khẩn cấp',
+        shortLabel: 'Khẩn cấp',
+        icon: Siren,
+        badgeCount: activeEmergencyAlerts.length,
+        highlight: 'danger',
+      },
+      {
         id: 'announcements',
         label: 'Quản lý Thông báo',
         shortLabel: 'Thông báo',
         icon: Megaphone,
       },
     ],
-    [pendingUsers.length, pendingTxCount, pendingFeedbackCount]
+    [
+      activeEmergencyAlerts.length,
+      pendingFeedbackCount,
+      pendingServiceCount,
+      pendingTxCount,
+      pendingUsers.length,
+    ]
   );
 
+  const urgentAnnouncementCount = useMemo(
+    () => announcements.filter((a) => a.category === 'Khẩn cấp').length,
+    [announcements]
+  );
+
+  const headerNotifications = useMemo<HeaderNotificationItem[]>(() => {
+    if (currentUser?.role === 'admin') {
+      return [
+        {
+          id: 'notif_sos',
+          title: 'Tín hiệu SOS khẩn cấp chưa tiếp nhận',
+          description: 'Cần điều phối lực lượng hỗ trợ cư dân ngay lập tức',
+          count: activeEmergencyAlerts.length,
+          targetTab: 'emergency',
+          tone: 'danger',
+        },
+        {
+          id: 'notif_services',
+          title: 'Hồ sơ dịch vụ hành chính chờ xử lý',
+          description: 'Kiểm tra yêu cầu xác nhận cư trú, giấy giới thiệu',
+          count: pendingServiceCount,
+          targetTab: 'services',
+        },
+        {
+          id: 'notif_approvals',
+          title: 'Tài khoản cư dân chờ duyệt',
+          description: 'Kiểm tra mã hộ khẩu và phê duyệt tài khoản mới',
+          count: pendingUsers.length,
+          targetTab: 'approvals',
+        },
+        {
+          id: 'notif_fees',
+          title: 'Biên lai VietQR chờ đối soát',
+          description: 'Xác nhận các khoản thu cư dân đã chuyển khoản',
+          count: pendingTxCount,
+          targetTab: 'fees',
+        },
+        {
+          id: 'notif_feedbacks',
+          title: 'Phản ánh kiến nghị mới',
+          description: 'Phân loại và cập nhật tiến độ xử lý cho cư dân',
+          count: pendingFeedbackCount,
+          targetTab: 'feedbacks',
+        },
+      ];
+    }
+
+    return [
+      {
+        id: 'notif_res_fees',
+        title: 'Khoản thu hộ gia đình cần đóng',
+        description: 'Xem mã VietQR và gửi ảnh minh chứng chuyển khoản',
+        count: residentUnpaidCount,
+        targetTab: 'fees',
+      },
+      {
+        id: 'notif_res_services',
+        title: 'Hồ sơ hành chính đang xử lý',
+        description: 'Theo dõi tiến độ giải quyết hồ sơ trực tuyến',
+        count: residentActiveServiceCount,
+        targetTab: 'services',
+      },
+      {
+        id: 'notif_res_urgent',
+        title: 'Thông báo khẩn cấp Tổ dân phố 5',
+        description: 'Xem các thông báo quan trọng được ghim đầu bảng tin',
+        count: urgentAnnouncementCount,
+        targetTab: 'announcements',
+        tone: 'danger',
+      },
+    ];
+  }, [
+    activeEmergencyAlerts.length,
+    currentUser?.role,
+    pendingFeedbackCount,
+    pendingServiceCount,
+    pendingTxCount,
+    pendingUsers.length,
+    residentActiveServiceCount,
+    residentUnpaidCount,
+    urgentAnnouncementCount,
+  ]);
+
   if (!authReady || (firebaseUser && profileLoading)) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center gap-3 text-slate-600 dark:text-slate-300">
-        <Loader2 className="w-7 h-7 animate-spin text-indigo-600 dark:text-indigo-400" />
-        <p className="text-sm font-medium">Đang kết nối hệ thống Tổ dân phố 5...</p>
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   if (!firebaseUser || !currentUser || currentUser.status !== 'active') {
@@ -411,6 +665,7 @@ export default function App() {
   }
 
   const isAdmin = currentUser.role === 'admin';
+  const newestSos = activeEmergencyAlerts[0];
 
   return (
     <>
@@ -423,6 +678,17 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onLogout={handleLogout}
         onToast={addToast}
+        hasSyncError={Boolean(firestoreError)}
+        notifications={headerNotifications}
+        households={isAdmin ? households : residentHousehold ? [residentHousehold] : []}
+        members={members}
+        campaigns={campaigns}
+        announcements={announcements}
+        handbooks={handbooks}
+        onQuickSelectHousehold={(householdId) => {
+          setAdminTab('residents');
+          setQuickSelectedHouseholdId(householdId);
+        }}
       >
         {firestoreError && (
           <div className="mb-6 flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-sm text-amber-800 dark:text-amber-200">
@@ -434,13 +700,71 @@ export default function App() {
           </div>
         )}
 
+        {/* Global Real-Time Admin SOS Alert Banner */}
+        {isAdmin && activeEmergencyAlerts.length > 0 && newestSos && (
+          <div className="mb-6 rounded-[14px] bg-gradient-to-r from-[#DC2626] to-rose-700 text-white p-4 sm:px-5 shadow-lg shadow-red-600/20 border border-red-400/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 animate-pulse">
+                <Siren className="w-5 h-5 text-white" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-md bg-white text-[#DC2626] text-[11px] font-bold uppercase tracking-wider">
+                    SOS Khẩn cấp ({activeEmergencyAlerts.length})
+                  </span>
+                  <span className="text-xs text-rose-100 font-medium tabular-nums">
+                    {formatDateTimeVN(newestSos.createdAt)}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm sm:text-base font-semibold truncate">
+                  {newestSos.category} · {newestSos.residentName} (Hộ {newestSos.householdCode})
+                </p>
+                <p className="text-xs text-rose-100 truncate">
+                  Địa chỉ: {newestSos.address} · SĐT: {newestSos.phone}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setAdminTab('emergency')}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#DC2626] hover:bg-rose-50 font-semibold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start md:self-center"
+            >
+              Xử lý ngay
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {isAdmin ? (
           <>
+            {adminTab === 'overview' && (
+              <AdminOverviewView
+                households={households}
+                members={members}
+                campaigns={campaigns}
+                transactions={transactions}
+                feedbacks={feedbacks}
+                serviceRequests={serviceRequests}
+                emergencies={emergencies}
+                pendingUsersCount={pendingUsers.length}
+                onNavigate={setAdminTab}
+                onPublishReportAsAnnouncement={(draft) => {
+                  setPendingAnnouncementDraft(draft);
+                  setAdminTab('announcements');
+                }}
+                onToast={addToast}
+              />
+            )}
             {adminTab === 'residents' && (
               <ResidentManagementView
                 households={households}
                 members={members}
                 feedbacks={feedbacks}
+                campaigns={campaigns}
+                transactions={transactions}
+                quickSelectedHouseholdId={quickSelectedHouseholdId}
+                onClearQuickSelectedHousehold={() => setQuickSelectedHouseholdId(null)}
                 onToast={addToast}
               />
             )}
@@ -450,6 +774,12 @@ export default function App() {
                 processedUsers={processedUsers}
                 households={households}
                 members={members}
+                onToast={addToast}
+              />
+            )}
+            {adminTab === 'services' && (
+              <AdminServiceRequestsView
+                requests={serviceRequests}
                 onToast={addToast}
               />
             )}
@@ -465,21 +795,52 @@ export default function App() {
             {adminTab === 'feedbacks' && (
               <AdminFeedbackView feedbacks={feedbacks} onToast={addToast} />
             )}
+            {adminTab === 'handbook' && (
+              <AdminHandbookView
+                user={currentUser}
+                articles={handbooks}
+                onToast={addToast}
+              />
+            )}
+            {adminTab === 'emergency' && (
+              <AdminEmergencyView
+                alerts={emergencies}
+                hotlines={hotlines}
+                onToast={addToast}
+              />
+            )}
             {adminTab === 'announcements' && (
               <AnnouncementManagerView
                 user={currentUser}
                 announcements={announcements}
+                initialDraft={pendingAnnouncementDraft}
+                onConsumeInitialDraft={() => setPendingAnnouncementDraft(null)}
                 onToast={addToast}
               />
             )}
           </>
         ) : (
           <>
+            {residentTab === 'personal' && (
+              <PersonalProfileView
+                user={currentUser}
+                linkedMember={linkedMember}
+                onToast={addToast}
+              />
+            )}
             {residentTab === 'profile' && (
               <HouseholdProfileView
                 user={currentUser}
                 household={residentHousehold}
                 members={members}
+                onToast={addToast}
+              />
+            )}
+            {residentTab === 'services' && (
+              <ResidentAdminServicesView
+                user={currentUser}
+                household={residentHousehold}
+                requests={serviceRequests}
                 onToast={addToast}
               />
             )}
@@ -498,6 +859,18 @@ export default function App() {
                 user={currentUser}
                 household={residentHousehold}
                 feedbacks={feedbacks}
+                onToast={addToast}
+              />
+            )}
+            {residentTab === 'handbook' && (
+              <ResidentHandbookView articles={handbooks} />
+            )}
+            {residentTab === 'emergency' && (
+              <ResidentEmergencyView
+                user={currentUser}
+                household={residentHousehold}
+                alerts={emergencies}
+                hotlines={hotlines}
                 onToast={addToast}
               />
             )}

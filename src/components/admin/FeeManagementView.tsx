@@ -1,11 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
   Eye,
   Landmark,
   Loader2,
   Plus,
   Receipt,
+  Search,
   Settings,
   Wallet,
   XCircle,
@@ -20,6 +24,7 @@ import {
 } from '@/src/types/models';
 import { feeService } from '@/src/services/feeService';
 import { formatDateTimeVN, formatDateVN, formatVND } from '@/src/utils/formatters';
+import { exportToCsv } from '@/src/utils/exportCsv';
 import { TransactionStatusTag } from '@/src/components/ui/StatusIndicator';
 import { ImageLightbox, Modal } from '@/src/components/ui/Modal';
 
@@ -50,6 +55,8 @@ const POPULAR_BANKS = [
   { id: 'OCB', name: 'OCB' },
 ];
 
+const PAGE_SIZE = 10;
+
 export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
   campaigns,
   transactions,
@@ -59,6 +66,8 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'campaigns' | 'reconcile'>('campaigns');
   const [txFilter, setTxFilter] = useState<'all' | TransactionStatus>('pending');
+  const [txSearch, setTxSearch] = useState('');
+  const [txPage, setTxPage] = useState(1);
 
   // Create campaign modal
   const [createOpen, setCreateOpen] = useState(false);
@@ -86,19 +95,64 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
   const [processingTxId, setProcessingTxId] = useState<string | null>(null);
 
   const filteredTransactions = useMemo(() => {
+    const q = txSearch.trim().toLowerCase();
     const sorted = [...transactions].sort((a, b) => {
       const timeA = a.submittedAt ? new Date(a.submittedAt).getTime() : 0;
       const timeB = b.submittedAt ? new Date(b.submittedAt).getTime() : 0;
       return timeB - timeA;
     });
-    if (txFilter === 'all') return sorted;
-    return sorted.filter((t) => t.status === txFilter);
-  }, [transactions, txFilter]);
+    return sorted.filter((t) => {
+      if (txFilter !== 'all' && t.status !== txFilter) return false;
+      if (!q) return true;
+      const camp = campaigns.find((c) => c.id === t.campaignId);
+      return (
+        t.householdCode.toLowerCase().includes(q) ||
+        t.headName.toLowerCase().includes(q) ||
+        (camp?.title.toLowerCase().includes(q) ?? false) ||
+        (t.note?.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [transactions, txFilter, txSearch, campaigns]);
+
+  const totalTxPages = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
+  const safeTxPage = Math.min(txPage, totalTxPages);
+  const paginatedTransactions = useMemo(() => {
+    const start = (safeTxPage - 1) * PAGE_SIZE;
+    return filteredTransactions.slice(start, start + PAGE_SIZE);
+  }, [filteredTransactions, safeTxPage]);
 
   const pendingCount = useMemo(
     () => transactions.filter((t) => t.status === 'pending').length,
     [transactions]
   );
+
+  const handleExportFeesCsv = () => {
+    const campMap = new Map(campaigns.map((c) => [c.id, c]));
+    exportToCsv(
+      `bao_cao_thu_phi_tdp5_${new Date().toISOString().slice(0, 10)}.csv`,
+      ['Mã hộ', 'Chủ hộ', 'Khoản thu', 'Số tiền (VNĐ)', 'Trạng thái', 'Thời gian nộp', 'Ghi chú'],
+      filteredTransactions.map((tx) => {
+        const statusLabel =
+          tx.status === 'paid'
+            ? 'Đã thanh toán'
+            : tx.status === 'pending'
+            ? 'Chờ xác nhận'
+            : tx.status === 'rejected'
+            ? 'Từ chối'
+            : 'Chưa thanh toán';
+        return [
+          tx.householdCode,
+          tx.headName,
+          campMap.get(tx.campaignId)?.title || 'Khoản thu Tổ dân phố',
+          tx.amount,
+          statusLabel,
+          formatDateTimeVN(tx.submittedAt || ''),
+          tx.note || tx.rejectionReason || '',
+        ];
+      })
+    );
+    onToast('success', `Đã xuất báo cáo CSV gồm ${filteredTransactions.length} giao dịch.`);
+  };
 
   const openBankConfigModal = () => {
     const currentBank = vietqrSettings?.bankId || 'MB';
@@ -114,7 +168,10 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
     e.preventDefault();
     const resolvedBankId = (bankId === 'OTHER' ? customBankId : bankId).trim().toUpperCase();
     if (!resolvedBankId || !accountNo.trim() || !accountName.trim()) {
-      onToast('error', 'Vui lòng nhập đầy đủ mã ngân hàng, số tài khoản và tên chủ tài khoản.');
+      onToast(
+        'error',
+        'Vui lòng nhập đầy đủ mã ngân hàng, số tài khoản và tên chủ tài khoản.'
+      );
       return;
     }
 
@@ -171,7 +228,10 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
     setProcessingTxId(tx.id);
     try {
       await feeService.approveTransaction(tx.id);
-      onToast('success', `Đã xác nhận thu ${formatVND(tx.amount)} từ hộ ${tx.householdCode}.`);
+      onToast(
+        'success',
+        `Đã xác nhận thu ${formatVND(tx.amount)} từ hộ ${tx.householdCode}.`
+      );
     } catch {
       onToast('error', 'Không thể xác nhận giao dịch.');
     } finally {
@@ -199,28 +259,37 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Quản lý Thu phí & Xác nhận thanh toán
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+            Quản lý Thu phí & Đối soát VietQR
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Cấu hình tài khoản nhận quỹ, tạo đợt thu phí và đối soát biên lai chuyển khoản VietQR từ cư dân.
+          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+            Cấu hình tài khoản nhận quỹ, phát hành đợt thu và phê duyệt biên lai chuyển khoản từ cư dân.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={openBankConfigModal}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0"
+            onClick={handleExportFeesCsv}
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Settings className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <Download className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
+            Xuất CSV
+          </button>
+
+          <button
+            type="button"
+            onClick={openBankConfigModal}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Settings className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
             Cấu hình tài khoản nhận phí
           </button>
 
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Tạo khoản thu mới
@@ -229,18 +298,18 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
       </div>
 
       {/* Current VietQR Receiving Account Summary */}
-      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-[#2563EB] dark:text-blue-400 flex items-center justify-center shrink-0">
             <Landmark className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
               Tài khoản ngân hàng nhận phí VietQR hiện hành
             </p>
             {vietqrSettings?.bankId && vietqrSettings?.accountNo ? (
-              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="font-mono text-indigo-600 dark:text-indigo-400">
+              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-zinc-100 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="font-mono text-[#2563EB] dark:text-blue-400">
                   {vietqrSettings.bankId}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -258,20 +327,21 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
         <button
           type="button"
           onClick={openBankConfigModal}
-          className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap shrink-0 self-start sm:self-center"
+          className="text-xs font-medium text-[#2563EB] dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 self-start sm:self-center cursor-pointer"
         >
           {vietqrSettings ? 'Thay đổi tài khoản' : 'Thiết lập ngay'}
         </button>
       </div>
 
-      <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80">
+      {/* Mode Tabs */}
+      <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80">
         <button
           type="button"
           onClick={() => setActiveTab('campaigns')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeTab === 'campaigns'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
+              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
           }`}
         >
           Quản lý đợt thu phí ({campaigns.length})
@@ -279,10 +349,10 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('reconcile')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeTab === 'reconcile'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
+              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
           }`}
         >
           Đối soát & Xác nhận ({pendingCount} chờ duyệt)
@@ -292,18 +362,18 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
       {activeTab === 'campaigns' ? (
         <div className="grid grid-cols-1 gap-4">
           {campaigns.length === 0 ? (
-            <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
+            <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3 shadow-sm">
               <Wallet className="w-10 h-10 text-slate-400 mx-auto" />
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
                 Chưa có đợt thu phí nào được phát hành
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
                 Cấu hình tài khoản ngân hàng nhận phí và phát hành khoản thu đầu tiên để các hộ gia đình thanh toán qua VietQR.
               </p>
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Tạo khoản thu đầu tiên
@@ -317,39 +387,40 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
                 transactions
               );
               const totalHh = Math.max(households.length, 1);
-              const percent = households.length > 0 ? Math.round((progress.paidCount / totalHh) * 100) : 0;
+              const percent =
+                households.length > 0 ? Math.round((progress.paidCount / totalHh) * 100) : 0;
 
               return (
                 <div
                   key={camp.id}
-                  className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4"
+                  className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04] space-y-4"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                     <div className="space-y-1.5 max-w-2xl">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
                         <span>
                           {camp.calculationType === 'per_household'
                             ? 'Cố định theo hộ'
                             : 'Tính theo đầu người'}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono font-medium text-slate-700 dark:text-slate-300 tabular-nums">
+                        <span className="font-mono font-medium text-slate-700 dark:text-zinc-300 tabular-nums">
                           Đơn giá: {formatVND(camp.unitAmount)}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">Hạn nộp: {formatDateVN(camp.dueDate)}</span>
                       </div>
-                      <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-zinc-100">
                         {camp.title}
                       </h3>
-                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                      <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
                         {camp.description}
                       </p>
                     </div>
 
                     <div className="flex sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-2 shrink-0">
                       <div className="lg:text-right">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Tổng đã thực thu</p>
+                        <p className="text-xs text-slate-500 dark:text-zinc-400">Tổng đã thực thu</p>
                         <p className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
                           {formatVND(progress.collectedAmount)}
                         </p>
@@ -360,8 +431,9 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
                           onClick={() => {
                             setActiveTab('reconcile');
                             setTxFilter('pending');
+                            setTxPage(1);
                           }}
-                          className="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline"
+                          className="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                         >
                           {progress.pendingCount} giao dịch chờ đối soát
                         </button>
@@ -371,19 +443,19 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
 
                   <div className="pt-2 space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-600 dark:text-slate-400">
+                      <span className="text-slate-600 dark:text-zinc-400">
                         Tiến độ hoàn thành:{' '}
-                        <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                        <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums">
                           {progress.paidCount}/{progress.totalHouseholds} hộ
                         </span>
                       </span>
-                      <span className="font-mono font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                      <span className="font-mono font-semibold text-slate-700 dark:text-zinc-300 tabular-nums">
                         {percent}%
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
                       <div
-                        className="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all"
+                        className="h-full bg-[#2563EB] dark:bg-blue-500 rounded-full transition-all"
                         style={{ width: `${percent}%` }}
                       />
                     </div>
@@ -395,139 +467,186 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 w-fit">
-            {(
-              [
-                { id: 'pending', label: 'Chờ xác nhận' },
-                { id: 'paid', label: 'Đã xác nhận' },
-                { id: 'rejected', label: 'Từ chối' },
-                { id: 'all', label: 'Tất cả' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setTxFilter(opt.id)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
-                  txFilter === opt.id
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-zinc-800/80 w-fit">
+              {(
+                [
+                  { id: 'pending', label: 'Chờ xác nhận' },
+                  { id: 'paid', label: 'Đã xác nhận' },
+                  { id: 'rejected', label: 'Từ chối' },
+                  { id: 'all', label: 'Tất cả' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setTxFilter(opt.id);
+                    setTxPage(1);
+                  }}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    txFilter === opt.id
+                      ? 'bg-white dark:bg-[#111827] text-slate-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full lg:w-72">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={txSearch}
+                onChange={(e) => {
+                  setTxSearch(e.target.value);
+                  setTxPage(1);
+                }}
+                placeholder="Tìm mã hộ, chủ hộ, khoản thu..."
+                className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              />
+            </div>
           </div>
 
-          {filteredTransactions.length === 0 ? (
-            <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center">
-              <Receipt className="w-9 h-9 text-slate-400 mx-auto mb-2.5" />
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Không có giao dịch nào trong trạng thái đã chọn.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredTransactions.map((tx) => {
-                const camp = campaigns.find((c) => c.id === tx.campaignId);
-                const busy = processingTxId === tx.id;
-                return (
-                  <div
-                    key={tx.id}
-                    className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
-                  >
-                    <div className="flex items-start gap-4 min-w-0">
-                      {tx.proofImageUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setLightboxImage(tx.proofImageUrl || null)}
-                          className="group relative w-16 h-20 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 shrink-0"
-                          title="Phóng to ảnh biên lai"
-                        >
-                          <img
-                            src={tx.proofImageUrl}
-                            alt={`Biên lai ${tx.householdCode}`}
-                            className="w-full h-full object-cover"
-                          />
-                          <span className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
-                            <Eye className="w-4 h-4" />
-                          </span>
-                        </button>
-                      )}
-
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
-                            {tx.householdCode}
-                          </span>
-                          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                            {tx.headName}
-                          </span>
-                          <TransactionStatusTag status={tx.status} />
-                        </div>
-                        <p className="text-sm text-slate-700 dark:text-slate-300 font-medium">
-                          {camp?.title ?? 'Khoản thu Tổ dân phố'}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                          <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                            {formatVND(tx.amount)}
-                          </span>
-                          <span className="tabular-nums">
-                            Nộp lúc: {formatDateTimeVN(tx.submittedAt || '')}
-                          </span>
-                          {tx.note && <span>Ghi chú: {tx.note}</span>}
-                        </div>
-                        {tx.rejectionReason && (
-                          <p className="text-xs text-rose-600 dark:text-rose-400">
-                            Lý do từ chối: {tx.rejectionReason}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {tx.proofImageUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setLightboxImage(tx.proofImageUrl || null)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          Phóng to biên lai
-                        </button>
-                      )}
-
-                      {tx.status === 'pending' && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              setRejectingTx(tx);
-                              setRejectReason('');
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 whitespace-nowrap disabled:opacity-60"
+          <div className="rounded-[14px] bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm ring-1 ring-slate-900/[0.04] dark:ring-white/[0.04] overflow-hidden">
+            {filteredTransactions.length === 0 ? (
+              <div className="p-10 text-center">
+                <Receipt className="w-9 h-9 text-slate-400 mx-auto mb-2.5" />
+                <p className="text-sm text-slate-500 dark:text-zinc-400">
+                  Không có giao dịch nào phù hợp trong bộ lọc đã chọn.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-zinc-950/60 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                        <th className="py-3 px-4">Hộ gia đình</th>
+                        <th className="py-3 px-4">Khoản thu</th>
+                        <th className="py-3 px-4 text-right">Số tiền</th>
+                        <th className="py-3 px-4">Thời gian nộp</th>
+                        <th className="py-3 px-4">Trạng thái</th>
+                        <th className="py-3 px-4 text-right">Đối soát</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80 text-sm">
+                      {paginatedTransactions.map((tx) => {
+                        const camp = campaigns.find((c) => c.id === tx.campaignId);
+                        const busy = processingTxId === tx.id;
+                        return (
+                          <tr
+                            key={tx.id}
+                            className="hover:bg-slate-50/90 dark:hover:bg-zinc-800/40 transition-colors"
                           >
-                            <XCircle className="w-3.5 h-3.5" />
-                            Từ chối
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => handleApproveTx(tx)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap disabled:opacity-60"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Xác nhận đã thu
-                          </button>
-                        </>
-                      )}
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <p className="font-mono font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums">
+                                {tx.householdCode}
+                              </p>
+                              <p className="text-xs text-slate-600 dark:text-zinc-300">
+                                {tx.headName}
+                              </p>
+                            </td>
+                            <td className="py-3 px-4 max-w-xs">
+                              <p className="font-medium text-slate-900 dark:text-zinc-100 truncate">
+                                {camp?.title ?? 'Khoản thu Tổ dân phố'}
+                              </p>
+                              {tx.note && (
+                                <p className="text-xs text-slate-500 dark:text-zinc-400 truncate">
+                                  {tx.note}
+                                </p>
+                              )}
+                              {tx.rejectionReason && (
+                                <p className="text-xs text-rose-600 dark:text-rose-400 truncate">
+                                  Lý do: {tx.rejectionReason}
+                                </p>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-semibold text-slate-900 dark:text-zinc-100 tabular-nums whitespace-nowrap">
+                              {formatVND(tx.amount)}
+                            </td>
+                            <td className="py-3 px-4 text-xs text-slate-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
+                              {formatDateTimeVN(tx.submittedAt || '')}
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <TransactionStatusTag status={tx.status} />
+                            </td>
+                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1.5">
+                                {tx.proofImageUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setLightboxImage(tx.proofImageUrl || null)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+                                  >
+                                    <Eye className="w-3.5 h-3.5" />
+                                    Biên lai
+                                  </button>
+                                )}
+                                {tx.status === 'pending' && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() => {
+                                        setRejectingTx(tx);
+                                        setRejectReason('');
+                                      }}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-60 cursor-pointer"
+                                    >
+                                      <XCircle className="w-3.5 h-3.5" />
+                                      Từ chối
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() => handleApproveTx(tx)}
+                                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-60 cursor-pointer"
+                                    >
+                                      <CheckCircle2 className="w-3.5 h-3.5" />
+                                      Duyệt
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {totalTxPages > 1 && (
+                  <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-zinc-950/40 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
+                    <span className="tabular-nums">
+                      Trang {safeTxPage} / {totalTxPages} ({filteredTransactions.length} giao dịch)
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={safeTxPage <= 1}
+                        onClick={() => setTxPage((p) => Math.max(1, p - 1))}
+                        className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={safeTxPage >= totalTxPages}
+                        onClick={() => setTxPage((p) => Math.min(totalTxPages, p + 1))}
+                        className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111827] disabled:opacity-40 cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                )}
+              </>
+            )}
+          </div>
         </div>
       )}
 
@@ -540,13 +659,13 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
       >
         <form onSubmit={handleSaveBankConfig} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
               Ngân hàng thụ hưởng
             </label>
             <select
               value={bankId}
               onChange={(e) => setBankId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             >
               {POPULAR_BANKS.map((bank) => (
                 <option key={bank.id} value={bank.id}>
@@ -559,7 +678,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
 
           {bankId === 'OTHER' && (
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
                 Mã ngân hàng VietQR (ví dụ: BAB, NAB, VietCapitalBank...)
               </label>
               <input
@@ -568,13 +687,13 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
                 value={customBankId}
                 onChange={(e) => setCustomBankId(e.target.value)}
                 placeholder="Nhập mã ngân hàng theo chuẩn VietQR"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
               Số tài khoản nhận phí
             </label>
             <input
@@ -583,12 +702,12 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
               value={accountNo}
               onChange={(e) => setAccountNo(e.target.value)}
               placeholder="Nhập số tài khoản ngân hàng"
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
               Tên chủ tài khoản (viết hoa không dấu)
             </label>
             <input
@@ -597,7 +716,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
               value={accountName}
               onChange={(e) => setAccountName(e.target.value)}
               placeholder="BAN QUAN LY TO DAN PHO 5"
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
           </div>
 
@@ -605,14 +724,14 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
             <button
               type="button"
               onClick={() => setConfigOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={savingConfig}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
             >
               {savingConfig && <Loader2 className="w-4 h-4 animate-spin" />}
               Lưu cấu hình
@@ -636,7 +755,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1">
               Tên khoản thu
             </label>
             <input
@@ -645,12 +764,12 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ví dụ: Phí vệ sinh môi trường Quý I"
-              className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1">
               Mô tả chi tiết
             </label>
             <textarea
@@ -659,26 +778,26 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Mục đích thu và đối tượng áp dụng..."
-              className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1">
                 Hình thức tính
               </label>
               <select
                 value={calculationType}
                 onChange={(e) => setCalculationType(e.target.value as FeeCalculationType)}
-                className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               >
                 <option value="per_household">Cố định theo hộ</option>
                 <option value="per_person">Tính theo đầu người</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1">
                 Đơn giá (VNĐ)
               </label>
               <input
@@ -688,13 +807,13 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
                 required
                 value={unitAmount}
                 onChange={(e) => setUnitAmount(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1">
               Hạn nộp
             </label>
             <input
@@ -702,7 +821,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
               required
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
           </div>
 
@@ -710,14 +829,14 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={creating}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-60"
+              className="px-4 py-2 rounded-lg text-sm font-medium bg-[#2563EB] hover:bg-blue-700 text-white disabled:opacity-60 cursor-pointer"
             >
               {creating ? 'Đang tạo...' : 'Phát hành khoản thu'}
             </button>
@@ -734,7 +853,7 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
       >
         <form onSubmit={handleRejectTxSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
               Lý do từ chối
             </label>
             <textarea
@@ -743,21 +862,21 @@ export const FeeManagementView: React.FC<FeeManagementViewProps> = ({
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Ví dụ: Ảnh biên lai bị mờ số tham chiếu hoặc chưa đủ số tiền..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
             />
           </div>
           <div className="flex justify-end gap-3">
             <button
               type="button"
               onClick={() => setRejectingTx(null)}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={processingTxId === rejectingTx?.id}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-60"
+              className="px-4 py-2 rounded-lg text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-60 cursor-pointer"
             >
               Xác nhận từ chối
             </button>

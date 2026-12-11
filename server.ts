@@ -3,10 +3,21 @@ import express, { type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+function getServerGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: { 'User-Agent': 'aistudio-build' },
+    },
+  });
+}
 
 interface IncomingChatMessage {
   role: 'user' | 'assistant';
@@ -85,8 +96,8 @@ async function startServer() {
 
   app.post('/api/assistant/chat', async (req: Request, res: Response) => {
     try {
-      const apiKey = process.env.GEMINI_API_KEY;
-      if (!apiKey) {
+      const ai = getServerGeminiClient();
+      if (!ai) {
         res.status(503).json({
           error:
             'Trợ lý số TDP 5 hiện chưa được cấu hình khóa API trên máy chủ.',
@@ -128,13 +139,6 @@ async function startServer() {
         return;
       }
 
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: { 'User-Agent': 'aistudio-build' },
-        },
-      });
-
       const contents = sanitizedMessages.map((msg) => ({
         role: msg.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: msg.content }],
@@ -168,6 +172,194 @@ async function startServer() {
       res.status(500).json({
         error: `Lỗi xử lý trợ lý số: ${message}`,
       });
+    }
+  });
+
+  // Admin AI Copilot 1: Executive Data Summary & Report Generation
+  app.post('/api/admin-ai/report', async (req: Request, res: Response) => {
+    try {
+      const ai = getServerGeminiClient();
+      if (!ai) {
+        res.status(503).json({ error: 'API_KEY_NOT_CONFIGURED' });
+        return;
+      }
+
+      const metrics = req.body as Record<string, unknown>;
+      if (!metrics || typeof metrics !== 'object') {
+        res.status(400).json({ error: 'Thiếu dữ liệu thống kê đầu vào.' });
+        return;
+      }
+
+      const prompt = [
+        'Hãy đóng vai Thư ký hành chính của Tổ dân phố 5 - Phường Thiên Hương.',
+        'Dựa trên số liệu thống kê thực tế dưới đây, hãy viết một **Báo cáo tổng hợp tình hình Tổ dân phố 5 - Phường Thiên Hương** bằng tiếng Việt chuẩn văn phong hành chính công, súc tích, rõ ràng, tuyệt đối chỉ sử dụng đúng các con số được cung cấp (không tự bịa số liệu):',
+        '',
+        JSON.stringify(metrics, null, 2),
+        '',
+        'Báo cáo bắt buộc có đủ 4 phần đánh số rõ ràng:',
+        '1. Tình hình biến động dân cư & định danh điện tử (VNeID).',
+        '2. Kết quả thu phí & các quỹ đóng góp.',
+        '3. Tình hình an ninh trật tự, khẩn cấp & giải quyết kiến nghị cư dân.',
+        '4. Đề xuất trọng tâm công tác tuần/tháng tới (dựa sát vào các tồn đọng thực tế trong số liệu).',
+        '',
+        'Độ dài khoảng 250–380 từ, định dạng văn bản sạch sẽ (không dùng bảng markdown phức tạp, có thể dùng gạch đầu dòng rõ ràng).',
+      ].join('\n');
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          systemInstruction:
+            'Bạn là Trợ lý AI Quản trị của Ban điều hành Tổ dân phố 5 - Phường Thiên Hương. Luôn viết tiếng Việt trang trọng, chính xác số liệu, không bịa đặt.',
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+
+      const report = response.text?.trim();
+      if (!report) {
+        res.status(502).json({ error: 'Không nhận được nội dung báo cáo từ AI.' });
+        return;
+      }
+      res.json({ report });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Lỗi máy chủ AI';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Admin AI Copilot 2: Administrative Announcement Drafting (Structured JSON)
+  app.post('/api/admin-ai/draft-announcement', async (req: Request, res: Response) => {
+    try {
+      const ai = getServerGeminiClient();
+      if (!ai) {
+        res.status(503).json({ error: 'API_KEY_NOT_CONFIGURED' });
+        return;
+      }
+
+      const body = req.body as { topic?: string; preset?: string };
+      const topic = typeof body?.topic === 'string' ? body.topic.trim().slice(0, 800) : '';
+      const preset = typeof body?.preset === 'string' ? body.preset.trim().slice(0, 200) : '';
+
+      if (!topic && !preset) {
+        res.status(400).json({ error: 'Vui lòng nhập từ khóa hoặc chọn mẫu gợi ý.' });
+        return;
+      }
+
+      const prompt = [
+        'Hãy soạn thảo một Thông báo chính thức của Ban điều hành Tổ dân phố 5 - Phường Thiên Hương gửi tới các hộ gia đình.',
+        preset ? `- Chủ đề mẫu: ${preset}` : '',
+        topic ? `- Ý chính / từ khóa cần truyền đạt: ${topic}` : '',
+        '- Yêu cầu: Văn phong hành chính chuẩn mực, lịch sự, rõ ràng (Kính gửi các hộ gia đình, thời gian/địa điểm/lưu ý thực hiện). Nếu người dùng chưa nêu ngày giờ cụ thể, dùng chỗ trống dễ điền như "[Thời gian]" hoặc "[Địa điểm]".',
+        '- Chọn 1 danh mục phù hợp nhất trong 4 giá trị: "Khẩn cấp", "Lịch họp", "Thu phí", "Thông tin chung".',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          systemInstruction:
+            'Bạn là Trợ lý soạn thảo văn bản hành chính của Tổ dân phố 5 - Phường Thiên Hương.',
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: {
+                type: Type.STRING,
+                description: 'Tiêu đề thông báo ngắn gọn, trang trọng.',
+              },
+              category: {
+                type: Type.STRING,
+                description:
+                  'Một trong các giá trị: Khẩn cấp, Lịch họp, Thu phí, Thông tin chung.',
+              },
+              content: {
+                type: Type.STRING,
+                description: 'Toàn bộ nội dung thông báo chuẩn hành chính.',
+              },
+            },
+            required: ['title', 'category', 'content'],
+          },
+        },
+      });
+
+      const raw = (response.text ?? '{}').trim();
+      const parsed = JSON.parse(raw) as {
+        title?: string;
+        category?: string;
+        content?: string;
+      };
+      if (!parsed.title || !parsed.content) {
+        res.status(502).json({ error: 'AI trả về định dạng không đầy đủ.' });
+        return;
+      }
+      res.json({
+        title: parsed.title,
+        category: parsed.category || 'Thông tin chung',
+        content: parsed.content,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Lỗi máy chủ AI';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Admin AI Copilot 3: Citizen Reply Suggestion (Feedbacks & Admin Services)
+  app.post('/api/admin-ai/suggest-reply', async (req: Request, res: Response) => {
+    try {
+      const ai = getServerGeminiClient();
+      if (!ai) {
+        res.status(503).json({ error: 'API_KEY_NOT_CONFIGURED' });
+        return;
+      }
+
+      const body = req.body as {
+        kind?: 'feedback' | 'service';
+        title?: string;
+        category?: string;
+        content?: string;
+        residentName?: string;
+        householdCode?: string;
+        status?: string;
+      };
+
+      if (!body?.content && !body?.title) {
+        res.status(400).json({ error: 'Thiếu nội dung kiến nghị hoặc hồ sơ cư dân.' });
+        return;
+      }
+
+      const isService = body.kind === 'service';
+      const prompt = [
+        `Hãy soạn một câu trả lời ngắn gọn, lịch sự, chuẩn mực hành chính thay mặt Ban điều hành Tổ dân phố 5 - Phường Thiên Hương gửi tới cư dân ${body.residentName || ''} (Hộ ${body.householdCode || ''}).`,
+        isService
+          ? `- Loại hồ sơ dịch vụ hành chính: ${body.category || body.title || ''}`
+          : `- Danh mục phản ánh: ${body.category || ''}\n- Tiêu đề: ${body.title || ''}`,
+        `- Nội dung cư dân gửi: ${String(body.content || '').slice(0, 1200)}`,
+        `- Trạng thái dự kiến cập nhật: ${body.status || 'processing'}`,
+        '- Yêu cầu: Khoảng 3–5 câu, xưng hô "Ban điều hành Tổ dân phố 5" và "Ông/Bà" hoặc "Quý cư dân", thể hiện rõ đã tiếp nhận/hướng dẫn bước xử lý tiếp theo hoặc thông báo hoàn thành/bổ sung phù hợp với trạng thái.',
+      ].join('\n');
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: prompt,
+        config: {
+          systemInstruction:
+            'Bạn là cán bộ Ban điều hành Tổ dân phố 5 - Phường Thiên Hương. Viết phản hồi tiếng Việt chuẩn mực, tôn trọng và thiết thực.',
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+
+      const reply = response.text?.trim();
+      if (!reply) {
+        res.status(502).json({ error: 'Không nhận được gợi ý phản hồi từ AI.' });
+        return;
+      }
+      res.json({ reply });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Lỗi máy chủ AI';
+      res.status(500).json({ error: message });
     }
   });
 
